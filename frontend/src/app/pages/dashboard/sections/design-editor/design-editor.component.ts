@@ -1,5 +1,7 @@
 import { HomeSideImageEditorComponent } from './home-side-image-editor.component';
 import { templateCollections } from '../../../../constants/template-collections';
+import { DEFAULT_TEMPLATE_KEY } from '../../../../constants/menu-templates';
+import { MENU_LAYOUTS } from '../../../../constants/menu-layouts';
 import { Component, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,8 +35,31 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
   template: `
     <div class="design-container">
 
+      <ng-template #noOptionIcon>
+              <span class="layout-option-none-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m5.6 5.6 12.8 12.8" />
+                </svg>
+              </span>
+      </ng-template>
+      <ng-template #templateMiniature let-key>
+        <div class="tmpl-preview" [attr.data-tmpl]="key" aria-hidden="true"
+          [style.background]="designService.draft().palette.colors.background"
+          [style.--sample-surface]="designService.draft().palette.colors.surface"
+          [style.--sample-primary]="designService.draft().palette.colors.primary"
+          [style.--sample-accent]="designService.draft().palette.colors.accent"
+          [style.--sample-text]="designService.draft().palette.colors.textSecondary">
+          <div class="tmpl-mini-hero"></div>
+          <div class="tmpl-mini-identity"><span class="tmpl-mini-logo"></span><span class="tmpl-mini-line"></span></div>
+          <div class="tmpl-mini-description"></div>
+          <div class="tmpl-mini-cats"><span></span><span></span><span></span></div>
+          <div class="tmpl-mini-grid"><div class="mini-card-sample"></div><div class="mini-card-sample"></div></div>
+        </div>
+      </ng-template>
+
       <!-- ═════════════════════════════════════════════════════ -->
-      <!-- ── 1. TEMPLATES DO CARDÁPIO (APENAS ESTRUTURA) ── -->
+      <!-- ── 1. TEMA E ESTILO DO CARDÁPIO ── -->
       <!-- ═════════════════════════════════════════════════════ -->
       <details class="design-section">
         <summary class="section-head" data-tour="design">
@@ -47,37 +72,27 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
           </div>
           <div>
             <div class="title-with-pill">
-              <h2 class="section-title">Estrutura & Template</h2>
-              <span class="safe-badge">Personalização preservada</span>
+              <h2 class="section-title">Template</h2>
             </div>
-            <p class="section-sub">O template organiza capa, logo, descrição, categorias, botões e produtos. Suas cores, fontes, ícones, conteúdos e recursos continuam nas configurações abaixo.</p>
+            <p class="section-sub">Escolha o tema e a disposição do cardápio.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
-        <div class="section-content">
+        <div class="section-content template-settings">
+        <details class="template-settings-group">
+          <summary class="template-settings-heading"><h3>Temas</h3></summary>
+          <div class="template-settings-content">
 
         @if (designService.currentTemplate().category === 'thematic' && !commercial.thematicTemplates()) {
           <p class="template-plan-hint">Explore este tema no preview. Para publicá-lo, escolha o Basic ou superior. <a routerLink="/plans">Conhecer os planos →</a></p>
         }
-        <div class="template-filters" role="group" aria-label="Categorias de templates">
-          @for (filter of templateFilters; track filter) {
-            <button type="button" [attr.aria-pressed]="templateFilter === filter" (click)="templateFilter = filter; selectedTemplateCollection = 'all'">{{ filter }}</button>
-          }
-        </div>
-        <div class="template-collection-toolbar">
-          <label for="template-collection">Estilo do template</label>
-          <select id="template-collection" [(ngModel)]="selectedTemplateCollection">
-            <option value="all">Todos os estilos</option>
-            @for (collection of availableTemplateCollections; track collection.key) {
-              <option [value]="collection.key">{{ collection.name }} ({{ collection.templates.length }})</option>
-            }
-          </select>
-        </div>
-        @for (collection of visibleTemplateCollections; track collection.key) {
-        <section class="template-collection" [attr.aria-labelledby]="'template-group-' + collection.key">
-          <header class="template-collection-heading"><div><h3 [id]="'template-group-' + collection.key">{{ collection.name }}</h3><p>{{ collection.description }}</p></div><span class="template-collection-count">{{ collection.templates.length }}</span></header>
         <div class="templates-grid">
-          @for (tmpl of collection.templates; track tmpl.key; let i = $index) {
+          <button type="button" class="layout-option" [attr.aria-pressed]="designService.currentTemplate().key === noThemeKey"
+            (click)="selectTemplate(noThemeKey)">
+            <ng-container *ngTemplateOutlet="noOptionIcon" />
+            <span class="layout-option-title">Nenhum tema</span>
+          </button>
+          @for (tmpl of themes; track tmpl.key; let i = $index) {
             <button type="button"
               class="template-card"
               [class.selected]="designService.currentTemplate().key === tmpl.key"
@@ -85,41 +100,39 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
               (click)="selectTemplate(tmpl.key)"
               [style.--ti]="i">
 
-              <div class="tmpl-preview" [attr.data-tmpl]="tmpl.key" aria-hidden="true"
-                [style.background]="designService.draft().palette.colors.background"
-                [style.--sample-surface]="designService.draft().palette.colors.surface"
-                [style.--sample-primary]="designService.draft().palette.colors.primary"
-                [style.--sample-accent]="designService.draft().palette.colors.accent"
-                [style.--sample-text]="designService.draft().palette.colors.textSecondary">
-                <div class="tmpl-mini-hero"></div>
-                <div class="tmpl-mini-identity"><span class="tmpl-mini-logo"></span><span class="tmpl-mini-line"></span></div>
-                <div class="tmpl-mini-description"></div>
-                <div class="tmpl-mini-cats"><span></span><span></span><span></span></div>
-                <div class="tmpl-mini-grid"><div class="mini-card-sample"></div><div class="mini-card-sample"></div></div>
-              </div>
+              <ng-container *ngTemplateOutlet="templateMiniature; context: { $implicit: tmpl.key }" />
 
-              <!-- Template Info -->
-              <div class="tmpl-info">
-                <div class="tmpl-header-row">
-                  <h3 class="tmpl-name">{{ tmpl.name }}</h3>
-                  <span class="tmpl-surface-pill">{{ tmpl.category === 'thematic' && !commercial.thematicTemplates() ? 'Preview · Basic+' : designService.currentTemplate().key === tmpl.key ? 'Ativo' : 'Disponível' }}</span>
-                </div>
-                <p class="tmpl-desc" [title]="tmpl.description">{{ tmpl.description }}</p>
-                <span class="tmpl-ideal">{{ tmpl.idealFor }}</span>
-              </div>
-
-              @if (designService.currentTemplate().key === tmpl.key) {
-                <div class="tmpl-check">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                </div>
-              }
+              <h3 class="tmpl-name">{{ tmpl.name }}</h3>
             </button>
           }
         </div>
-        </section>
-        }
+          </div>
+        </details>
+
+        @let stylesAvailable = designService.currentTemplate().supportsLayouts;
+        <details class="template-settings-group">
+          <summary class="template-settings-heading"><h3>Estilos</h3></summary>
+          @if (stylesAvailable) {
+          <div class="template-settings-content layout-options" role="group" aria-label="Estilos do cardápio">
+            <button type="button" class="layout-option" [attr.aria-pressed]="!designService.currentLayout()"
+              (click)="designService.clearLayout()">
+              <ng-container *ngTemplateOutlet="noOptionIcon" />
+              <span class="layout-option-title">Nenhum estilo</span>
+              <span class="layout-option-description">Usa o visual original do tema.</span>
+            </button>
+            @for (layout of menuLayouts; track layout.key) {
+              <button type="button" class="layout-option" [attr.aria-pressed]="designService.currentLayout()?.key === layout.key"
+                [attr.data-layout-option]="layout.key" (click)="designService.setLayout(layout.key)">
+                <ng-container *ngTemplateOutlet="templateMiniature; context: { $implicit: layout.key }" />
+                <span class="layout-option-title">{{ layout.name }}</span>
+                <span class="layout-option-description">{{ layout.description }}</span>
+              </button>
+            }
+          </div>
+          } @else {
+            <p class="template-settings-content layout-option-description">Selecione um tema compatível para aplicar um estilo.</p>
+          }
+        </details>
         </div>
       </details>
 
@@ -675,7 +688,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
               <h2 class="section-title">Descrição de Apresentação</h2>
               <span class="safe-badge">Apresentação · Início</span>
             </div>
-            <p class="section-sub">Uma caixa elegante translúcida (Glassmorphism) com bordas arredondadas exibida no topo do cardápio inicial, acima da Hero Section. Acompanha a paleta de cores e tipografia selecionadas e se oculta automaticamente nas categorias.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
@@ -795,64 +807,27 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
           <div>
             <div class="title-with-pill">
               <h2 class="section-title">Banners da Hero Section</h2>
-              <span class="safe-badge">{{ (designService.draft().heroBanners || []).length }}/5 Imagens</span>
+              <span class="hero-image-count">{{ currentHeroBanners.length }}/{{ currentMaxBanners }} imagens</span>
             </div>
-            <p class="section-sub">Configure até 5 banners que alternam com transição automática a cada 4.5 segundos no topo do cardápio.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="section-content">
 
-        <!-- Bento Card: Dicas de Resolução e Proporção -->
-        <div class="banner-tips-bento">
-          <div class="tip-card">
-            <div class="tip-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-            </div>
-            <div class="tip-content">
-              <strong>Resolução Recomendada</strong>
-              <p>Utilize imagens de no mínimo <code>1200 x 500 px</code> para visualização nítida em telas Retina e Desktop.</p>
-            </div>
-          </div>
-
-          <div class="tip-card">
-            <div class="tip-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M12 12h.01"/></svg>
-            </div>
-            <div class="tip-content">
-              <strong>Proporção Ideal</strong>
-              <p>Formato horizontal <code>16:9</code> ou <code>21:9</code> (panorâmica). Evita cortes indesejados nas laterais no mobile.</p>
-            </div>
-          </div>
-
-          <div class="tip-card">
-            <div class="tip-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-            <div class="tip-content">
-              <strong>Carrossel Automático</strong>
-              <p>Transições suaves com indicador de bolinhas e suporte a navegação por toque dos clientes.</p>
-            </div>
-          </div>
-        </div>
-
         <!-- Seletor de Categoria para a Hero Section -->
         <div class="hero-target-selector-box">
           <div class="target-selector-header">
-            <span class="target-selector-title">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 9 6 6m0-6-6 6"/></svg>
-              Escolha onde configurar a Hero Section:
-            </span>
-            <span class="target-current-badge">Configurando: <strong>{{ activeHeroCategoryName }}</strong></span>
+            <h3 class="target-selector-title" id="hero-target-title">Capa por seção</h3>
           </div>
 
-          <div class="hero-targets-scroll">
+          <div class="hero-targets-scroll" role="group" aria-labelledby="hero-target-title">
             <button
               type="button"
               class="hero-target-chip"
               [class.active]="selectedHeroCategory === 'home'"
+              [attr.aria-pressed]="selectedHeroCategory === 'home'"
               (click)="selectHeroCategory('home')">
-              <span class="target-chip-icon">🏠</span>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg>
               <span class="target-chip-label">Início / Geral</span>
               <span class="target-chip-count">{{ (designService.draft().heroBanners || []).length }}/5</span>
             </button>
@@ -862,8 +837,9 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
                 type="button"
                 class="hero-target-chip"
                 [class.active]="selectedHeroCategory === cat.id"
+                [attr.aria-pressed]="selectedHeroCategory === cat.id"
                 (click)="selectHeroCategory(cat.id)">
-                <span class="target-chip-icon">📁</span>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                 <span class="target-chip-label">{{ cat.name }}</span>
                 <span class="target-chip-count" [class.has-banners]="(designService.getCategoryHeroConfig(cat.id).banners || []).length > 0">
                   {{ (designService.getCategoryHeroConfig(cat.id).banners || []).length }}/3
@@ -877,25 +853,24 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
         @if (selectedHeroCategory === 'home') {
           <div class="hero-scope-selector-card">
             <div class="hero-scope-header">
-              <span class="scope-title">Alcance da Hero Section</span>
-              <span class="scope-subtitle">Defina se esta capa se aplica a todo o cardápio ou se as outras categorias terão capas próprias</span>
+              <h3 class="scope-title" id="hero-scope-title">Onde exibir a capa do Início?</h3>
             </div>
             
-            <div class="hero-scope-options">
+            <div class="hero-scope-options" role="group" aria-labelledby="hero-scope-title">
               <button
                 type="button"
                 class="hero-scope-btn"
                 [class.active]="designService.heroScope() === 'all'"
+                [attr.aria-pressed]="designService.heroScope() === 'all'"
                 (click)="designService.setHeroScope('all'); onToast.emit('Hero Section configurada para todas as categorias')">
                 <div class="scope-btn-indicator">
                   <span class="radio-dot"></span>
                 </div>
                 <div class="scope-btn-content">
                   <div class="scope-btn-title-row">
-                    <span class="scope-btn-icon">🌐</span>
-                    <strong class="scope-btn-title">Vale para todas as categorias</strong>
+                    <strong class="scope-btn-title">Em todo o cardápio</strong>
                   </div>
-                  <p class="scope-btn-desc">A mesma capa e banners do Início serão exibidos em todas as abas e categorias do cardápio.</p>
+                  <p class="scope-btn-desc">Uma capa compartilhada entre as seções.</p>
                 </div>
               </button>
 
@@ -903,16 +878,16 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
                 type="button"
                 class="hero-scope-btn"
                 [class.active]="designService.heroScope() === 'home_only'"
+                [attr.aria-pressed]="designService.heroScope() === 'home_only'"
                 (click)="designService.setHeroScope('home_only'); onToast.emit('Hero Section configurada apenas para o Início')">
                 <div class="scope-btn-indicator">
                   <span class="radio-dot"></span>
                 </div>
                 <div class="scope-btn-content">
                   <div class="scope-btn-title-row">
-                    <span class="scope-btn-icon">🏠</span>
-                    <strong class="scope-btn-title">Vale apenas para a categoria Início</strong>
+                    <strong class="scope-btn-title">Só no Início</strong>
                   </div>
-                  <p class="scope-btn-desc">Esta capa aparece só no Início. As outras categorias terão capas independentes configuradas nas abas acima.</p>
+                  <p class="scope-btn-desc">Cada categoria pode ter sua própria capa.</p>
                 </div>
               </button>
             </div>
@@ -920,22 +895,25 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
         } @else if (designService.heroScope() === 'all') {
           <div class="hero-scope-notice">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span>A Hero Section está definida para <strong>todas as categorias</strong>. Se desejar capas independentes por categoria, selecione <em>"Início / Geral"</em> e marque <em>"Vale apenas para a categoria Início"</em>.</span>
+            <span>Esta categoria usa a capa do Início. Para uma capa independente, escolha <strong>Só no Início</strong> em <strong>Início / Geral</strong>.</span>
           </div>
         }
 
         <!-- Toggle de Ativar/Desativar Hero nesta Categoria/Início -->
         <div class="category-hero-toggle-card">
           <div class="toggle-info">
-            <span class="toggle-title">Exibir Hero Section em {{ activeHeroCategoryName }}</span>
+            <span class="toggle-title" id="hero-visibility-title">Exibir capa em {{ activeHeroCategoryName }}</span>
             <span class="toggle-subtitle">
-              {{ isCurrentHeroEnabled ? 'Hero Section ativa e visível para os clientes ao abrir esta seção.' : 'Hero Section desativada nesta seção (oculta para o cliente).' }}
+              {{ isCurrentHeroEnabled ? 'Visível para os clientes' : 'Oculta para os clientes' }}
             </span>
           </div>
           <button
             type="button"
             class="toggle-switch"
             [class.active]="isCurrentHeroEnabled"
+            role="switch"
+            aria-labelledby="hero-visibility-title"
+            [attr.aria-checked]="isCurrentHeroEnabled"
             (click)="toggleCurrentHero()">
             <div class="toggle-thumb"></div>
           </button>
@@ -956,18 +934,19 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
             </div>
 
             @if (bannerInputMode === 'upload') {
-              <div class="banner-dropzone" (click)="bannerFileInput.click()">
-                <input #bannerFileInput type="file" accept="image/png, image/jpeg, image/webp, image/jpg" (change)="onBannerFileSelected($event)" style="display: none" />
-                <div class="banner-drop-info">
+              <input #bannerFileInput type="file" accept="image/png, image/jpeg, image/webp, image/jpg" (change)="onBannerFileSelected($event)" hidden />
+              <button type="button" class="banner-dropzone" (click)="bannerFileInput.click()">
+                <span class="banner-drop-info">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span class="drop-title">Clique para selecionar imagem para a capa ({{ activeHeroCategoryName }})</span>
-                  <span class="drop-sub">JPG, PNG ou WebP de até 5MB</span>
-                </div>
-              </div>
+                  <span class="drop-title">Selecionar imagem</span>
+                  <span class="drop-sub">JPG, PNG ou WebP de até 5 MB</span>
+                </span>
+              </button>
             } @else {
               <div class="banner-url-row">
                 <input
                   type="url"
+                  aria-label="Link da imagem do banner"
                   [(ngModel)]="newBannerUrl"
                   placeholder="https://images.unsplash.com/photo-... (URL da imagem)"
                   class="banner-url-input"
@@ -992,15 +971,13 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
             <div class="banner-thumb-card">
               <div class="thumb-img-wrap">
                 <img [src]="banner" [alt]="'Banner ' + (idx + 1)" class="banner-img-thumb" />
-                <div class="thumb-overlay">
-                  <button type="button" class="btn-del-banner" (click)="removeBanner(idx)" title="Remover este banner">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
-                    Excluir
-                  </button>
-                </div>
               </div>
               <div class="thumb-info">
-                <span class="thumb-index-tag">{{ idx === 0 ? '1 · Capa Principal' : (idx + 1) + ' · Slide ' + (idx + 1) }}</span>
+                <span class="thumb-index-tag">{{ idx === 0 ? 'Capa principal' : 'Banner ' + (idx + 1) }}</span>
+                <button type="button" class="btn-del-banner" (click)="removeBanner(idx)"
+                  [attr.aria-label]="'Excluir banner ' + (idx + 1)" title="Remover este banner">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M9 6V3h6v3m4 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6m5 4v7m4-7v7"/></svg>
+                </button>
               </div>
             </div>
           } @empty {
@@ -1044,7 +1021,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
 
     </div>
   `,
-  styleUrls: ['./template-collections.css', './design-editor-simple-previews.css', './design-editor-sweet-preview.css', './design-editor-royal-preview.css', './design-editor-liquid-glass-preview.css', './design-editor-rounded-showcase-preview.css', './design-editor-soft-showcase-preview.css', './design-editor-double-showcase-preview.css'],
+  styleUrls: ['./menu-layout-options.css', './design-editor-simple-previews.css', './design-editor-sweet-preview.css', './design-editor-royal-preview.css', './design-editor-liquid-glass-preview.css', './design-editor-rounded-showcase-preview.css', './design-editor-soft-showcase-preview.css', './design-editor-double-showcase-preview.css'],
   styles: [`
     :host { display: block; }
 
@@ -1148,11 +1125,10 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     /* ══════════════════════════════════════════════════ */
     .template-plan-hint { padding:14px 16px; margin:0 0 18px; border:1px solid var(--panel-border-strong); border-radius:13px; background:var(--panel-fill); color:var(--panel-text-soft); font-size:12px; line-height:1.7; }
     .template-plan-hint a { color:var(--panel-accent); font-weight:650; white-space:nowrap; }
-    .template-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .template-filters button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--panel-border-strong); border-radius: 12px; background: var(--panel-surface-inset); color: var(--panel-text); font: 600 12px Inter, sans-serif; cursor: pointer; }
-    .template-filters button[aria-pressed='true'] { background: var(--panel-action); color: #fff; border-color: var(--panel-action); }
-    .template-filters button:focus-visible { outline: 2px solid var(--panel-accent); outline-offset: 3px; }
     .templates-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 1024px) {
+      .templates-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     .template-card {
       background: var(--panel-surface); border: 1px solid var(--panel-border);
       border-radius: 14px; padding: 12px; cursor: pointer; position: relative; min-width: 0; text-align: left;
@@ -1205,10 +1181,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     .tmpl-preview[data-tmpl="tropical-bamboo"] .tmpl-mini-hero { height: 70px; border: 0; border-bottom: 7px solid color-mix(in srgb, var(--sample-accent) 50%, var(--sample-text)); border-radius: 0; }
     .tmpl-preview[data-tmpl="tropical-bamboo"] :is(.tmpl-mini-cats span, .mini-card-sample) { border-radius: 10px; border: 1px solid color-mix(in srgb, var(--sample-accent) 30%, var(--sample-surface)); }
     .tmpl-preview[data-tmpl="tropical-bamboo"] .tmpl-mini-cats span:not(:first-child) { background: color-mix(in srgb, var(--sample-accent) 20%, var(--sample-surface)); }
-    .tmpl-preview[data-tmpl="neon-arcade"] { background-image: linear-gradient(color-mix(in srgb, var(--sample-primary) 12%, transparent) 1px, transparent 1px); background-size: 12px 12px; }
-    .tmpl-preview[data-tmpl="neon-arcade"] .tmpl-mini-identity { order: -1; margin: 0; align-items: center; padding: 2px; }
-    .tmpl-preview[data-tmpl="neon-arcade"] .tmpl-mini-logo { width: 30px; height: 30px; border-radius: 0; background: transparent; }
-    .tmpl-preview[data-tmpl="neon-arcade"] :is(.tmpl-mini-hero, .tmpl-mini-cats span, .mini-card-sample) { border: 2px solid var(--sample-accent); border-radius: 0; clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); box-shadow: inset 0 0 8px color-mix(in srgb, var(--sample-primary) 35%, transparent); }
     .tmpl-preview[data-tmpl="japanese-izakaya"] .tmpl-mini-identity { order: -1; margin: 0; padding: 6px; align-items: center; background: repeating-linear-gradient(90deg, var(--sample-primary) 0 24px, color-mix(in srgb, var(--sample-primary) 65%, var(--sample-text)) 24px 26px); border-radius: 4px; }
     .tmpl-preview[data-tmpl="japanese-izakaya"] .tmpl-mini-logo { width: 26px; height: 32px; border: 1px solid var(--sample-surface); border-radius: 0 0 6px 6px; }
     .tmpl-preview[data-tmpl="japanese-izakaya"] .tmpl-mini-line { background: var(--sample-surface); }
@@ -1242,18 +1214,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     .tmpl-preview[data-tmpl="retro-diner"] .tmpl-mini-cats span { border-radius: 8px; }
     .tmpl-preview[data-tmpl="retro-diner"] .mini-card-sample { border: 1px solid var(--sample-primary); border-left: 6px double var(--sample-primary); border-radius: 8px; }
 
-    .tmpl-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .tmpl-header-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-      justify-content: space-between;
-    }
     .tmpl-name {
       font-family: 'Outfit', sans-serif;
       font-size: 0.85rem;
@@ -1261,47 +1221,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       color: #FFF;
       margin: 0;
     }
-    .tmpl-surface-pill {
-      font-size: 0.68rem;
-      font-weight: 600;
-      text-transform: capitalize;
-      color: #A1A1AA;
-      background: rgba(255,255,255,0.06);
-      padding: 1px 6px;
-      border-radius: 6px;
-    }
-    .tmpl-desc {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      font-size: 0.78rem;
-      color: #8E8E93;
-      margin: 0;
-      line-height: 1.35;
-    }
-    .tmpl-ideal {
-      font-size: 0.72rem;
-      color: #F47B20;
-      margin-top: 2px;
-      font-weight: 600;
-    }
-
-    .tmpl-check {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #F47B20;
-      color: #FFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(244, 123, 32, 0.4);
-    }
-
     /* ══════════════════════════════════════════════════ */
     /* ── 2. PALETA DE CORES ── */
     /* ══════════════════════════════════════════════════ */
@@ -2049,59 +1968,11 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ── Hero Banners & Tips Bento ── */
+    /* ── Banners da capa ── */
     .head-icon.banners {
       background: rgba(59, 130, 246, 0.15);
       color: #3B82F6;
     }
-    .banner-tips-bento {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .tip-card {
-      display: flex;
-      gap: 14px;
-      padding: 16px 18px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      align-items: flex-start;
-    }
-    .tip-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: rgba(244, 123, 32, 0.1);
-      color: #F47B20;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .tip-content strong {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #EDEDED;
-      margin-bottom: 4px;
-    }
-    .tip-content p {
-      font-size: 0.78rem;
-      color: #A1A1AA;
-      line-height: 1.45;
-      margin: 0;
-    }
-    .tip-content code {
-      background: rgba(255, 255, 255, 0.06);
-      color: #F47B20;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.74rem;
-      font-family: monospace;
-    }
-
     /* ══════════════════════════════════════════════════ */
     /* ── 6. DESCRIÇÃO DE APRESENTAÇÃO (ESTILOS) ── */
     /* ══════════════════════════════════════════════════ */
@@ -2319,6 +2190,14 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       }
     }
 
+    .hero-image-count {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--panel-surface-inset);
+      color: var(--panel-text-soft);
+      font-size: .72rem;
+      font-weight: 650;
+    }
     .hero-target-selector-box {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -2341,13 +2220,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       font-size: 0.84rem;
       font-weight: 700;
       color: #E4E4E7;
-    }
-    .target-current-badge {
-      font-size: 0.74rem;
-      color: #A1A1AA;
-    }
-    .target-current-badge strong {
-      color: #F47B20;
+      margin: 0;
     }
     .hero-targets-scroll {
       display: flex;
@@ -2369,6 +2242,8 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      min-height: 44px;
+      flex-shrink: 0;
       transition: all 0.2s ease;
     }
     .hero-target-chip:hover {
@@ -2400,20 +2275,14 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       margin-bottom: 20px;
     }
     .hero-scope-header {
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .scope-title {
       font-size: 0.92rem;
       font-weight: 700;
       color: #FFF;
       display: block;
-      margin-bottom: 2px;
-    }
-    .scope-subtitle {
-      font-size: 0.76rem;
-      color: #A1A1AA;
-      display: block;
-      line-height: 1.35;
+      margin: 0;
     }
     .hero-scope-options {
       display: grid;
@@ -2484,9 +2353,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       gap: 6px;
       margin-bottom: 4px;
     }
-    .scope-btn-icon {
-      font-size: 1rem;
-    }
     .scope-btn-title {
       font-size: 0.85rem;
       font-weight: 700;
@@ -2545,12 +2411,14 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     .banner-mode-selector {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 16px;
     }
     .mode-tab-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-height: 44px;
       padding: 7px 14px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.04);
@@ -2568,9 +2436,11 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       box-shadow: 0 4px 12px rgba(244, 123, 32, 0.3);
     }
     .banner-dropzone {
+      width: 100%;
+      font: inherit;
       border: 2px dashed rgba(255, 255, 255, 0.15);
       border-radius: 14px;
-      padding: 28px 20px;
+      padding: 20px 12px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -2604,6 +2474,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     }
     .banner-url-input {
       flex: 1;
+      min-width: 0;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 10px;
@@ -2651,7 +2522,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     }
     .banners-current-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
       gap: 16px;
     }
     .banner-thumb-card {
@@ -2678,39 +2549,27 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       height: 100%;
       object-fit: cover;
     }
-    .thumb-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-    .banner-thumb-card:hover .thumb-overlay {
-      opacity: 1;
-    }
     .btn-del-banner {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 44px;
+      min-height: 44px;
       border-radius: 8px;
-      background: rgba(239, 68, 68, 0.9);
-      border: none;
-      color: #FFF;
-      font-size: 0.78rem;
-      font-weight: 700;
+      background: transparent;
+      border: 1px solid var(--panel-border);
+      color: var(--panel-text-soft);
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
-      transition: background 0.15s ease;
     }
     .btn-del-banner:hover {
-      background: #DC2626;
+      background: var(--panel-surface-inset);
+      color: var(--panel-text);
     }
     .thumb-info {
-      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px 5px 12px;
       background: #16161A;
     }
     .thumb-index-tag {
@@ -2736,7 +2595,27 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     }
     @media (max-width: 680px) {
       .templates-grid { gap: 10px; }
-      .template-card { padding: 10px; }
+      .templates-grid > button {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        aspect-ratio: 1;
+        min-height: 0;
+        padding: 7px;
+        gap: 6px;
+        text-align: center;
+      }
+      .templates-grid .tmpl-preview { min-height: 0; zoom: .55; }
+      .templates-grid .layout-option-none-icon { min-height: 0; }
+      .templates-grid :is(.tmpl-name, .layout-option-title) {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: .8rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
       .palettes-grid { grid-template-columns: 1fr; }
       .color-tokens-grid { grid-template-columns: 1fr; }
       .fonts-selection-grid { grid-template-columns: 1fr; }
@@ -2745,18 +2624,16 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
   `]
 })
 export class DesignEditorComponent {
+  readonly menuLayouts = MENU_LAYOUTS;
+  private readonly hiddenThemeKeys = new Set<string>([
+    ...MENU_LAYOUTS.map(layout => layout.key), 'editorial-menu', 'centered-cover',
+    'soft-showcase', 'double-showcase',
+  ]);
   readonly fontFamily = menuFontFamily;
   @Output() onToast = new EventEmitter<string>();
 
-  readonly templateFilters = ['Todos', 'Simples', 'Temáticos'] as const;
-  templateFilter: 'Todos' | 'Simples' | 'Temáticos' = 'Todos';
-  selectedTemplateCollection = 'all';
-  get availableTemplateCollections() {
-    return templateCollections(this.templateFilter === 'Todos' ? 'all' : this.templateFilter === 'Temáticos' ? 'thematic' : 'simple');
-  }
-  get visibleTemplateCollections() {
-    return this.availableTemplateCollections.filter(group => this.selectedTemplateCollection === 'all' || group.key === this.selectedTemplateCollection);
-  }
+  readonly noThemeKey = DEFAULT_TEMPLATE_KEY;
+  readonly themes = templateCollections().flatMap(group => group.templates.filter(theme => !this.hiddenThemeKeys.has(theme.key)));
   palettes = AVAILABLE_PALETTES;
   headingFonts = AVAILABLE_HEADING_FONTS;
   bodyFonts = AVAILABLE_BODY_FONTS;
@@ -3010,7 +2887,7 @@ export class DesignEditorComponent {
 
   saveDraft(): void {
     this.designService.saveDesign().subscribe({
-      next: () => this.onToast.emit('Configurações de design salvas com sucesso!'),
+      next: () => this.onToast.emit('Design salvo no rascunho.'),
       error: error => this.onToast.emit(imageSaveError(error, 'Não foi possível salvar o design. Tente novamente.'))
     });
   }

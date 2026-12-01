@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../config/supabase';
 import { businessEligibility } from '../services/business-eligibility.service';
+import { readPublishedMenuItem } from '../services/published-menu.service';
 
 export interface PlaybackAccessRecord {
   businessId: string;
@@ -19,19 +20,11 @@ export class SupabasePlaybackRepository implements PlaybackRepository {
     itemId: string,
     mediaId: string
   ): Promise<PlaybackAccessRecord | null> {
-    const business = await businessEligibility.findPublicBusinessBySlug(slug, 'id');
+    const business = await businessEligibility.findPublicBusinessBySlug(slug);
     if (!business) return null;
 
-    const { data: item, error: itemError } = await supabaseAdmin
-      .from('menu_items')
-      .select('id,name')
-      .eq('id', itemId)
-      .eq('business_id', business.id)
-      .eq('is_available', true)
-      .maybeSingle();
-
-    if (itemError) throw new Error('PLAYBACK_DATABASE_UNAVAILABLE');
-    if (!item) return null;
+    const item = await readPublishedMenuItem(business.id, itemId);
+    if (!item?.mediaIds.includes(mediaId)) return null;
 
     const { data: media, error: mediaError } = await supabaseAdmin
       .from('product_media')

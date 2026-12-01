@@ -1,5 +1,5 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { ChangeDetectorRef, Component, OnInit, effect, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, computed, effect, inject, OnDestroy, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -24,6 +24,7 @@ import { PreviewSectionComponent } from './sections/preview-section/preview-sect
 import { LikesSectionComponent } from './sections/likes-section/likes-section.component';
 import { CommercialService } from '../../services/commercial.service';
 import { SettingsComponent } from './components/settings/settings.component';
+import { PanelAppearanceService } from '../../services/panel-appearance.service';
 import { FeaturePreviewComponent } from './sections/feature-preview/feature-preview.component';
 import { OwnerSessionState } from '../../services/owner-session-state.service';
 import { AnalyticsComponent } from './sections/analytics/analytics.component';
@@ -86,6 +87,15 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
           (toggleSidebar)="mobileSidebarOpen = !mobileSidebarOpen"
           (togglePreview)="mobilePreviewOpen = !mobilePreviewOpen">
         </app-topbar>
+
+        @if (showPublicationReminder() && !isPublishing) {
+          <aside class="publication-reminder" aria-label="Lembrete de publicação">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M12 8v4m0 4h.01"/><circle cx="12" cy="12" r="9"/>
+            </svg>
+            <p role="status"><strong>Alterações salvas</strong> Publique o cardápio para que seus clientes possam vê-las.</p>
+          </aside>
+        }
 
         <!-- Dynamic Content Section -->
         <main cdkScrollable class="content-canvas" [style.padding-bottom.px]="tutorial.bottomReserve() || null"
@@ -208,7 +218,7 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
         <app-template-upgrade-dialog [templateName]="designService.currentTemplate().name" (close)="templateUpgradeVisible=false" />
       }
       <!-- 5. Floating Toast Notification -->
-      @if(settingsVisible){<app-owner-settings [theme]="panelTheme" (close)="settingsVisible=false" (tutorialOpen)="restartTutorial()" (themeToggle)="togglePanelTheme()"></app-owner-settings>}
+      @if(settingsVisible){<app-owner-settings (close)="settingsVisible=false" (tutorialOpen)="restartTutorial()" (companyOpen)="openCompanyFromSettings()"></app-owner-settings>}
       @defer (when tutorial.active()) {
         @if (tutorial.active()) { <app-tutorial-overlay /> }
       } @error {
@@ -278,6 +288,22 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
     }
+
+    .publication-reminder {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 clamp(10px, 2vw, 24px) 2px;
+      padding: 8px 10px;
+      border: 1px solid var(--panel-border-strong);
+      border-radius: 12px;
+      background: var(--panel-surface);
+      color: var(--panel-text);
+      font-size: .8rem;
+    }
+    .publication-reminder svg { flex: none; color: var(--panel-accent); }
+    .publication-reminder p { flex: 1; margin: 0; line-height: 1.4; }
+    .publication-reminder strong { display: block; }
 
     .content-canvas::-webkit-scrollbar {
       width: 6px;
@@ -568,6 +594,7 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   @ViewChild(MenuEditorComponent) private menuEditor?: MenuEditorComponent;
+  @ViewChild(CdkScrollable) private contentCanvas?: CdkScrollable;
   private tutorialSnapshot?: { section: ActiveSection; sidebar: boolean; preview: boolean; mobilePreview: boolean };
   private resourcesWasOpen?: boolean;
   settingsVisible=false;
@@ -577,10 +604,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   mobileSidebarOpen = false;
   mobilePreviewOpen = false;
   showDesktopPreview = true;
-  panelTheme: 'light' | 'dark' = 'dark';
+  private readonly panelAppearance = inject(PanelAppearanceService);
+  get panelTheme() { return this.panelAppearance.theme(); }
   isInitialLoading = true;
   homeDataError = '';
   isPublishing = false;
+  readonly showPublicationReminder = signal(false);
   isUnpublishing = false;
   confirmUnpublish = false;
   previewDragOffset = 0;
@@ -600,6 +629,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
     public tutorial: TutorialService,
     state:OwnerSessionState
   ) {
+    const hasUnpublishedChanges = computed(() => this.authService.account()?.hasUnpublishedChanges === true);
+    effect(onCleanup => {
+      if (!hasUnpublishedChanges()) {
+        this.showPublicationReminder.set(false);
+        return;
+      }
+
+      let hideTimer: ReturnType<typeof setTimeout>;
+      const showReminder = () => {
+        this.showPublicationReminder.set(true);
+        hideTimer = setTimeout(() => this.showPublicationReminder.set(false), 7_000);
+      };
+      showReminder();
+      const repeatTimer = setInterval(showReminder, 3 * 60_000);
+      onCleanup(() => {
+        clearTimeout(hideTimer);
+        clearInterval(repeatTimer);
+      });
+    });
     effect(()=>{
       if(state.sessionExpired())this.router.navigate(['/login'],{queryParams:{session:'expired'}});
     });
@@ -612,12 +660,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.tutorial.connect({ prepare: step => this.prepareTutorial(step), restore: () => this.restoreTutorial() });
-    try {
-      this.panelTheme = localStorage.getItem('pingo-chef-panel-theme') === 'light' ? 'light' : 'dark';
-    } catch {
-      this.panelTheme = 'dark';
-    }
-
     // Carrega dados iniciais essenciais para alimentar os componentes e o phone-preview em tempo real
     this.menuService.loadCategories()
       .pipe(finalize(() => this.completeInitialRequest()))
@@ -685,6 +727,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   setSection(section: ActiveSection): void {
     this.activeSection = section;
+    const canvas = this.contentCanvas?.getElementRef().nativeElement;
+    if (canvas?.ownerDocument.defaultView?.matchMedia('(max-width: 1024px)').matches) {
+      canvas.scrollTop = 0;
+    }
   }
 
   toggleDesktopPreview(): void {
@@ -721,13 +767,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.mobilePreviewOpen = false;
   }
 
-  togglePanelTheme(): void {
-    this.panelTheme = this.panelTheme === 'light' ? 'dark' : 'light';
-    try {
-      localStorage.setItem('pingo-chef-panel-theme', this.panelTheme);
-    } catch {
-      // O tema continua funcionando mesmo quando o armazenamento está indisponível.
-    }
+  openCompanyFromSettings() {
+    this.settingsVisible = false;
+    this.mobileSidebarOpen = false;
+    this.setSection('empresa');
   }
 
   showToast(msg: string): void {

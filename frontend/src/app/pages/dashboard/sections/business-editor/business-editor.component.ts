@@ -27,7 +27,6 @@ import { PUBLIC_MENU_PATH_LABEL } from '../../../../constants/public-menu';
           </div>
           <div>
             <h2 class="card-title">Identidade do Estabelecimento</h2>
-            <p class="card-subtitle">Sincronizado automaticamente no painel administrativo, tela de Welcome e em todas as páginas do cardápio digital</p>
           </div>
         </div>
 
@@ -1016,7 +1015,7 @@ export class BusinessEditorComponent implements OnInit {
         this.isSaving = false;
         this.cdr.markForCheck();
         if (res.success) {
-          this.onToast.emit('Dados da empresa sincronizados e salvos com sucesso!');
+          this.onToast.emit('Dados da empresa salvos no rascunho.');
         } else {
           this.onToast.emit('Informações salvas localmente.');
         }

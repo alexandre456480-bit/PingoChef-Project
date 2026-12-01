@@ -1,5 +1,5 @@
 /* Presentation only. Metallic highlights and velvet inherit customer colors. */
-.menu-viewport[data-template="royal-palace"] {
+.menu-viewport[data-menu-theme="royal-palace"] {
   --royal-edge: color-mix(in srgb, var(--secondary-color) 72%, var(--text-primary));
   --royal-light: color-mix(in srgb, var(--secondary-color) 42%, var(--surface-color));
   --royal-metal: linear-gradient(135deg, var(--royal-edge), var(--royal-light) 18%, var(--secondary-color) 32%, var(--surface-color) 48%, var(--royal-edge) 65%, var(--royal-light));
@@ -13,73 +13,226 @@
   --product-media-ratio: 4 / 3;
   --product-media-dots-background: var(--surface-color);
 }
-.menu-viewport[data-template="royal-palace"] .showcase-scrollable { gap: 22px; background: var(--royal-paper); }
-.menu-viewport[data-template="royal-palace"] .showcase-scrollable:has(> .template-brand-header:first-child) { padding-top: 0; }
-.menu-viewport[data-template="royal-palace"] .template-brand-header { position: relative; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 34px 76px 20px; margin: 0 -12px 0; background: var(--royal-velvet); border-bottom: 5px double var(--royal-edge); }
-.menu-viewport[data-template="royal-palace"] .template-logo-wrap { position: relative; overflow: visible; padding: 7px; border: 4px double var(--royal-light); background: var(--royal-metal); border-radius: 50%; box-shadow: var(--royal-shadow), 0 0 0 3px var(--royal-edge); }
-.menu-viewport[data-template="royal-palace"] .template-logo-wrap::before { content: ''; position: absolute; width: 38px; height: 32px; left: calc(50% - 19px); top: -30px; background: var(--royal-metal); mask: var(--royal-crown) center / contain no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .template-logo-wrap::after { content: ''; position: absolute; inset: auto -40px -18px; height: 34px; background: var(--royal-metal); mask: var(--royal-scroll) center / 100% 100% no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .template-brand-copy { min-width: 0; margin-top: 6px; padding-top: 0; }
-.menu-viewport[data-template="royal-palace"] .template-brand-copy h2 { color: var(--on-primary); font-size: clamp(1rem, 4.5cqi, 1.65rem); line-height: 1.25; overflow-wrap: anywhere; }
-.menu-viewport[data-template="royal-palace"] .template-brand-copy p { color: var(--on-primary); opacity: .85; }
-.menu-viewport[data-template="royal-palace"] .floating-controls-capsule { top: 14px; right: 12px; padding: 4px; gap: 0; background: var(--surface-color); border: 3px double var(--royal-edge); border-radius: 999px; box-shadow: var(--royal-shadow); }
-.menu-viewport[data-template="royal-palace"] .capsule-btn { color: var(--text-primary); }
-.menu-viewport[data-template="royal-palace"] .capsule-divider { background: var(--royal-edge); }
-.menu-viewport[data-template="royal-palace"] .showcase-hero-banner { position: relative; margin-inline: -12px; padding: 8px; border: 4px double var(--royal-edge); background: var(--royal-metal); aspect-ratio: auto; border-radius: 0 0 16px 16px; overflow: visible; box-shadow: var(--royal-shadow); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .showcase-scrollable { gap: 22px; background: var(--royal-paper); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .showcase-scrollable:has(> .template-brand-header:first-child) { padding-top: 0; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-brand-header { position: relative; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 34px 76px 20px; margin: 0 -12px 0; background: var(--royal-velvet); border-bottom: 5px double var(--royal-edge); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-logo-wrap { position: relative; overflow: visible; padding: 7px; border: 4px double var(--royal-light); background: var(--royal-metal); border-radius: 50%; box-shadow: var(--royal-shadow), 0 0 0 3px var(--royal-edge); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-logo-wrap::before { content: ''; position: absolute; width: 38px; height: 32px; left: calc(50% - 19px); top: -30px; background: var(--royal-metal); mask: var(--royal-crown) center / contain no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-logo-wrap::after { content: ''; position: absolute; inset: auto -40px -18px; height: 34px; background: var(--royal-metal); mask: var(--royal-scroll) center / 100% 100% no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-brand-copy { min-width: 0; margin-top: 6px; padding-top: 0; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-brand-copy h2 { color: var(--on-primary); font-size: clamp(1rem, 4.5cqi, 1.65rem); line-height: 1.25; overflow-wrap: anywhere; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-brand-copy p { color: var(--on-primary); opacity: .85; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .floating-controls-capsule { top: 14px; right: 12px; padding: 4px; gap: 0; background: var(--surface-color); border: 3px double var(--royal-edge); border-radius: 999px; box-shadow: var(--royal-shadow); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .capsule-btn { color: var(--text-primary); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .capsule-divider { background: var(--royal-edge); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .showcase-hero-banner { position: relative; margin-inline: -12px; padding: 8px; border: 4px double var(--royal-edge); background: var(--royal-metal); aspect-ratio: auto; border-radius: 0 0 16px 16px; overflow: visible; box-shadow: var(--royal-shadow); }
 /* Share the masthead seam while keeping the side frame and image ratio intact. */
-.menu-viewport[data-template="royal-palace"] .template-brand-header + .showcase-hero-banner { margin-top: -22px; border-top: 0; }
-.menu-viewport[data-template="royal-palace"] .hero-carousel-track { position: relative; inset: auto; aspect-ratio: 4 / 3; width: 100%; height: auto; border-radius: 5px; overflow: hidden; }
-.menu-viewport[data-template="royal-palace"] .showcase-hero-banner::before,
-.menu-viewport[data-template="royal-palace"] .product-modal-sheet:not(.video-expanded) > app-product-media-gallery:not(:empty)::before { content: ''; position: absolute; inset: 3px 3px auto; height: 62%; z-index: 2; pointer-events: none; background: var(--royal-velvet); border-bottom: 3px double var(--royal-light); clip-path: polygon(0 0, 26% 0, 22% 15%, 17% 30%, 10% 42%, 5% 48%, 3% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 97% 100%, 95% 48%, 90% 42%, 83% 30%, 78% 15%, 74% 0); }
-.menu-viewport[data-template="royal-palace"] .showcase-hero-banner::after { content: ''; position: absolute; width: 120px; height: 28px; bottom: -15px; left: calc(50% - 60px); z-index: 3; background: var(--royal-metal); mask: var(--royal-scroll) center / contain no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .hero-banner-overlay { inset: 10px; height: auto; border-radius: 4px; background: none; }
-.menu-viewport[data-template="royal-palace"] :is(.intro-description-card, .no-hero-header) { position: relative; padding: 24px 20px 32px; border: 4px double var(--royal-edge); border-radius: 12px; background: var(--royal-paper); box-shadow: var(--royal-shadow); backdrop-filter: none; }
-.menu-viewport[data-template="royal-palace"] .intro-description-card::after { content: ''; position: absolute; inset: auto 20px 4px; height: 24px; background: var(--royal-metal); mask: var(--royal-scroll) center / 120px 24px no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .categories-nav-section { padding: 10px 0; }
-.menu-viewport[data-template="royal-palace"] .cat-nav-scroll { gap: 12px; padding: 8px 5px 14px; }
-.menu-viewport[data-template="royal-palace"] .category-nav-pill { position: relative; min-height: 64px; padding: 10px 18px; border: 4px double var(--royal-edge); border-radius: 14px 4px; background: var(--royal-paper); box-shadow: var(--royal-shadow), inset 0 0 0 2px var(--royal-light); }
-.menu-viewport[data-template="royal-palace"] .category-nav-pill.active { background: var(--royal-velvet); border-color: var(--royal-light); box-shadow: var(--royal-shadow), inset 0 0 0 2px var(--royal-edge); }
-.menu-viewport[data-template="royal-palace"] .category-nav-pill.active::after { content: ''; position: absolute; width: 24px; height: 20px; left: calc(50% - 12px); top: -15px; background: var(--royal-metal); mask: var(--royal-crown) center / contain no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .section-heading { position: relative; padding: 16px 12px 20px 34px; border-bottom: 3px double var(--royal-edge); }
-.menu-viewport[data-template="royal-palace"] .section-heading::before { content: ''; position: absolute; width: 64px; height: 24px; left: -20px; top: 22px; transform: rotate(-90deg); background: var(--royal-metal); mask: var(--royal-scroll) center / contain no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .subcategory-header-collapsible { position: relative; min-height: 50px; margin-top: 16px; padding: 12px 16px; border: 4px double var(--royal-light); border-radius: 14px 4px; background: var(--royal-velvet); box-shadow: var(--royal-shadow); }
-.menu-viewport[data-template="royal-palace"] .subcategory-header-collapsible::before { content: ''; position: absolute; width: 28px; height: 24px; top: -19px; left: calc(50% - 14px); background: var(--royal-metal); mask: var(--royal-crown) center / contain no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .subcat-indicator { width: 4px; border-radius: 999px; }
-.menu-viewport[data-template="royal-palace"] .items-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.menu-viewport[data-template="royal-palace"] .product-item-card { --item-photo-size: clamp(92px, 27cqi, 128px); --item-content-size: max(var(--item-photo-size), 112px); position: relative; height: auto; min-height: calc(var(--item-content-size) + 24px); padding: 10px; gap: 12px; border: 4px double var(--royal-edge); border-radius: 14px 4px; background: var(--royal-paper); box-shadow: var(--royal-shadow), inset 0 0 0 2px var(--royal-light); }
-.menu-viewport[data-template="royal-palace"] .product-card-photo { padding: 3px; box-sizing: border-box; border: 3px double var(--royal-edge); border-radius: 12px 4px; background: var(--royal-metal); }
-.menu-viewport[data-template="royal-palace"] .product-card-photo img { border-radius: 6px 2px; }
-.menu-viewport[data-template="royal-palace"] .product-item-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--royal-metal); mask: var(--royal-scroll) left top / 52px 22px no-repeat, var(--royal-scroll) right top / 52px 22px no-repeat, var(--royal-scroll) left bottom / 52px 22px no-repeat, var(--royal-scroll) right bottom / 52px 22px no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .product-card-body { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 40px; gap: 6px; }
-.menu-viewport[data-template="royal-palace"] .product-card-title { padding-right: 40px; grid-area: 1 / 1; font-size: clamp(.78rem, 3.3cqi, 1.1rem); }
-.menu-viewport[data-template="royal-palace"] .product-card-likes { position: absolute; right: 0; top: 0; }
-.menu-viewport[data-template="royal-palace"] .product-card-desc { grid-area: 2 / 1; font-size: clamp(.7rem, 2.9cqi, .9rem); line-height: 1.4; -webkit-line-clamp: 2; }
-.menu-viewport[data-template="royal-palace"] .product-card-bottom { grid-area: 3 / 1; gap: 6px; }
-.menu-viewport[data-template="royal-palace"] .btn-view-item { width: auto; min-width: 52px; min-height: 38px; padding: 5px 10px; gap: 3px; border: 3px double var(--royal-edge); border-radius: 10px 3px; background: var(--surface-color); box-shadow: inset 0 0 0 1px var(--royal-light); }
-.menu-viewport[data-template="royal-palace"] .btn-view-item::before { content: 'Ver'; font: 600 .8rem var(--body-font); }
-.menu-viewport[data-template="royal-palace"] .btn-view-item svg { width: 14px; height: 14px; transform: rotate(45deg); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-brand-header + .showcase-hero-banner { margin-top: -22px; border-top: 0; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .hero-carousel-track { position: relative; inset: auto; aspect-ratio: 4 / 3; width: 100%; height: auto; border-radius: 5px; overflow: hidden; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .showcase-hero-banner::before,
+.menu-viewport[data-menu-theme="royal-palace"] .product-modal-sheet:not(.video-expanded) > app-product-media-gallery:not(:empty)::before { content: ''; position: absolute; inset: 3px 3px auto; height: 62%; z-index: 2; pointer-events: none; background: var(--royal-velvet); border-bottom: 3px double var(--royal-light); clip-path: polygon(0 0, 26% 0, 22% 15%, 17% 30%, 10% 42%, 5% 48%, 3% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 97% 100%, 95% 48%, 90% 42%, 83% 30%, 78% 15%, 74% 0); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .showcase-hero-banner::after { content: ''; position: absolute; width: 120px; height: 28px; bottom: -15px; left: calc(50% - 60px); z-index: 3; background: var(--royal-metal); mask: var(--royal-scroll) center / contain no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .hero-banner-overlay { inset: 10px; height: auto; border-radius: 4px; background: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) :is(.intro-description-card, .no-hero-header) { position: relative; padding: 24px 20px 32px; border: 4px double var(--royal-edge); border-radius: 12px; background: var(--royal-paper); box-shadow: var(--royal-shadow); backdrop-filter: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .intro-description-card::after { content: ''; position: absolute; inset: auto 20px 4px; height: 24px; background: var(--royal-metal); mask: var(--royal-scroll) center / 120px 24px no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .categories-nav-section { padding: 10px 0; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .cat-nav-scroll { gap: 12px; padding: 8px 5px 14px; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .category-nav-pill { position: relative; min-height: 64px; padding: 10px 18px; border: 4px double var(--royal-edge); border-radius: 14px 4px; background: var(--royal-paper); box-shadow: var(--royal-shadow), inset 0 0 0 2px var(--royal-light); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .category-nav-pill.active { background: var(--royal-velvet); border-color: var(--royal-light); box-shadow: var(--royal-shadow), inset 0 0 0 2px var(--royal-edge); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .category-nav-pill.active::after { content: ''; position: absolute; width: 24px; height: 20px; left: calc(50% - 12px); top: -15px; background: var(--royal-metal); mask: var(--royal-crown) center / contain no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .section-heading { position: relative; padding: 16px 12px 20px 34px; border-bottom: 3px double var(--royal-edge); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .section-heading::before { content: ''; position: absolute; width: 64px; height: 24px; left: -20px; top: 22px; transform: rotate(-90deg); background: var(--royal-metal); mask: var(--royal-scroll) center / contain no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .subcategory-header-collapsible { position: relative; min-height: 50px; margin-top: 16px; padding: 12px 16px; border: 4px double var(--royal-light); border-radius: 14px 4px; background: var(--royal-velvet); box-shadow: var(--royal-shadow); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .subcategory-header-collapsible::before { content: ''; position: absolute; width: 28px; height: 24px; top: -19px; left: calc(50% - 14px); background: var(--royal-metal); mask: var(--royal-crown) center / contain no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .subcat-indicator { width: 4px; border-radius: 999px; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .items-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-item-card { --item-photo-size: clamp(92px, 27cqi, 128px); --item-content-size: max(var(--item-photo-size), 112px); position: relative; height: auto; min-height: calc(var(--item-content-size) + 24px); padding: 10px; gap: 12px; border: 4px double var(--royal-edge); border-radius: 14px 4px; background: var(--royal-paper); box-shadow: var(--royal-shadow), inset 0 0 0 2px var(--royal-light); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-card-photo { padding: 3px; box-sizing: border-box; border: 3px double var(--royal-edge); border-radius: 12px 4px; background: var(--royal-metal); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-card-photo img { border-radius: 6px 2px; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-item-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--royal-metal); mask: var(--royal-scroll) left top / 52px 22px no-repeat, var(--royal-scroll) right top / 52px 22px no-repeat, var(--royal-scroll) left bottom / 52px 22px no-repeat, var(--royal-scroll) right bottom / 52px 22px no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-card-body { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 40px; gap: 6px; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-card-title { padding-right: 40px; grid-area: 1 / 1; font-size: clamp(.78rem, 3.3cqi, 1.1rem); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-card-likes { position: absolute; right: 0; top: 0; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-card-desc { grid-area: 2 / 1; font-size: clamp(.7rem, 2.9cqi, .9rem); line-height: 1.4; -webkit-line-clamp: 2; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-card-bottom { grid-area: 3 / 1; gap: 6px; }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .btn-view-item { width: auto; min-width: 52px; min-height: 38px; padding: 5px 10px; gap: 3px; border: 3px double var(--royal-edge); border-radius: 10px 3px; background: var(--surface-color); box-shadow: inset 0 0 0 1px var(--royal-light); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .btn-view-item::before { content: 'Ver'; font: 600 .8rem var(--body-font); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .btn-view-item svg { width: 14px; height: 14px; transform: rotate(45deg); }
 /* Home retains the customer's block visibility, content and icons. */
-.menu-viewport[data-template="royal-palace"] :is(.featured-chef-card, .combo-card, .best-seller-card, .ranking-item-row, .promo-item-card) { border: 4px double var(--royal-edge); border-radius: 14px 4px; background-color: var(--surface-color); box-shadow: var(--royal-shadow); }
-.menu-viewport[data-template="royal-palace"] :is(.btn-chef-view, .btn-combo-view, .btn-best-seller-view) { border: 3px double var(--royal-light); border-radius: 10px 3px; }
-.menu-viewport[data-template="royal-palace"] .product-modal-sheet { border: 5px double var(--royal-edge); border-radius: 24px; background: var(--royal-paper); box-shadow: var(--royal-shadow), inset 0 0 0 2px var(--royal-light); }
-.menu-viewport[data-template="royal-palace"] .product-modal-sheet:not(.video-expanded) > app-product-media-gallery:not(:empty) { display: block; position: relative; margin: 8px; padding: 5px; border: 4px double var(--royal-edge); border-radius: 16px; background: var(--royal-metal); }
-.menu-viewport[data-template="royal-palace"] .sheet-close-btn { top: 18px; right: 18px; width: 44px; height: 44px; border: 3px double var(--royal-edge); background: var(--surface-color); color: var(--text-primary); box-shadow: var(--royal-shadow); }
-.menu-viewport[data-template="royal-palace"] .modal-sheet-content { position: relative; padding: 26px 20px 42px; gap: 22px; background: var(--royal-paper); }
-.menu-viewport[data-template="royal-palace"] .modal-sheet-content::after { content: ''; position: absolute; inset: auto 20px 4px; height: 32px; background: var(--royal-metal); mask: var(--royal-scroll) center / 160px 32px no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .sheet-header { position: relative; flex-wrap: wrap; align-items: center; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--royal-edge); }
-.menu-viewport[data-template="royal-palace"] .sheet-header::after { content: ''; position: absolute; width: 100px; height: 24px; bottom: -10px; left: calc(50% - 50px); background: var(--royal-metal); mask: var(--royal-scroll) center / contain no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .sheet-product-title { flex: 1 1 160px; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
-.menu-viewport[data-template="royal-palace"] .sheet-like-action { padding: 10px 14px; border: 4px double var(--royal-light); border-radius: 12px 4px; background: var(--royal-velvet); color: var(--on-primary); }
-.menu-viewport[data-template="royal-palace"] .sheet-like-action:is(.liked, :hover) { background: var(--royal-velvet); color: var(--on-primary); border-color: var(--royal-light); }
-.menu-viewport[data-template="royal-palace"] .sheet-desc { line-height: 1.65; }
-.menu-viewport[data-template="royal-palace"] .sheet-price-row { position: relative; flex-wrap: wrap; gap: 12px; padding-top: 24px; border-top: 3px double var(--royal-edge); }
-.menu-viewport[data-template="royal-palace"] .sheet-price-row::before { content: ''; position: absolute; width: 40px; height: 28px; top: -17px; left: calc(50% - 20px); background: var(--surface-color); pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .sheet-price-row::after { content: ''; position: absolute; width: 28px; height: 24px; top: -15px; left: calc(50% - 14px); background: var(--royal-metal); mask: var(--royal-crown) center / contain no-repeat; pointer-events: none; }
-.menu-viewport[data-template="royal-palace"] .sheet-modal-actions { flex-wrap: wrap; gap: 12px; }
-.menu-viewport[data-template="royal-palace"] .modal-qty-selector { border: 4px double var(--royal-edge); border-radius: 14px 4px; background: var(--royal-paper); }
-.menu-viewport[data-template="royal-palace"] :is(.menu-action-button, .btn-sheet-close-action) { flex: 1 1 180px; min-width: 0; min-height: 54px; border: 4px double var(--royal-light); border-radius: 14px 4px; box-shadow: var(--royal-shadow), inset 0 0 0 1px var(--royal-edge); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) :is(.featured-chef-card, .combo-card, .best-seller-card, .ranking-item-row, .promo-item-card) { border: 4px double var(--royal-edge); border-radius: 14px 4px; background-color: var(--surface-color); box-shadow: var(--royal-shadow); }
+.menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) :is(.btn-chef-view, .btn-combo-view, .btn-best-seller-view) { border: 3px double var(--royal-light); border-radius: 10px 3px; }
+.menu-viewport[data-menu-theme="royal-palace"] .product-modal-sheet { border: 5px double var(--royal-edge); border-radius: 24px; background: var(--royal-paper); box-shadow: var(--royal-shadow), inset 0 0 0 2px var(--royal-light); }
+.menu-viewport[data-menu-theme="royal-palace"] .product-modal-sheet:not(.video-expanded) > app-product-media-gallery:not(:empty) { display: block; position: relative; margin: 8px; padding: 5px; border: 4px double var(--royal-edge); border-radius: 16px; background: var(--royal-metal); }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-close-btn { top: 18px; right: 18px; width: 44px; height: 44px; border: 3px double var(--royal-edge); background: var(--surface-color); color: var(--text-primary); box-shadow: var(--royal-shadow); }
+.menu-viewport[data-menu-theme="royal-palace"] .modal-sheet-content { position: relative; padding: 26px 20px 42px; gap: 22px; background: var(--royal-paper); }
+.menu-viewport[data-menu-theme="royal-palace"] .modal-sheet-content::after { content: ''; position: absolute; inset: auto 20px 4px; height: 32px; background: var(--royal-metal); mask: var(--royal-scroll) center / 160px 32px no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-header { position: relative; flex-wrap: wrap; align-items: center; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--royal-edge); }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-header::after { content: ''; position: absolute; width: 100px; height: 24px; bottom: -10px; left: calc(50% - 50px); background: var(--royal-metal); mask: var(--royal-scroll) center / contain no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-product-title { flex: 1 1 160px; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-like-action { padding: 10px 14px; border: 4px double var(--royal-light); border-radius: 12px 4px; background: var(--royal-velvet); color: var(--on-primary); }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-like-action:is(.liked, :hover) { background: var(--royal-velvet); color: var(--on-primary); border-color: var(--royal-light); }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-desc { line-height: 1.65; }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-price-row { position: relative; flex-wrap: wrap; gap: 12px; padding-top: 24px; border-top: 3px double var(--royal-edge); }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-price-row::before { content: ''; position: absolute; width: 40px; height: 28px; top: -17px; left: calc(50% - 20px); background: var(--surface-color); pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-price-row::after { content: ''; position: absolute; width: 28px; height: 24px; top: -15px; left: calc(50% - 14px); background: var(--royal-metal); mask: var(--royal-crown) center / contain no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="royal-palace"] .sheet-modal-actions { flex-wrap: wrap; gap: 12px; }
+.menu-viewport[data-menu-theme="royal-palace"] .modal-qty-selector { border: 4px double var(--royal-edge); border-radius: 14px 4px; background: var(--royal-paper); }
+.menu-viewport[data-menu-theme="royal-palace"] :is(.menu-action-button, .btn-sheet-close-action) { flex: 1 1 180px; min-width: 0; min-height: 54px; border: 4px double var(--royal-light); border-radius: 14px 4px; box-shadow: var(--royal-shadow), inset 0 0 0 1px var(--royal-edge); }
 @container (max-width: 359px) {
-  .menu-viewport[data-template="royal-palace"] .template-brand-header { padding-inline: 60px; }
-  .menu-viewport[data-template="royal-palace"] .product-item-card { gap: 8px; padding: 7px; }
-  .menu-viewport[data-template="royal-palace"] .btn-view-item { padding-inline: 6px; }
+  .menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .template-brand-header { padding-inline: 60px; }
+  .menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .product-item-card { gap: 8px; padding: 7px; }
+  .menu-viewport[data-menu-theme="royal-palace"]:where(:not([data-menu-layout])) .btn-view-item { padding-inline: 6px; }
+}
+
+/* Layout geometry stays with the selected style. These layers use the saved palette. */
+.menu-viewport[data-template][data-menu-theme="royal-palace"][data-menu-layout] {
+  --royal-rim: inset 0 0 0 1px var(--royal-edge), inset 0 0 0 3px var(--royal-light);
+  --royal-satin: linear-gradient(145deg, var(--surface-color) 38%, color-mix(in srgb, var(--royal-light) 35%, var(--surface-color)));
+
+  .hero-carousel-track::before,
+  .hero-carousel-track::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .hero-carousel-track::before {
+    inset: 0 0 auto;
+    height: var(--royal-drape-height, clamp(25px, 10cqi, 46px));
+    background: var(--royal-velvet);
+    clip-path: var(--royal-drape, polygon(0 0, 100% 0, 100% 100%, 85% 32%, 15% 32%, 0 100%));
+  }
+  .hero-carousel-track::after {
+    inset: var(--royal-hero-inset, 4px);
+    background: var(--royal-metal);
+    mask: var(--royal-hero-ornament, var(--royal-scroll) center top / 114px 25px no-repeat);
+  }
+  &[data-menu-layout="default"] {
+    --royal-drape: polygon(0 0, 100% 0, 100% 44%, 78% 26%, 50% 52%, 22% 26%, 0 44%);
+  }
+  &[data-menu-layout="arched-cover"] {
+    --royal-drape-height: clamp(30px, 13cqi, 55px);
+    --royal-hero-ornament: var(--royal-scroll) center top / 138px 31px no-repeat;
+  }
+  &[data-menu-layout="brand-hero"] {
+    --royal-drape: polygon(0 0, 100% 0, 100% 100%, 73% 34%, 0 20%);
+    --royal-hero-inset: 6px;
+    --royal-hero-ornament: var(--royal-scroll) right 4% top / 112px 25px no-repeat;
+    .template-brand-header { z-index: 4; }
+  }
+  &[data-menu-layout="immersive-cover"] {
+    --royal-drape-height: clamp(44px, 17cqi, 72px);
+    --royal-drape: polygon(0 0, 100% 0, 100% 100%, 94% 38%, 50% 8%, 6% 38%, 0 100%);
+    --royal-hero-ornament: var(--royal-scroll) center 78% / 126px 28px no-repeat;
+  }
+  &[data-menu-layout="signature-cover"] {
+    --royal-drape: polygon(0 0, 100% 0, 100% 18%, 68% 28%, 50% 100%, 32% 28%, 0 18%);
+    --royal-hero-ornament: var(--royal-crown) center top / 25px 21px no-repeat;
+  }
+  &[data-menu-layout="product-gallery"] {
+    --royal-hero-inset: 8px;
+    --royal-drape: polygon(0 0, 100% 0, 100% 20%, 50% 42%, 0 20%);
+    --royal-hero-ornament:
+      var(--royal-scroll) left bottom / 88px 21px no-repeat,
+      var(--royal-scroll) right bottom / 88px 21px no-repeat;
+  }
+  &[data-menu-layout="compact-menu"] {
+    --royal-drape-height: 16px;
+    --royal-drape: polygon(0 0, 100% 0, 100% 45%, 50% 22%, 0 45%);
+    --royal-hero-ornament: var(--royal-scroll) left 8px bottom 5px / 86px 20px no-repeat;
+  }
+
+  &:not([data-menu-layout="product-gallery"]) .template-logo-wrap {
+    box-shadow: 0 0 0 1px var(--royal-edge), 0 0 0 3px var(--royal-light), var(--royal-shadow);
+  }
+  &:is([data-menu-layout="default"], [data-menu-layout="arched-cover"], [data-menu-layout="immersive-cover"],
+      [data-menu-layout="signature-cover"], [data-menu-layout="product-gallery"]) {
+    .template-logo-wrap {
+      overflow: visible;
+      padding: clamp(5px, 2cqi, 8px);
+      border-radius: 50%;
+      background: var(--royal-metal);
+      box-shadow: inset 0 0 0 1px var(--royal-light), inset 0 0 0 3px var(--royal-edge),
+        0 0 0 1px var(--royal-edge), var(--royal-shadow);
+    }
+    .template-logo {
+      border-radius: 50%;
+      background: var(--surface-color);
+    }
+    .template-logo-wrap::before,
+    .template-logo-wrap::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      margin-inline: auto;
+      background: var(--royal-metal);
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+      pointer-events: none;
+    }
+    .template-logo-wrap::before {
+      top: var(--royal-logo-crown-top, -20px);
+      width: 34px;
+      height: 24px;
+      mask-image: var(--royal-crown);
+    }
+    .template-logo-wrap::after {
+      inset-inline: -24px;
+      bottom: -12px;
+      width: min(125px, calc(100% + 36px));
+      height: 25px;
+      mask-image: var(--royal-scroll);
+    }
+  }
+  &[data-menu-layout="immersive-cover"] {
+    --royal-logo-crown-top: -10px;
+    .template-logo-wrap::before { width: 25px; height: 17px; }
+  }
+  .showcase-scrollable {
+    background-image: radial-gradient(ellipse at 0 10%, color-mix(in srgb, var(--secondary-color) 16%, transparent), transparent 65%);
+  }
+  :is(.capsule-btn, .category-nav-pill, .intro-description-card) {
+    background: var(--royal-satin);
+    color: var(--text-primary);
+    box-shadow: var(--royal-rim);
+  }
+  :is(.category-nav-pill.active, .subcategory-header-collapsible) {
+    background: var(--royal-velvet);
+    color: var(--on-primary);
+    box-shadow: var(--royal-rim);
+  }
+  .subcat-indicator { background: var(--royal-metal); }
+
+  :is(.section-heading, .showcase-block .block-title) {
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px clamp(16px, 4.5cqi, 25px) 19px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    background: var(--royal-satin);
+    color: var(--text-primary);
+    box-shadow: var(--royal-rim);
+  }
+  :is(.section-heading, .showcase-block .block-title)::after {
+    content: '';
+    position: absolute;
+    inset: auto 8px 4px;
+    height: 11px;
+    background: var(--royal-metal);
+    mask: var(--royal-scroll) center / 68px 11px no-repeat;
+    pointer-events: none;
+  }
+  .home-first-block-content .home-side-card,
+  :is(.product-item-card, .promo-item-card, .featured-chef-card, .combo-card, .best-seller-card, .ranking-item-row) {
+    background: var(--royal-satin);
+    box-shadow: var(--royal-rim), var(--royal-shadow);
+  }
+  :is(.btn-view-item, .btn-chef-view, .btn-combo-view, .btn-best-seller-view, .ranking-card-arrow) {
+    background: var(--royal-satin);
+    color: var(--text-primary);
+    box-shadow: var(--royal-rim);
+  }
 }

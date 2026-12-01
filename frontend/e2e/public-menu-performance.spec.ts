@@ -220,7 +220,7 @@ test('secondary modules resolve near the viewport and retain usable product acti
   await page.setViewportSize({ width: 390, height: 844 });
   await enter(page);
   for (const [heading, grid] of [
-    ['Pratos do Chef & Especialidades', '.featured-chef-grid'],
+    ['Pratos Do Chefe', '.featured-chef-grid'],
     ['Combos Especiais', '.combos-scroll-track'],
     ['Mais Vendidos', '.best-sellers-grid'],
   ]) {

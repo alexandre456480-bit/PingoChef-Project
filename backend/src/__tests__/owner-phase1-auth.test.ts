@@ -19,6 +19,7 @@ const secrets = { access_token: 'server-only-access-secret', refresh_token: 'ser
   expires_at: Math.floor(Date.now()/1000)+3600 };
 const rows = new Map<string, any>();
 const selections = new Map<string,any>();
+let profile: { full_name: string; created_at: string };
 let duplicate = false;
 let deniedProvision = false;
 const provider = { signInWithPassword: jest.fn(), refreshSession: jest.fn(), signUp: jest.fn(), verifyOtp: jest.fn(),
@@ -38,6 +39,7 @@ beforeEach(() => {
   process.env.OWNER_AUTH_CALLBACK_URL='http://localhost:3000/api/v1/auth/confirm-email';
   delete process.env.OWNER_RECOVERY_CALLBACK_URL;
   rows.clear();selections.clear();duplicate=false;deniedProvision=false;
+  profile = { full_name: 'Nome anterior', created_at: '2026-10-01T12:00:00.000Z' };
   (createPasswordAuthClient as jest.Mock).mockReturnValue({auth:provider});
   provider.signInWithPassword.mockResolvedValue({data:{user,session:secrets},error:null});
   (supabaseAdmin.auth.admin.createUser as jest.Mock).mockResolvedValue({data:{user},error:null});
@@ -52,18 +54,24 @@ beforeEach(() => {
     const chain:any = { select:()=>chain, update:(value:any)=>{update=value;return chain;},insert:(value:any)=>{inserted=value;return chain;},
       eq:(key:string,value:any)=>{filters.push([key,value]);return chain;},
       is:(key:string,value:any)=>{filters.push([key,value]);return chain;}, gt:()=>chain, in:()=>chain,
+      order:async()=>({data:[...rows.values()].filter(row => filters.every(([key,value]) => row[key] === value)),error:null}),
       maybeSingle:async()=>{
         if(table==='admin_identities') return {data:null,error:null};
         if(table==='businesses') return {data:business,error:null};
         if(table==='business_account_state')return {data:{sessions_revoked_at:null},error:null};
+        if(table==='profiles') {
+          if (!filters.some(([key,value]) => key === 'id' && value === user.id)) return {data:null,error:null};
+          if (update) profile.full_name = update.full_name;
+          return {data:{...profile,id:user.id},error:null};
+        }
         if(table==='owner_plan_intents'){
           const id=filters.find(([key])=>key==='id')?.[1];const entry=selections.get(id);
           if(!entry||entry.consumed_at||Date.parse(entry.expires_at)<=Date.now())return {data:null,error:null};
           if(update)Object.assign(entry,update);return {data:{...entry},error:null};
         }
         if(table==='owner_sessions'){
-          const hash=filters.find(([key])=>key==='session_hash')?.[1]; const row=rows.get(hash);
-          if(!row || (filters.some(([key,value])=>key==='revoked_at'&&value===null)&&row.revoked_at))return {data:null,error:null};
+          const row=[...rows.values()].find(item => filters.every(([key,value]) => item[key] === value));
+          if(!row)return {data:null,error:null};
           if(update)Object.assign(row,update);
           return {data:{...row},error:null};
         }
@@ -72,13 +80,14 @@ beforeEach(() => {
     return chain;
   });
   (supabaseAdmin.rpc as jest.Mock).mockImplementation(async(name:string,args:any)=>{
-    if(name==='create_owner_session'){
+    if(name==='create_owner_session' || name==='create_owner_session_with_device'){
       if(args.p_previous_hash){const old=rows.get(args.p_previous_hash);if(old?.user_id===args.p_user_id)old.revoked_at=new Date().toISOString();}
       rows.set(args.p_hash,{session_hash:args.p_hash,user_id:args.p_user_id,scope:args.p_scope,encrypted_tokens:args.p_tokens,
-        token_expires_at:args.p_token_expires_at,expires_at:args.p_expires_at,created_at:new Date().toISOString(),last_seen_at:new Date().toISOString(),revoked_at:null});
+        token_expires_at:args.p_token_expires_at,expires_at:args.p_expires_at,created_at:new Date().toISOString(),last_seen_at:new Date().toISOString(),revoked_at:null,
+        device_id:randomUUID(),device_type:args.p_device_type,browser_family:args.p_browser_family,os_family:args.p_os_family});
       return {data:true,error:null};
     }
-    if(name==='revoke_owner_sessions'){
+    if(name==='revoke_owner_sessions' || name==='revoke_owner_device'){
       for(const row of rows.values())if(row.user_id===args.p_user_id&&(!args.p_hash||row.session_hash===args.p_hash)){row.revoked_at=new Date().toISOString();row.encrypted_tokens='';}
       return {data:null,error:null};
     }
@@ -101,10 +110,49 @@ beforeEach(() => {
   });
 });
 async function login(api:express.Express) {
-  const result=await request(api).post('/api/v1/auth/login').set('Origin',origin).send({email:user.email,password:'StrongPassword123!'});
+  const result=await request(api).post('/api/v1/auth/login').set('Origin',origin)
+    .set('User-Agent','Mozilla/5.0 (Windows NT 10.0) Chrome/135.0.0.0 Safari/537.36')
+    .send({email:user.email,password:'StrongPassword123!'});
   return {result,cookie:result.headers['set-cookie']?.[0]?.split(';')[0],csrf:result.body.data?.csrfToken};
 }
 describe('Owner BFF session and authentication boundaries',()=>{
+  it('updates only the authenticated profile name under session-bound CSRF', async () => {
+    const api = app();
+    const {cookie, csrf} = await login(api);
+    const patch = () => request(api).patch('/api/v1/auth/profile').set('Origin', origin).set('Cookie', cookie);
+    expect((await patch().send({fullName:'Novo Nome'})).status).toBe(403);
+    expect((await patch().set('X-CSRF-Token', csrf).send({fullName:'Novo Nome', userId:randomUUID()})).status).toBe(400);
+    expect((await patch().set('X-CSRF-Token', csrf).send({fullName:'Novo\nNome'})).status).toBe(400);
+    expect(profile.full_name).toBe('Nome anterior');
+    const saved = await patch().set('X-CSRF-Token', csrf).send({fullName:'  Novo Nome  '});
+    expect(saved.body.data).toEqual({name:'Novo Nome'});
+    const restored = await request(api).get('/api/v1/auth/me').set('Cookie',cookie);
+    expect(restored.body.data.user).toMatchObject({id:user.id,name:'Novo Nome',createdAt:profile.created_at});
+  });
+
+  it('lists only owner device metadata and revokes a different session without touching another owner', async () => {
+    const api = app();
+    const first = await login(api);
+    const second = await login(api);
+    const [row] = [...rows.values()];
+    const foreign = {...row, session_hash:'f'.repeat(64), user_id:randomUUID(), device_id:randomUUID()};
+    rows.set(foreign.session_hash, foreign);
+    const listed = await request(api).get('/api/v1/auth/sessions').set('Cookie', first.cookie);
+    expect(listed.status).toBe(200);
+    expect(listed.headers['cache-control']).toBe('no-store');
+    expect(listed.body.data).toHaveLength(2);
+    const [current, other] = [true, false].map(value => listed.body.data.find((device:any) => device.current === value));
+    expect(current).toEqual({id:row.device_id, current:true, createdAt:expect.any(String), lastActiveAt:expect.any(String),
+      deviceType:'desktop', browser:'Chrome', operatingSystem:'Windows'});
+    const remove = (id:string) => request(api).delete('/api/v1/auth/sessions/' + id).set('Origin', origin).set('Cookie',first.cookie);
+    expect((await remove(other.id)).status).toBe(403);
+    expect((await remove(current.id).set('X-CSRF-Token', first.csrf)).status).toBe(409);
+    expect((await remove(foreign.device_id).set('X-CSRF-Token', first.csrf)).status).toBe(204);
+    expect(foreign.revoked_at).toBeNull();
+    expect((await remove(other.id).set('X-CSRF-Token', first.csrf)).status).toBe(204);
+    expect((await request(api).get('/api/v1/auth/me').set('Cookie',second.cookie)).status).toBe(401);
+    expect((await request(api).get('/api/v1/auth/me').set('Cookie',first.cookie)).status).toBe(200);
+  });
   it('me cannot switch usage/plan/tenant through query parameters or forged feature headers',async()=>{
     const api=app();const {cookie}=await login(api);
     const r=await request(api).get('/api/v1/auth/me?businessId=business-b&planCode=PRO').set('Cookie',cookie).set('X-Plan','PRO');

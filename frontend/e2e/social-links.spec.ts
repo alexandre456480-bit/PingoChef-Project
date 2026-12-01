@@ -24,6 +24,8 @@ async function fixture(page: Page) {
     social_links: [] as any[],
   };
   let templateKey = 'default';
+  let publishedBusiness = business;
+  let hasUnpublishedChanges = false;
   let activePalette = palette;
   let publicLinks: any[] | null = null;
   let writes = 0;
@@ -40,6 +42,7 @@ async function fixture(page: Page) {
         user: { id: 'owner', name: 'Ana' },
         business,
         accountActive: true,
+        hasUnpublishedChanges,
         csrfToken: 'a'.repeat(64),
         plan: { code: 'FREE' },
         entitlements: { MAX_PRODUCTS: 10, MAX_CATEGORIES: 4 },
@@ -47,10 +50,16 @@ async function fixture(page: Page) {
         onboarding: { designConfigured: true },
       });
     if (path === 'business/tutorial') return fulfill({ tutorial_status: 'COMPLETED' });
+    if (path === 'business/publish') {
+      publishedBusiness = business;
+      hasUnpublishedChanges = false;
+      return fulfill({ published: true });
+    }
     if (path === 'business') {
       if (req.method() === 'PUT') {
         writes++;
         business = { ...business, ...req.postDataJSON() };
+        hasUnpublishedChanges = true;
       }
       return fulfill(business);
     }
@@ -65,11 +74,11 @@ async function fixture(page: Page) {
     if (path === 'public/menu/social-test')
       return fulfill({
         business: {
-          name: business.name,
-          slug: business.slug,
-          logoUrl: business.logo_url,
+          name: publishedBusiness.name,
+          slug: publishedBusiness.slug,
+          logoUrl: publishedBusiness.logo_url,
           welcomeBgType: 'color',
-          socialLinks: publicLinks ?? business.social_links,
+          socialLinks: publicLinks ?? publishedBusiness.social_links,
         },
         design: {
           templateKey,
@@ -232,7 +241,24 @@ test('company adds, validates, previews, saves, reloads and removes social links
   }
   await page.getByRole('button', { name: 'Salvar e Sincronizar', exact: true }).click();
   await expect.poll(() => data.business().social_links).toEqual([instagram]);
-  await expect(page.getByText('Dados da empresa sincronizados e salvos com sucesso!', { exact: true })).toBeVisible();
+  await expect(page.getByText('Dados da empresa salvos no rascunho.', { exact: true })).toBeVisible();
+  const reminder = page.getByRole('complementary', { name: 'Lembrete de publicação' });
+  await expect(reminder).toBeVisible();
+  await publicMenu(page);
+  await expect(page.locator('app-social-menu')).toHaveCount(0);
+  await page.clock.install();
+  await company(page);
+  await expect(reminder).toBeVisible();
+  await expect(reminder.getByRole('button')).toHaveCount(0);
+  await page.clock.fastForward(7_000);
+  await expect(reminder).toHaveCount(0);
+  await page.clock.fastForward(173_000);
+  await expect(reminder).toBeVisible();
+  await page.locator('app-topbar').getByRole('button', { name: 'Publicar Cardápio', exact: true }).click();
+  await expect(page.getByText('Cardápio publicado com sucesso na versão online!')).toBeVisible();
+  await expect(reminder).toHaveCount(0);
+  await publicMenu(page);
+  await expect(page.locator('app-social-menu')).toBeVisible();
   await company(page);
   await expect(editor.locator('li')).toHaveCount(1);
   await editor.getByRole('button', { name: 'Escolher', exact: true }).click();
@@ -254,7 +280,10 @@ test('company adds, validates, previews, saves, reloads and removes social links
   await editor.getByRole('button', { name: 'Remover Nosso site', exact: true }).click();
   await page.getByRole('button', { name: 'Salvar e Sincronizar', exact: true }).click();
   await expect.poll(() => data.business().social_links).toEqual([]);
-  await expect(page.getByText('Dados da empresa sincronizados e salvos com sucesso!', { exact: true })).toBeVisible();
+  await expect(page.getByText('Dados da empresa salvos no rascunho.', { exact: true })).toBeVisible();
+  await page.locator('app-topbar').getByRole('button', { name: 'Publicar Cardápio', exact: true }).click();
+  await expect(page.getByText('Cardápio publicado com sucesso na versão online!')).toBeVisible();
+  await expect(reminder).toHaveCount(0);
   await publicMenu(page);
   await expect(page.locator('app-social-menu')).toHaveCount(0);
 });

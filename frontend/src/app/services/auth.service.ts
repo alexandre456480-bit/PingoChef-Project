@@ -67,7 +67,11 @@ export class AuthService {
       tap(response => {
         const published = response.data?.published;
         if (response.success && typeof published === 'boolean') {
-          this.account.update(account => account ? { ...account, isPublished: published } : account);
+          this.account.update(account => account ? {
+            ...account,
+            isPublished: published,
+            ...(published ? { hasUnpublishedChanges: false } : {}),
+          } : account);
         }
       }),
     );
@@ -91,12 +95,41 @@ export class AuthService {
   changePassword(currentPassword:string,password:string){
     return this.http.post(`${this.apiUrl}/change-password`,{currentPassword,password}).pipe(tap(()=>this.state.clear()));
   }
+  updateProfile(fullName: string) {
+    return this.http.patch<{ data: { name: string } }>(`${this.apiUrl}/profile`, { fullName }).pipe(
+      tap(({data}) => {
+        this.currentUser.update(user => user ? { ...user, name: data.name } : user);
+        this.account.update(account => account?.user ? { ...account, user: { ...account.user, name: data.name } } : account);
+      }),
+    );
+  }
+  ownerSessions() {
+    return this.http.get<{ data: OwnerDevice[] }>(`${this.apiUrl}/sessions`);
+  }
+  endOwnerSession(id: string) {
+    return this.http.delete(`${this.apiUrl}/sessions/${encodeURIComponent(id)}`);
+  }
+  ownerDeletionPolicy() {
+    return this.http.get<{ data: { retentionDays: number } }>(`${this.apiUrl}/deletion-policy`);
+  }
   deleteAccount(currentPassword:string,confirmBusinessId:string,confirmation:string){
-    return this.http.post(`${this.apiUrl}/delete-account`,{currentPassword,confirmBusinessId,confirmation}).pipe(tap(()=>this.state.clear()));
+    return this.http.post<{ data: { scheduledAt: string } }>(
+      `${this.apiUrl}/delete-account`, {currentPassword,confirmBusinessId,confirmation},
+    ).pipe(tap(()=>this.state.clear()));
   }
   completeRegistration(data: Omit<RegisterRequest, 'email' | 'password' | 'invitationCode'>) {
     return this.http.post(`${this.apiUrl}/complete-registration`, data).pipe(tap((res: any) => {
       this.currentBusiness.set(res.data.business); this.account.set(res.data);
     }));
   }
+}
+
+export interface OwnerDevice {
+  id: string;
+  current: boolean;
+  createdAt: string;
+  lastActiveAt: string;
+  deviceType: 'desktop' | 'mobile' | 'tablet' | null;
+  browser: string | null;
+  operatingSystem: string | null;
 }

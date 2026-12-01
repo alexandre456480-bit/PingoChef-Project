@@ -1,187 +1,154 @@
-import { finalize } from 'rxjs';
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  OnInit,
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  DestroyRef,
-  inject,
-} from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { DOCUMENT } from '@angular/common';
+import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, Injector, OnInit, Output, ViewChild, ViewEncapsulation, afterNextRender, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../../services/auth.service';
-import { CommercialService } from '../../../../services/commercial.service';
-import { PlanUsageComponent } from '../../../../components/plan-usage/plan-usage.component';
+import { LucideArrowLeft, LucideCircleHelp, LucideCreditCard, LucideDatabase,
+  LucideDynamicIcon, LucideLogOut, LucideSettings, LucideShield, LucideSlidersHorizontal, LucideUserRound, LucideX } from '@lucide/angular';
+import { finalize } from 'rxjs';
 import { DialogFocusDirective } from '../../../../components/dialog-focus.directive';
-import { MenuTransferComponent } from './menu-transfer.component';
-import { API_BASE_URL } from '../../../../constants/api';
+import { AuthService } from '../../../../services/auth.service';
+import { PanelAppearanceService } from '../../../../services/panel-appearance.service';
+import { ownerInitials } from './settings-contact';
+import { SettingsManageComponent } from './settings-manage.component';
+import { SettingsPlanComponent } from './settings-plan.component';
+import { SettingsPreferencesComponent } from './settings-preferences.component';
+import { SettingsPrivacyComponent } from './settings-privacy.component';
+import { SettingsProfileComponent } from './settings-profile.component';
+import { SettingsSecurityComponent } from './settings-security.component';
+import { SettingsSupportComponent } from './settings-support.component';
+
+const sections = [
+  { id: 'profile', label: 'Minha conta', icon: LucideUserRound },
+  { id: 'plan', label: 'Plano e assinatura', icon: LucideCreditCard },
+  { id: 'preferences', label: 'Preferências', icon: LucideSlidersHorizontal },
+  { id: 'security', label: 'Segurança', icon: LucideShield },
+  { id: 'privacy', label: 'Dados e privacidade', icon: LucideDatabase },
+  { id: 'support', label: 'Central de ajuda', icon: LucideCircleHelp },
+  { id: 'manage', label: 'Gerenciar conta', icon: LucideSettings },
+] as const;
+type SectionId = (typeof sections)[number]['id'];
+
 @Component({
   selector: 'app-owner-settings',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.Default,
-  imports: [FormsModule, PlanUsageComponent, DialogFocusDirective, MenuTransferComponent],
+  imports: [DialogFocusDirective, LucideDynamicIcon, SettingsProfileComponent, SettingsPlanComponent,
+    SettingsPreferencesComponent, SettingsSecurityComponent, SettingsPrivacyComponent,
+    SettingsSupportComponent, SettingsManageComponent],
+  encapsulation: ViewEncapsulation.None,
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css',
 })
-export class SettingsComponent implements OnInit {
-  @Input() theme: 'light' | 'dark' = 'light';
+export class SettingsComponent implements OnInit, AfterViewInit {
+  readonly appearance = inject(PanelAppearanceService);
+  readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly injector = inject(Injector);
   @Output() close = new EventEmitter<void>();
   @Output() tutorialOpen = new EventEmitter<void>();
-  @Output() themeToggle = new EventEmitter<void>();
-  section = 'profile';
-  sections = [
-    { id: 'profile', label: 'Conta' },
-    { id: 'plan', label: 'Plano e uso' },
-    { id: 'security', label: 'Segurança' },
-    { id: 'support', label: 'Suporte' },
-    { id: 'manage', label: 'Gerenciar conta' },
-  ];
+  @Output() companyOpen = new EventEmitter<void>();
+  @ViewChild('content') private content?: ElementRef<HTMLElement>;
+  @ViewChild('navigation') private navigation?: ElementRef<HTMLElement>;
+  @ViewChild('backdrop') private backdrop?: ElementRef<HTMLElement>;
+  @ViewChild('dialog') private dialog?: ElementRef<HTMLElement>;
+  readonly sections = sections;
+  readonly icons = { close: LucideX, back: LucideArrowLeft, logout: LucideLogOut };
+  readonly initials = ownerInitials;
+  active: (typeof sections)[number] = sections[0];
+  mobileDetail = false;
+  private mobileScroll = 0;
+  private mobileEntry: SectionId = 'profile';
   busy = false;
-  loading = true;
-  error = '';
-  notice = '';
-  currentPassword = '';
-  password = '';
-  confirmation = '';
-  deleteConfirmation = '';
-  deletePassword = '';
-  confirmDelete = false;
-  suggestion = '';
-  sendingSuggestion = false;
-  suggestionError = '';
-  suggestionSent = false;
-  private readonly http = inject(HttpClient);
-  private readonly destroyRef = inject(DestroyRef);
-  constructor(
-    public auth: AuthService,
-    public commercial: CommercialService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {}
-  ngOnInit() {
-    this.auth
-      .restore()
-      .pipe(finalize(() => this.cdr.markForCheck()))
-      .subscribe({
-        next: () => (this.loading = false),
-        error: (e) => {
-          this.loading = false;
-          if (e.status === 401)
-            this.router.navigate(['/login'], { queryParams: { session: 'expired' } });
-          else this.error = 'Não foi possível atualizar sua conta. Tente novamente.';
-        },
-      });
+  loading = false;
+  refreshError = false;
+  logoutError = '';
+
+  ngOnInit() { this.refresh(); }
+
+  ngAfterViewInit() {
+    const viewport = this.document.defaultView?.visualViewport;
+    const backdrop = this.backdrop?.nativeElement;
+    if (!viewport || !backdrop) return;
+    const update = () => {
+      backdrop.style.setProperty('--settings-viewport-height', `${viewport.height}px`);
+      backdrop.style.setProperty('--settings-viewport-top', `${viewport.offsetTop}px`);
+    };
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    this.destroyRef.onDestroy(() => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+    });
   }
-  select(id: string) {
-    this.section = id;
-    this.error = '';
-    this.notice = '';
-    this.currentPassword = '';
-    this.password = '';
-    this.confirmation = '';
-    this.deletePassword = '';
-    this.deleteConfirmation = '';
-    this.confirmDelete = false;
+
+  refresh() {
+    if (this.loading) return;
+    this.loading = true;
+    this.refreshError = false;
+    this.auth.restore().pipe(takeUntilDestroyed(this.destroyRef), finalize(() => {
+      this.loading = false;
+      this.cdr.markForCheck();
+    })).subscribe({
+      error: (error) => {
+        if (error.status === 401) this.router.navigate(['/login'], { queryParams: { session: 'expired' } });
+        else this.refreshError = true;
+      },
+    });
   }
+
+  select(id: SectionId) {
+    if (this.busy) return;
+    if (!this.mobileDetail) {
+      this.mobileScroll = this.navigation?.nativeElement.scrollTop ?? 0;
+      this.mobileEntry = id;
+    }
+    this.active = sections.find(item => item.id === id)!;
+    this.mobileDetail = true;
+    this.dialog?.nativeElement.focus({ preventScroll: true });
+    afterNextRender(() => {
+      const element = this.content?.nativeElement;
+      if (!element) return;
+      element.scrollTop = 0;
+      element.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    }, { injector: this.injector });
+  }
+
+  back() {
+    if (this.busy) return;
+    this.mobileDetail = false;
+    this.active = sections[0];
+    this.dialog?.nativeElement.focus({ preventScroll: true });
+    afterNextRender(() => {
+      const element = this.navigation?.nativeElement;
+      if (!element) return;
+      element.scrollTop = this.mobileScroll;
+      element.querySelector<HTMLElement>(`[data-settings-section="${this.mobileEntry}"]`)?.focus({ preventScroll: true });
+    }, { injector: this.injector });
+  }
+
+  escape() {
+    if (this.busy) return;
+    if (this.mobileDetail && this.document.defaultView?.matchMedia('(max-width: 720px)').matches) this.back();
+    else this.close.emit();
+  }
+
   compare() {
     this.close.emit();
     this.router.navigate(['/plans']);
   }
-  sendSuggestion(): void {
-    const message = this.suggestion.trim();
-    if (this.sendingSuggestion || !message || message.length > 1000) return;
-    this.sendingSuggestion = true;
-    this.suggestionSent = false;
-    this.suggestionError = '';
-    this.http.post(`${API_BASE_URL}/suggestions`, { message }).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => {
-        this.sendingSuggestion = false;
-        this.cdr.markForCheck();
-      }),
-    ).subscribe({
-      next: () => {
-        this.suggestion = '';
-        this.suggestionSent = true;
-      },
-      error: (error) => {
-        this.suggestionError = error.status === 429
-          ? 'Você atingiu o limite de envios. Aguarde antes de tentar novamente.'
-          : 'Não foi possível enviar a sugestão. Tente novamente.';
-      },
+
+  logout() {
+    if (this.busy) return;
+    this.busy = true;
+    this.logoutError = '';
+    this.auth.logout().pipe(takeUntilDestroyed(this.destroyRef), finalize(() => {
+      this.busy = false;
+      this.cdr.markForCheck();
+    })).subscribe({
+      next: () => this.router.navigate(['/login'], { queryParams: { session: 'ended' } }),
+      error: () => this.logoutError = 'Não foi possível encerrar a sessão. Tente novamente.',
     });
-  }
-  logout(all = false) {
-    if (this.busy) return;
-    this.busy = true;
-    this.error = '';
-    this.auth
-      .logout(all)
-      .pipe(finalize(() => this.cdr.markForCheck()))
-      .subscribe({
-        next: () =>
-          this.router.navigate(['/login'], {
-            queryParams: { session: all ? 'all-ended' : 'ended' },
-          }),
-        error: () => {
-          this.busy = false;
-          this.error = 'Não foi possível encerrar a sessão. Tente novamente.';
-        },
-      });
-  }
-  changePassword() {
-    if (this.busy) return;
-    this.error = '';
-    if (this.password !== this.confirmation) {
-      this.error = 'As senhas não coincidem.';
-      return;
-    }
-    this.busy = true;
-    this.auth
-      .changePassword(this.currentPassword, this.password)
-      .pipe(finalize(() => this.cdr.markForCheck()))
-      .subscribe({
-        next: () => {
-          this.currentPassword = '';
-          this.password = '';
-          this.confirmation = '';
-          this.router.navigate(['/login'], { queryParams: { password: 'changed' } });
-        },
-        error: (e) => {
-          this.busy = false;
-          this.error =
-            e.error?.error?.code === 'CURRENT_PASSWORD_INVALID'
-              ? 'A senha atual não confere.'
-              : e.status === 429
-                ? 'Aguarde antes de tentar novamente.'
-                : 'Não foi possível alterar a senha. Confira a senha atual e tente novamente.';
-        },
-      });
-  }
-  deleteAccount() {
-    if (this.busy || this.deleteConfirmation !== 'EXCLUIR' || !this.confirmDelete) return;
-    this.busy = true;
-    this.error = '';
-    this.auth
-      .deleteAccount(this.deletePassword, this.auth.currentBusiness()?.id, this.deleteConfirmation)
-      .pipe(finalize(() => this.cdr.markForCheck()))
-      .subscribe({
-        next: () => {
-          this.deletePassword = '';
-          this.router.navigate(['/login'], { queryParams: { account: 'deletion-scheduled' } });
-        },
-        error: (e) => {
-          this.busy = false;
-          this.error =
-            e.error?.error?.code === 'CURRENT_PASSWORD_INVALID'
-              ? 'A senha atual não confere.'
-              : 'Não foi possível agendar a exclusão. Tente novamente ou fale com o suporte.';
-        },
-      });
   }
 }

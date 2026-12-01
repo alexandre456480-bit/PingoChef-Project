@@ -43,10 +43,7 @@ export async function collectPublicVitals(
       .regex(/^[a-z0-9-]+$/)
       .parse(req.params.slug);
     const body = vitalsSchema.parse(req.body);
-    const business = await businessEligibility.findPublicBusinessBySlug(
-      slug,
-      "id",
-    );
+    const business = await businessEligibility.findPublicBusinessBySlug(slug);
     if (!business) {
       res.sendStatus(404);
       return;

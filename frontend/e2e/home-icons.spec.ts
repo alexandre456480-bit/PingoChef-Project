@@ -146,11 +146,11 @@ test('independent icons, no icon, preview, persistence and both public navigatio
     const preview = page.locator('.preview-panel');
     await preview.getByRole('button', { name: 'Ver o Cardápio', exact: true }).click();
     await expect(preview.getByRole('heading', { name: 'Os Mais Curtidos', exact: true }).locator('.block-title-icon')).toHaveCount(0);
-    await expect(preview.getByRole('heading', { name: 'Pratos do Chef & Especialidades', exact: true }).locator('app-menu-home-icon svg')).toHaveCount(1);
+    await expect(preview.getByRole('heading', { name: 'Pratos Do Chefe', exact: true }).locator('app-menu-home-icon svg')).toHaveCount(1);
   }
   await page.goto('/m/icon-test'); await page.getByRole('button', { name: 'Ver o Cardápio', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Os Mais Curtidos', exact: true }).locator('.block-title-icon')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Pratos do Chef & Especialidades', exact: true }).locator('app-menu-home-icon svg')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Pratos Do Chefe', exact: true }).locator('app-menu-home-icon svg')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Início', exact: true }).locator('app-menu-home-icon svg')).toHaveCount(1);
   await page.getByRole('button', { name: 'Pratos', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Início', exact: true }).locator('app-menu-home-icon svg')).toHaveCount(1);
@@ -219,7 +219,7 @@ test('expanded libraries and emoji choices persist into the public menu', async 
   expect(data.saved().custom_config.home_icons).toMatchObject({ home: 'emoji-2764-fe0f', featured_product: '3d-fluent-trophy', most_liked: '2d-phosphor-trophy' });
   await page.goto('/m/icon-test'); await page.getByRole('button', { name: 'Ver o Cardápio', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Início', exact: true }).locator('svg text')).toHaveText('❤️');
-  const image = page.getByRole('heading', { name: 'Pratos do Chef & Especialidades', exact: true }).locator('svg image');
+  const image = page.getByRole('heading', { name: 'Pratos Do Chefe', exact: true }).locator('svg image');
   await expect(image).toHaveAttribute('href', '/assets/catalog/fluent-trophy.png');
   expect(await page.evaluate(async () => (await fetch('/assets/catalog/fluent-trophy.png')).ok)).toBe(true);
   await expect(page.getByRole('heading', { name: 'Os Mais Curtidos', exact: true }).locator('svg path')).not.toHaveCount(0);

@@ -5,6 +5,7 @@ export interface TemplateConfig {
   readonly description: string;
   readonly idealFor: string;
   readonly category?: 'simple' | 'thematic';
+  readonly supportsLayouts?: boolean;
   readonly heroRatio: string;
   readonly heroRadius: number;
   readonly brandPosition: 'below-hero' | 'inside-hero' | 'above-hero';
@@ -22,6 +23,7 @@ export const DEFAULT_TEMPLATE_KEY = 'default';
 
 export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   key: DEFAULT_TEMPLATE_KEY,
+  supportsLayouts: true,
   name: 'Padrão',
   description: 'Capa arredondada, logo em destaque e apresentação com leitura confortável. Categorias acessíveis e produtos em cards horizontais.',
   idealFor: 'Sua identidade, com uma estrutura simples e organizada.',
@@ -155,6 +157,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   key: 'pixel',
   name: 'Pixel',
   category: 'thematic',
+  supportsLayouts: true,
   description: 'Capa recortada em degraus, logo centralizada e molduras pixeladas. Os efeitos acompanham sua paleta, fontes e ícones.',
   idealFor: 'Uma vitrine divertida com a identidade da sua marca.',
   heroRatio: '1.85 / 1',
@@ -172,6 +175,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   key: 'retro-diner',
   name: 'Retrô Diner',
   category: 'thematic',
+  supportsLayouts: true,
   description: 'Molduras com luzes, faixas quadriculadas e logo centralizada acima da capa. Categorias arredondadas e cards com detalhes retrô.',
   idealFor: 'O charme das lanchonetes clássicas com a sua identidade.',
   heroRatio: '16 / 9',
@@ -189,6 +193,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   key: 'circuit-tech',
   name: 'Circuito',
   category: 'thematic',
+  supportsLayouts: true,
   description: 'Molduras angulares em camadas, detalhes luminosos e logo centralizada. Cards e categorias com recortes tecnológicos que acompanham sua identidade.',
   idealFor: 'Uma vitrine marcante com acabamento tecnológico.',
   heroRatio: '16 / 9',
@@ -206,6 +211,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   key: 'soft-wave',
   name: 'Afeto',
   category: 'thematic',
+  supportsLayouts: true,
   description: 'Capa com ondas suaves, logo centralizada e detalhes desenhados à mão. Categorias acolchoadas e cards arredondados que acompanham sua paleta.',
   idealFor: 'Uma vitrine acolhedora com acabamento delicado.',
   heroRatio: '16 / 9',
@@ -238,6 +244,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   itemImageSize: 104
 }, {
   key: 'nordic-tavern',
+  supportsLayouts: true,
   name: 'Taverna',
   category: 'thematic',
   description: 'Bandeira com sua logo, nome em uma placa central e molduras com textura de madeira e rebites. Cards e detalhes em pergaminho acompanham sua paleta.',
@@ -257,6 +264,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   key: 'japanese-izakaya',
   name: 'Izakaya',
   category: 'thematic',
+  supportsLayouts: true,
   description: 'Logo sobre a bandeira, nome ao centro da cortina e molduras com flores e ondas. Categorias arredondadas e títulos com acabamento de pincelada na sua paleta.',
   idealFor: 'Uma vitrine de inspiração japonesa com a identidade da sua marca.',
   heroRatio: '16 / 9',
@@ -270,23 +278,6 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   buttonRadius: 12,
   itemRadius: 16,
   itemImageSize: 104
-}, {
-  key: 'neon-arcade',
-  name: 'Arcade Neon',
-  category: 'thematic',
-  description: 'Logo ao lado do nome, molduras angulares com brilho e detalhes de circuitos. Capa, cards, descrição e início acompanham sua paleta e tipografia.',
-  idealFor: 'Uma vitrine com energia de arcade e a identidade da sua marca.',
-  heroRatio: '16 / 9',
-  heroRadius: 0,
-  brandPosition: 'above-hero',
-  logoSize: 64,
-  logoRadius: 0,
-  descriptionAlign: 'left',
-  descriptionPosition: 'after-hero',
-  categoryRadius: 0,
-  buttonRadius: 0,
-  itemRadius: 0,
-  itemImageSize: 112
 }, {
   key: 'tropical-bamboo',
   name: 'Tropical',
@@ -308,7 +299,8 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   key: 'mexican-fiesta',
   name: 'Fiesta Mexicana',
   category: 'thematic',
-  description: 'Banner no topo, placa pendurada com sua marca e bandeirolas recortadas. Papel texturizado, bordas duplas e ornamentos florais acompanham sua paleta.',
+  supportsLayouts: true,
+  description: 'Bandeirolas recortadas, papel texturizado, bordas duplas e ornamentos florais que acompanham sua paleta.',
   idealFor: 'Uma apresentação festiva e artesanal com a identidade da sua marca.',
   heroRatio: '16 / 9',
   heroRadius: 0,
@@ -324,6 +316,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
 }, {
   key: 'sweet-boutique',
   name: 'Doce Encanto',
+  supportsLayouts: true,
   category: 'thematic',
   description: 'Banner desde o topo, marca em selo e recortes orgânicos na base. Categorias rendadas, subcategorias com corações e produtos em duas colunas acompanham sua paleta.',
   idealFor: 'Uma vitrine delicada com a identidade da sua marca.',
@@ -340,6 +333,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   itemImageSize: 104
 }, {
   key: 'royal-palace',
+  supportsLayouts: true,
   name: 'Palácio Real',
   category: 'thematic',
   description: 'Medalhão para sua marca, cortinas e molduras ornamentadas. Categorias em placas, subcategorias coroadas e cartões horizontais acompanham sua paleta.',
@@ -357,6 +351,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   itemImageSize: 112
 }, {
   key: 'liquid-glass',
+  supportsLayouts: true,
   name: 'Vidro Líquido',
   category: 'simple',
   description: 'Banner imersivo, marca em vidro e navegação flutuante. Reflexos, transparências e bordas luminosas envolvem os cartões horizontais e os detalhes dos produtos.',
@@ -374,6 +369,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   itemImageSize: 112
 }, {
   key: 'rounded-showcase',
+  supportsLayouts: true,
   name: 'Vitrine Viva',
   category: 'simple',
   description: 'Logo central sobre o banner, cabeçalho com curvas e categorias em botões arredondados. Faixas de títulos, fotos maiores e cartões horizontais valorizam os produtos.',

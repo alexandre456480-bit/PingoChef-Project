@@ -43,7 +43,6 @@
 .menu-viewport[data-template="double-showcase"] .catalog-header-row { border-bottom: 0; }
 .menu-viewport[data-template="double-showcase"] .catalog-header-row > div { min-width: 0; width: 100%; }
 .menu-viewport[data-template="double-showcase"] .section-heading { padding: 14px 16px; border-radius: 14px; background: var(--dupla-banner); line-height: 1.25; }
-.menu-viewport[data-template="double-showcase"] .catalog-count { display: inline-block; margin-top: 8px; padding: 5px 10px; border: 1px solid var(--dupla-edge); border-radius: 999px; background: var(--surface-color); }
 .menu-viewport[data-template="double-showcase"] .subcategory-header-collapsible { min-height: 46px; padding: 12px; border: 1px solid var(--dupla-edge); border-radius: 14px; background: var(--dupla-tint); }
 .menu-viewport[data-template="double-showcase"] .subcat-indicator { width: 4px; height: 20px; border-radius: 999px; }
 /* Two vertical cards per row on phones, the dashboard preview and desktop. */

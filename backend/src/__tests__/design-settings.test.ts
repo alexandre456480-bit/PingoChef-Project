@@ -164,7 +164,7 @@ it('preserves description whitespace exactly when saving and returning the desig
   expect(response.body.data.custom_config.intro_card.description).toBe(description);
 });
 
-it.each(['centered-cover', 'arched-cover', 'brand-hero', 'signature-cover', 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'immersive-cover', 'nordic-tavern', 'japanese-izakaya', 'neon-arcade', 'tropical-bamboo', 'mexican-fiesta', 'editorial-menu', 'product-gallery', 'compact-menu', 'sweet-boutique', 'royal-palace', 'liquid-glass', 'rounded-showcase', 'soft-showcase', 'double-showcase'])('persists %s independently of customer branding, optional sections and features', async template => {
+it.each(['centered-cover', 'arched-cover', 'brand-hero', 'signature-cover', 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'immersive-cover', 'nordic-tavern', 'japanese-izakaya', 'tropical-bamboo', 'mexican-fiesta', 'editorial-menu', 'product-gallery', 'compact-menu', 'sweet-boutique', 'royal-palace', 'liquid-glass', 'rounded-showcase', 'soft-showcase', 'double-showcase'])('persists %s independently of customer branding, optional sections and features', async template => {
   const block = { id: 'hero', type: 'hero', label: 'Capa', enabled: false, position: 3 };
   const response = await request(app()).put('/design').send({ template_key: template, palette,
     font_heading: 'Oswald', font_body: 'Lora', home_blocks: [block],
@@ -173,6 +173,13 @@ it.each(['centered-cover', 'arched-cover', 'brand-hero', 'signature-cover', 'pix
   expect(upsert.mock.calls[0][0]).toMatchObject({ business_id: 'owner-business', template_key: template,
     palette, font_heading: 'Oswald', font_body: 'Lora', home_blocks: [block],
     custom_config: { enable_cart: false, home_icons: { home: null }, hero_scope: 'home_only' } });
+});
+
+it('falls back from retired Arcade Neon to the default theme while retaining the layout', async () => {
+  const custom_config = { layout_style: 'signature-cover', enable_cart: false };
+  const response = await request(app()).put('/design').send({ template_key: 'neon-arcade', palette, custom_config });
+  expect(response.status).toBe(200);
+  expect(upsert.mock.calls[0][0]).toMatchObject({ template_key: 'default', palette, custom_config });
 });
 
 it('persists the optional first-block image without changing the block order or palette', async () => {
@@ -192,4 +199,13 @@ it.each([
   const response = await request(app()).put('/design').send({palette,custom_config:{first_block_image}});
   expect(response.status).toBe(400);
   expect(upsert).not.toHaveBeenCalled();
+});
+test('validates and persists an independent layout choice', async () => {
+  const body = { palette, template_key: 'mexican-fiesta', custom_config: { layout_style: 'signature-cover', enable_cart: false } };
+  await request(app()).put('/design').send(body).expect(200);
+  expect(upsert.mock.calls[0][0]).toMatchObject(body);
+  await request(app()).put('/design').send({ ...body, custom_config: { layout_style: 'bento' } }).expect(200);
+  expect(upsert.mock.calls[1][0]).toMatchObject({ custom_config: { layout_style: 'immersive-cover' } });
+  await request(app()).put('/design').send({ ...body, custom_config: { layout_style: 'legacy' } }).expect(400);
+  expect(upsert).toHaveBeenCalledTimes(2);
 });

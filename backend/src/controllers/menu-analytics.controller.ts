@@ -42,10 +42,7 @@ export async function collectMenuAnalytics(
     const slug = String(req.params.slug);
     if (!/^[a-z0-9][a-z0-9-]{0,99}$/.test(slug))
       throw ownerError(400, "INVALID_MENU_SLUG");
-    const business = await businessEligibility.findPublicBusinessBySlug(
-      slug,
-      "id",
-    );
+    const business = await businessEligibility.findPublicBusinessBySlug(slug);
     if (!business) throw ownerError(404, "ANALYTICS_MENU_UNAVAILABLE");
     const accepted = await menuAnalytics.ingest(
       business.id,

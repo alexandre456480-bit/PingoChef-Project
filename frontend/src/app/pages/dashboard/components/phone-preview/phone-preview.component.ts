@@ -58,7 +58,7 @@ import { DesignService } from '../../../../services/design.service';
           <span class="sync-dot"></span>
           <span>Sincronizado em tempo real</span>
         </div>
-        <span class="info-label">Template: <strong>{{ templateName }}</strong> · Paleta: <strong>{{ paletteName }}</strong></span>
+        <span class="info-label">Tema: <strong>{{ templateName }}</strong> · Paleta: <strong>{{ paletteName }}</strong></span>
       </div>
     </div>
   `,

@@ -1,4 +1,12 @@
 /* Composition only: all colors, type and actions still belong to the customer. */
+.menu-viewport:is([data-template="brand-hero"], [data-menu-layout="brand-hero"]) {
+  --brand-hero-overlay: linear-gradient(90deg,
+    color-mix(in srgb, var(--brand-hero-tint, var(--surface-color)) 52%, transparent),
+    color-mix(in srgb, var(--brand-hero-tint, var(--surface-color)) 24%, transparent) 32%,
+    transparent 62%);
+}
+.menu-viewport:is([data-template="brand-hero"], [data-menu-layout="brand-hero"])
+  :is(.template-brand-copy > h2, .no-hero-title) { visibility: hidden; }
 .menu-viewport[data-template="brand-hero"] .showcase-scrollable { padding-top: 20px; }
 .menu-viewport[data-template="brand-hero"] .menu-main-shell:has(> .floating-controls-capsule) .showcase-scrollable { padding-top: 64px; }
 .menu-viewport[data-template="brand-hero"] .floating-controls-capsule {
@@ -9,7 +17,7 @@
 .menu-viewport[data-template="brand-hero"] .showcase-hero-banner { min-height: 230px; }
 .menu-viewport[data-template="brand-hero"] .hero-banner-overlay {
   align-items: flex-end;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--surface-color) 58%, transparent), color-mix(in srgb, var(--surface-color) 28%, transparent) 32%, transparent 62%);
+  background: var(--brand-hero-overlay);
   pointer-events: none;
 }
 .menu-viewport[data-template="brand-hero"] .carousel-dots-wrap { pointer-events: auto; }

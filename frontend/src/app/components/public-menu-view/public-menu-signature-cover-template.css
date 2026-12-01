@@ -44,9 +44,6 @@
 .menu-viewport[data-template="signature-cover"] .catalog-header-row .section-heading {
   font-size: clamp(1.35rem, 5.5cqi, 1.75rem); line-height: 1.15;
 }
-.menu-viewport[data-template="signature-cover"] .catalog-count {
-  display: block; margin-top: 6px; font-size: .55rem; letter-spacing: .2em; text-transform: uppercase;
-}
 .menu-viewport[data-template="signature-cover"] .product-item-card {
   --signature-photo-size: clamp(108px, 34cqi, 132px);
   position: relative; height: 148px; padding: 6px; gap: 12px; align-items: stretch;

@@ -23,7 +23,8 @@ export const ownerSessionInterceptor: HttpInterceptorFn = (request, next) => {
   }),catchError(error => {
     if (error instanceof HttpErrorResponse && error.status === 401) {
       state.clear();
-      if(!path.startsWith('auth/')||(path==='auth/me'&&hadSession))state.sessionExpired.set(true);
+      if (!path.startsWith('auth/') ||
+        (hadSession && /^auth\/(me|profile|sessions(?:\/[^/]+)?|deletion-policy)$/.test(path))) state.sessionExpired.set(true);
     }
     return throwError(() => error);
   }));

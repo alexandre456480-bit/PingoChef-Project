@@ -286,5 +286,17 @@
   {
     "file": "20261122000000_unpublish_business_menu.sql",
     "sha256": "aec42cb33e367d01cddf5d9ab9db7fd27ee9a191919e9dd226b56310a9f442ec"
+  },
+  {
+    "file": "20261127000000_retire_neon_arcade_template.sql",
+    "sha256": "2e738fa0bdc5075b0477c775c8405feecf593fb9f3085fbe9a186dbe9126585c"
+  },
+  {
+    "file": "20261201000000_owner_settings.sql",
+    "sha256": "3f8a5a20f6bb43f74ba373df4f86583719cdcbdd768a75ff3589107a907c5091"
+  },
+  {
+    "file": "20261201010000_published_menu_snapshots.sql",
+    "sha256": "fc551843706269a3c9bf289308006ac6792fb7a410115fef7d24f7685cc7118f"
   }
 ]

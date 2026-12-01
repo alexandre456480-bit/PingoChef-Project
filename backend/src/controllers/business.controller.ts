@@ -6,6 +6,7 @@ import { localDb, isDemoMode } from '../config/localDb';
 import { orderSettingsSchema } from '../utils/order-settings';
 import { socialLinksSchema } from '../utils/social-links';
 import { isThematicTemplate } from '../constants/menu-template';
+import { captureDemoPublication } from '../services/published-menu.service';
 
 export const publishBusinessMenuController = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
@@ -18,6 +19,7 @@ export const publishBusinessMenuController = async (req: AuthenticatedRequest, r
       const business = localDb.businesses.find(row => row.id === req.businessId && row.owner_user_id === req.userId && row.status === 'ACTIVE');
       if (!business) return res.status(403).json({ success: false, error: { code: 'ACCOUNT_NOT_ACTIVE' } });
       business.is_published = true;
+      captureDemoPublication(business.id);
       return res.json({ success: true, data: { published: true } });
     }
     if (!isSupabaseConfigured) return res.status(503).json({ success: false, error: { code: 'SERVICE_UNAVAILABLE' } });
@@ -25,6 +27,8 @@ export const publishBusinessMenuController = async (req: AuthenticatedRequest, r
       p_business_id: req.businessId, p_owner_id: req.userId
     });
     if (error) {
+      if (error.code === '23505' && error.message.includes('published_menus_slug_key'))
+        return res.status(409).json({ success: false, error: { code: 'PUBLIC_MENU_SLUG_TAKEN' } });
       if (String(error.message).includes('THEMATIC_TEMPLATE_REQUIRES_PLAN'))
         return res.status(403).json({ success: false, error: { code: 'THEMATIC_TEMPLATE_REQUIRES_PLAN', requiredPlan: 'BASIC',
           message: 'Publique este template com o Basic ou superior. Sua personalização continua disponível no preview.' } });

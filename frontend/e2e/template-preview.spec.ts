@@ -12,7 +12,7 @@ test('selecting Doce Encanto updates the phone preview and survives saving and r
     palette: { key: 'custom', colors: { primary: '#194E40', secondary: '#98AD95', accent: '#C56620',
       background: '#F4F8F3', surface: '#FFFFFF', textPrimary: '#17372C', textSecondary: '#61776A' } },
     home_blocks: [{ id: 'hero', type: 'hero', enabled: true, position: 0 }, { id: 'categories', type: 'categories', enabled: true, position: 1 }],
-    custom_config: { enable_cart: true, hero_banners: ['/logo_img.webp'], home_icons: { home: null } }
+    custom_config: { enable_cart: true, hero_banners: ['/logo_img.webp'], home_icons: { home: null }, layout_style: undefined as string | undefined }
   };
   await page.route('**/api/v1/**', route => {
     const request = route.request();
@@ -40,7 +40,8 @@ test('selecting Doce Encanto updates the phone preview and survives saving and r
   await page.locator('[data-tour="nav-design"]').click();
   await expect(preview).toHaveAttribute('data-template', 'compact-menu');
   const editor = page.locator('app-design-editor');
-  await editor.getByRole('button', { name: 'Temáticos', exact: true }).click();
+  await editor.locator('[data-tour=design]').click();
+  await editor.locator('summary').filter({ has: page.getByRole('heading', { name: 'Temas', exact: true }) }).click();
   const choice = editor.locator('.template-card').filter({ has: page.getByRole('heading', { name: 'Doce Encanto', exact: true }) });
   await choice.click();
   await expect(choice).toHaveAttribute('aria-pressed', 'true');
@@ -51,11 +52,17 @@ test('selecting Doce Encanto updates the phone preview and survives saving and r
   await expect(preview.locator('.product-card-photo').first()).toHaveCSS('aspect-ratio', '8 / 5');
   await expect(preview.locator('.template-logo-wrap')).toHaveCSS('width', '64px');
   await expect(preview.locator('.category-nav-pill').first()).toHaveCSS('font-family', /Pixelify Sans/);
+  await editor.locator('summary').filter({ has: page.getByRole('heading', { name: 'Estilos', exact: true }) }).click();
+  await editor.locator('[data-layout-option="compact-menu"]').click();
+  await expect(preview).toHaveAttribute('data-menu-theme', 'sweet-boutique');
+  await expect(preview).toHaveAttribute('data-menu-layout', 'compact-menu');
   await page.locator('.preview-panel').screenshot({ path: info.outputPath('sweet-boutique-panel.png') });
   await page.locator('[data-tour="design-save"]').click();
   await expect.poll(() => design.template_key).toBe('sweet-boutique');
+  expect(design.custom_config.layout_style).toBe('compact-menu');
   expect(design.font_heading).toBe('Silkscreen');
   expect(design.palette.colors.primary).toBe('#194E40');
   await page.reload();
-  await expect(preview).toHaveAttribute('data-template', 'sweet-boutique', { timeout: 20_000 });
+  await expect(preview).toHaveAttribute('data-menu-theme', 'sweet-boutique', { timeout: 20_000 });
+  await expect(preview).toHaveAttribute('data-menu-layout', 'compact-menu');
 });

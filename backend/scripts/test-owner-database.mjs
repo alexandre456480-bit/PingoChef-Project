@@ -1,6 +1,6 @@
 import { verifyOwnerRegistrationNoEmail } from './verify-owner-registration-no-email.mjs';
 import { verifyVideoContractRepair } from './verify-video-contract-repair.mjs';
-import { verifyPublicMenuReads } from './verify-public-menu-reads.mjs';
+import { verifyPublicMenuReads, verifyPublishedMenuBackfill } from './verify-public-menu-reads.mjs';
 import { verifyBusinessSocialLinks } from './verify-business-social-links.mjs';
 import { verifyBusinessOrders } from './verify-business-orders.mjs';
 import { verifyMenuTransfer } from './verify-menu-transfer.mjs';
@@ -111,6 +111,7 @@ try {
       else if (file === '20261103040000_add_double_showcase_template.sql') await verifyAdditionalTemplate(pool, sql, 'double-showcase');
       else if (file === '20261107010000_owner_registration_without_email_delivery.sql') await verifyOwnerRegistrationNoEmail(pool, sql);
       else if (file === '20261108000000_restore_video_security_contract.sql') await verifyVideoContractRepair(pool, sql);
+      else if (file === '20261201010000_published_menu_snapshots.sql') await verifyPublishedMenuBackfill(pool, sql);
       else await pool.query(sql);
     }
     catch (error) { throw new Error(`Migration ${file}: ${error.message}`, { cause: error }); }

@@ -167,14 +167,15 @@ type GallerySlide =
     /* Decoration stays on the poster stage; the expanded player is its sibling. */
     .media-wave-decoration {
       display: var(--product-media-wave-display, none); position: absolute; inset: auto 0 -1px;
-      height: 64px; z-index: 1; pointer-events: none; background: var(--primary-color);
+      height: var(--product-media-wave-height, 64px); z-index: 1; pointer-events: none; background: var(--primary-color);
       mask: var(--product-media-wave-mask) center / 100% 100% no-repeat;
     }
     .media-wave-decoration::before, .media-wave-decoration::after {
-      content: ''; position: absolute; inset: 6px 0 -6px; background: var(--accent-color);
+      --wave-step: var(--product-media-wave-step, 6px);
+      content: ''; position: absolute; inset: var(--wave-step) 0 calc(-1 * var(--wave-step)); background: var(--accent-color);
       mask: var(--product-media-wave-mask) center / 100% 100% no-repeat;
     }
-    .media-wave-decoration::after { inset: 12px 0 -12px; background: var(--surface-color); }
+    .media-wave-decoration::after { --wave-step: calc(2 * var(--product-media-wave-step, 6px)); background: var(--surface-color); }
     .media-stage::after {
       content: var(--product-media-corner-decoration, none);
       position: absolute; inset: 0; z-index: 1; pointer-events: none;

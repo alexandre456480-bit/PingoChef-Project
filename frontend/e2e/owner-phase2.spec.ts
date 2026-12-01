@@ -45,8 +45,26 @@ async function mockApi(
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace('/api/v1/', '');
-    if (request.method() === 'POST')
+    if (['POST', 'PATCH', 'DELETE'].includes(request.method()))
       posts.push({ path, body: request.postDataJSON(), headers: request.headers() });
+    if (path === 'auth/profile' && request.method() === 'PATCH') {
+      account.user.name = request.postDataJSON().fullName;
+      return route.fulfill({ json: { success: true, data: { name: account.user.name } } });
+    }
+    if (path === 'auth/deletion-policy')
+      return route.fulfill({ json: { success: true, data: { retentionDays: 30 } } });
+    if (path === 'auth/sessions')
+      return route.fulfill({ json: { success: true, data: [
+        { id, current: true, deviceType: 'desktop', browser: 'Chrome', operatingSystem: 'Windows',
+          createdAt: '2026-12-01T10:00:00Z', lastActiveAt: '2026-12-01T10:20:00Z' },
+        { id: intent, current: false, deviceType: 'mobile', browser: 'Safari', operatingSystem: 'iOS',
+          createdAt: '2026-12-01T10:10:00Z', lastActiveAt: '2026-12-01T10:12:00Z' },
+      ] } });
+    if (path === 'auth/sessions/' + intent && request.method() === 'DELETE')
+      return route.fulfill({ status: 204 });
+    if (path === 'business/tutorial')
+      return route.fulfill({ json: { success: true, data: request.method() === 'PATCH'
+        ? { tutorial_status: 'IN_PROGRESS', tutorial_step: 'welcome' } : { tutorial_status: 'COMPLETED' } } });
     if (path === 'auth/me') {
       if (options.delay) await new Promise((r) => setTimeout(r, options.delay));
       return route.fulfill({
@@ -152,11 +170,19 @@ async function navigation(page: Page, label: string) {
 }
 async function settings(page: Page) {
   const gear = page.locator('app-sidebar').getByRole('button', { name: 'Abrir configurações', includeHidden: true });
-  const box = await gear.boundingBox();
-  if (!box || box.x < 0)
-    await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+  await expect(gear).toBeAttached({ timeout: 15_000 });
+  const menu = page.getByRole('button', { name: 'Abrir menu', exact: true });
+  if (await page.evaluate(() => matchMedia('(max-width: 1024px)').matches)
+    && !await page.locator('app-sidebar .sidebar').evaluate(node => node.classList.contains('mobile-open')))
+    await menu.click();
   await gear.click();
   await expect(page.getByRole('dialog', { name: 'Configurações' })).toBeVisible();
+}
+
+async function openSettingsSection(page: Page, name: string) {
+  const back = page.getByRole('button', { name: 'Voltar às configurações' });
+  if (await back.isVisible()) await back.click();
+  await page.getByRole('button', { name, exact: true }).click();
 }
 
 test('plans remain readable on wide desktop, notebook, tablet and mobile; paid signup is unavailable', async ({
@@ -293,7 +319,6 @@ for (const code of Object.keys(matrix) as (keyof typeof matrix)[]) {
       'Design',
       'Analytics',
       'QR Code',
-      'Sair',
     ]);
     await navigation(page, 'Analytics');
     if (matrix[code][3]) {
@@ -311,16 +336,21 @@ for (const code of Object.keys(matrix) as (keyof typeof matrix)[]) {
     if(matrix[code][4])await expect(page.locator('app-owner-qr')).toContainText('QR Code do cardápio');
     else await expect(page.locator('app-feature-preview')).toContainText('Disponível a partir do Medium.');
     await settings(page);
-    await page.getByRole('button', { name: 'Plano e uso', exact: true }).click();
-    await expect(page.getByRole('dialog')).toContainText(`${account.plan.name} · uso atual`);
+    await openSettingsSection(page, 'Plano e assinatura');
+    await expect(page.getByRole('heading', { name: account.plan.name, exact: true })).toBeVisible();
     await expect(page.getByRole('dialog')).toContainText(`${matrix[code][2]}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await page.getByRole('button', { name: 'Suporte', exact: true }).click();
+    await openSettingsSection(page, 'Central de ajuda');
     await expect(
-      page.getByRole('link', { name: 'pingochefcardapio@gmail.com', exact: true }),
-    ).toHaveAttribute('href', 'mailto:pingochefcardapio@gmail.com');
+      page.getByRole('link', { name: 'Entrar em contato', exact: true }),
+    ).toHaveAttribute('href', /^mailto:pingochefcardapio@gmail.com\?/);
+    const back = page.getByRole('button', { name: 'Voltar às configurações' });
+    if (await back.isVisible()) {
+      await back.click();
+      await expect(page.getByRole('button', { name: 'Central de ajuda', exact: true })).toBeFocused();
+    }
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
@@ -468,25 +498,77 @@ test('settings traps keyboard focus and logout-all sends session CSRF then leave
     true,
   );
   await page.getByRole('button', { name: 'Sair de todos os dispositivos' }).click();
+  await page.getByRole('button', { name: 'Confirmar saída de todos' }).click();
   await expect(page).toHaveURL(/login/);
   const logout = posts.find((p) => p.path === 'auth/logout-all');
   expect(logout?.headers['x-csrf-token']).toBe('a'.repeat(64));
   expect(logout?.headers.authorization).toBeUndefined();
+});
+test('settings saves the profile, follows system appearance and revokes an individual session', async ({ page }) => {
+  const { posts } = await mockApi(page);
+  await page.goto('/dashboard');
+  await settings(page);
+  await openSettingsSection(page, 'Minha conta');
+  await page.getByRole('button', { name: 'Editar nome' }).click();
+  await expect(page.getByRole('textbox', { name: 'Nome completo' })).toBeFocused();
+  await page.getByRole('textbox', { name: 'Nome completo' }).fill('Maria da Silva');
+  await page.getByRole('button', { name: 'Salvar nome' }).click();
+  await expect(page.getByText('Nome atualizado.')).toBeVisible();
+  expect(posts.find(post => post.path === 'auth/profile')).toMatchObject({
+    body: { fullName: 'Maria da Silva' }, headers: { 'x-csrf-token': 'a'.repeat(64) },
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await openSettingsSection(page, 'Preferências');
+  await page.getByText('Automático', { exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.getByRole('dialog')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('pingo-chef-panel-theme'))).toBe('auto');
+  await openSettingsSection(page, 'Segurança');
+  await expect(page.getByText('Sessão atual')).toBeVisible();
+  await page.getByRole('button', { name: 'Encerrar sessão', exact: true }).click();
+  expect(posts.some(post => post.path === 'auth/sessions/' + intent)).toBe(false);
+  await page.getByRole('button', { name: 'Confirmar encerramento', exact: true }).click();
+  await expect(page.getByText('Sessão encerrada.')).toBeVisible();
+  await expect(page.getByText('Safari · iOS')).toHaveCount(0);
+  expect(posts.find(post => post.path === 'auth/sessions/' + intent)?.headers['x-csrf-token']).toBe('a'.repeat(64));
+  await openSettingsSection(page, 'Central de ajuda');
+  await expect(page.getByText('Em breve', { exact: true })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Sua sugestão' }).fill('Organizar os recursos por seção.');
+  const feedbackMode = page.getByRole('combobox', { name: 'Tipo de mensagem' });
+  await feedbackMode.selectOption('issue');
+  await expect(page.getByRole('textbox', { name: 'Descrição do problema' })).toBeEmpty();
+  await page.getByRole('textbox', { name: 'Descrição do problema' }).fill('O editor não abriu.');
+  await expect(page.getByRole('button', { name: 'Preparar e-mail' })).toBeDisabled();
+  await page.getByRole('combobox', { name: 'Tipo de problema' }).selectOption('Personalização');
+  await expect(page.getByRole('button', { name: 'Preparar e-mail' })).toBeEnabled();
+  await feedbackMode.selectOption('suggestion');
+  await expect(page.getByRole('textbox', { name: 'Sua sugestão' })).toHaveValue('Organizar os recursos por seção.');
+  await page.getByRole('button', { name: 'Enviar sugestão' }).click();
+  await expect(page.getByText('Sugestão enviada. Obrigado pela ideia!')).toBeVisible();
+  expect(posts.find(post => post.path === 'suggestions')?.body).toEqual({ message: 'Organizar os recursos por seção.' });
+  await page.getByRole('button', { name: 'Reiniciar tutorial' }).click();
+  await expect(page.locator('app-owner-settings')).toHaveCount(0);
+  await expect(page.locator('app-tutorial-overlay')).toBeVisible();
+  expect(posts.find(post => post.path === 'business/tutorial')?.body).toEqual({ action: 'restart', step: 'welcome', version: 1 });
 });
 test('password change and account deletion require explicit form validation', async ({ page }) => {
   const { posts } = await mockApi(page);
   await page.goto('/dashboard');
   await settings(page);
   await page.getByRole('button', { name: 'Segurança', exact: true }).click();
+  await page.getByRole('button', { name: 'Alterar senha', exact: true }).click();
   await page.getByLabel('Senha atual', { exact: true }).fill('OldPassword123!');
   await page.getByLabel('Nova senha', { exact: true }).fill('NewPassword123!');
-  await page.getByLabel('Confirmar nova senha').fill('DifferentPassword123!');
-  await page.getByRole('button', { name: 'Alterar senha', exact: true }).click();
-  await expect(page.getByText('As senhas não coincidem.')).toBeVisible();
+  await page.getByLabel('Confirmar nova senha', { exact: true }).fill('DifferentPassword123!');
+  await expect(page.getByRole('button', { name: 'Confirmar alteração', exact: true })).toBeDisabled();
+  await expect(page.getByText('Pendente · As senhas coincidem')).toBeVisible();
   expect(posts.find((p) => p.path === 'auth/change-password')).toBeUndefined();
-  await page.getByRole('button', { name: 'Gerenciar conta' }).click();
+  await openSettingsSection(page, 'Gerenciar conta');
+  await expect(page.getByLabel('Senha atual', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Solicitar exclusão da conta', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Agendar exclusão da conta' })).toBeDisabled();
-  await page.getByLabel('Sua senha atual').fill('OldPassword123!');
+  await page.getByLabel('Senha atual', { exact: true }).fill('OldPassword123!');
   await page.getByLabel('Digite EXCLUIR para confirmar').fill('EXCLUIR');
   await page.getByRole('checkbox', { name: /Entendo que/ }).check();
   await page.getByRole('button', { name: 'Agendar exclusão da conta' }).click();
@@ -499,13 +581,14 @@ test('password change and account deletion require explicit form validation', as
 test('settings fit desktop, notebook, tablet and mobile in both themes', async ({ page }, testInfo) => {
   await mockApi(page);
   await page.goto('/dashboard');
-  for (const width of [1600, 1280, 900, 390]) {
+  for (const width of [1600, 1280, 900, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await settings(page);
     const box = await page.getByRole('dialog').boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
     await page.getByRole('button', { name: 'Segurança', exact: true }).click();
+    await page.getByRole('button', { name: 'Alterar senha', exact: true }).click();
     await expect(page.getByLabel('Senha atual', { exact: true })).toBeVisible();
     expect(await page.getByRole('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
       true,
@@ -533,10 +616,11 @@ test('password update and single-device logout finish only after server confirma
   await page.goto('/dashboard');
   await settings(page);
   await page.getByRole('button', { name: 'Segurança', exact: true }).click();
+  await page.getByRole('button', { name: 'Alterar senha', exact: true }).click();
   await page.getByLabel('Senha atual', { exact: true }).fill('OldPassword123!');
   await page.getByLabel('Nova senha', { exact: true }).fill('NewPassword123!');
-  await page.getByLabel('Confirmar nova senha').fill('NewPassword123!');
-  await page.getByRole('button', { name: 'Alterar senha', exact: true }).click();
+  await page.getByLabel('Confirmar nova senha', { exact: true }).fill('NewPassword123!');
+  await page.getByRole('button', { name: 'Confirmar alteração', exact: true }).click();
   await expect(page).toHaveURL(/password=changed/);
   expect(posts.find((p) => p.path === 'auth/change-password')?.headers['x-csrf-token']).toBe(
     'a'.repeat(64),
@@ -544,8 +628,7 @@ test('password update and single-device logout finish only after server confirma
   await mockApi(page);
   await page.goto('/dashboard');
   await settings(page);
-  await page.getByRole('button', { name: 'Gerenciar conta' }).click();
-  await page.getByRole('button', { name: 'Sair desta conta' }).click();
+  await page.getByRole('button', { name: 'Sair da conta', exact: true }).click();
   await expect(page).toHaveURL(/session=ended/);
 });
 

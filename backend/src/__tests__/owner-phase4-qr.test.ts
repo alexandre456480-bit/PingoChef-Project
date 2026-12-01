@@ -134,7 +134,7 @@ beforeEach(() => {
       data:
         table === "qr_settings"
           ? { max_codes_per_business: 3 }
-          : table === "businesses"
+          : table === "published_menus"
             ? { slug: "novo-bistro" }
             : rows.filter((r) =>
                 Object.entries(filters).every(([key, v]) => r[key] === v),

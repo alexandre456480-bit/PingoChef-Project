@@ -22,7 +22,7 @@ export class DialogFocusDirective implements AfterViewInit, OnDestroy {
       this.element.nativeElement.querySelectorAll<HTMLElement>(
         'button:not(:disabled),a[href],input:not(:disabled),select,textarea,[tabindex="0"]',
       ),
-    ).filter((e) => e.getClientRects().length > 0);
+    ).filter((e) => e.getClientRects().length > 0 && !e.closest('[inert]'));
   }
   ngAfterViewInit() {
     (this.nodes()[0] || this.element.nativeElement).focus();

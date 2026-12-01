@@ -2,6 +2,7 @@ import request from 'supertest';
 import app from '../server';
 import { localDb } from '../config/localDb';
 import { isSupabaseConfigured, supabaseAdmin } from '../config/supabase';
+import { captureDemoPublication } from '../services/published-menu.service';
 
 // This unit suite must simulate an unavailable DB, never use a developer's
 // .env credentials or reserve authentication quotas in a live Supabase project.
@@ -188,6 +189,7 @@ describe('🛡️ Hardening de Segurança - Suíte de Testes Obrigatórios', () 
       if (isSupabaseConfigured) return;
       process.env.APP_MODE = 'demo';
       localDb.seedDefaultAccount();
+      captureDemoPublication('biz_sapatolandia_01');
       const visitor = request.agent(app);
 
       const first = await visitor

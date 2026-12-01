@@ -41,7 +41,7 @@ test('side image follows the first rendered product section and disappears outsi
 });
 test('all template layouts reserve a separate 9:16 image column',async({page})=>{
   const {state,open}=await mock(page);
-  for(const template of ['default','centered-cover','arched-cover','brand-hero','signature-cover','pixel','retro-diner','circuit-tech','soft-wave','immersive-cover','nordic-tavern','japanese-izakaya','neon-arcade','tropical-bamboo','mexican-fiesta','editorial-menu','product-gallery','compact-menu','sweet-boutique','royal-palace','liquid-glass','rounded-showcase','soft-showcase','double-showcase']){
+  for(const template of ['default','centered-cover','arched-cover','brand-hero','signature-cover','pixel','retro-diner','circuit-tech','soft-wave','immersive-cover','nordic-tavern','japanese-izakaya','tropical-bamboo','mexican-fiesta','editorial-menu','product-gallery','compact-menu','sweet-boutique','royal-palace','liquid-glass','rounded-showcase','soft-showcase','double-showcase']){
     state.template=template;state.first='hero';await open();await geometry(page,'promotion');
     state.first='featured_product';await open();await geometry(page,'featured_product');
   }

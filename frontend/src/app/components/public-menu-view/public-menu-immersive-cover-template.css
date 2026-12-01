@@ -51,7 +51,6 @@
 .menu-viewport[data-template="immersive-cover"] .catalog-header-row { flex-wrap: wrap; gap: 8px; }
 .menu-viewport[data-template="immersive-cover"] .catalog-header-row > div { min-width: 0; flex: 1 1 180px; }
 .menu-viewport[data-template="immersive-cover"] .section-heading { font-size: clamp(1.1rem, 4.8cqi, 1.5rem); }
-.menu-viewport[data-template="immersive-cover"] .catalog-count { display: block; margin-top: 5px; }
 .menu-viewport[data-template="immersive-cover"] .subcategory-header-collapsible { padding: 10px 0; border-bottom: 1px solid var(--immersive-edge); }
 .menu-viewport[data-template="immersive-cover"] .product-item-card {
   position: relative; grid-template-columns: minmax(0, 1fr); height: auto; padding: 0; gap: 0;

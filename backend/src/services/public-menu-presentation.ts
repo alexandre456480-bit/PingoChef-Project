@@ -1,4 +1,5 @@
 import { isHomeIconId } from '../constants/home-icon-id';
+import { normalizeMenuLayoutKey, supportsMenuLayouts } from '../constants/menu-template';
 /** Public DTO helpers. No arbitrary administrative custom_config is serialized. */
 export function publicImage(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 6_000_000) return null;
@@ -58,10 +59,12 @@ export function publicCategoryHeroes(
       ]),
   );
 }
-export function publicCustomConfig(value: unknown): Record<string, unknown> {
+export function publicCustomConfig(value: unknown, templateKey?: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const config = value as Record<string, unknown>,
     result: Record<string, unknown> = {};
+  const layout = normalizeMenuLayoutKey(config.layout_style);
+  if (layout && supportsMenuLayouts(templateKey)) result.layout_style = layout;
   if (config.first_block_image && typeof config.first_block_image === 'object' && !Array.isArray(config.first_block_image)) {
     const image = config.first_block_image as Record<string, unknown>;
     result.first_block_image = { enabled: image.enabled === true, imageUrl: publicImage(image.imageUrl) };

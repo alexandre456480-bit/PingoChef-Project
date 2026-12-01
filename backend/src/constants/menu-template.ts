@@ -1,14 +1,28 @@
 export const DEFAULT_TEMPLATE_KEY = 'default';
+export const MENU_LAYOUT_KEYS = ['default', 'arched-cover', 'brand-hero', 'immersive-cover', 'signature-cover', 'product-gallery', 'compact-menu'] as const;
+export type MenuLayoutKey = typeof MENU_LAYOUT_KEYS[number];
+const LEGACY_MENU_LAYOUTS = {
+  classic: 'default', compact: 'default', editorial: 'brand-hero', showcase: 'immersive-cover', bento: 'immersive-cover',
+} as const satisfies Record<string, MenuLayoutKey>;
+export const ACCEPTED_MENU_LAYOUT_KEYS = [...MENU_LAYOUT_KEYS, ...Object.keys(LEGACY_MENU_LAYOUTS) as (keyof typeof LEGACY_MENU_LAYOUTS)[]] as const;
+export function normalizeMenuLayoutKey(value: unknown): MenuLayoutKey | undefined {
+  if (typeof value !== 'string') return undefined;
+  if (Object.hasOwn(LEGACY_MENU_LAYOUTS, value)) return LEGACY_MENU_LAYOUTS[value as keyof typeof LEGACY_MENU_LAYOUTS];
+  return MENU_LAYOUT_KEYS.find(key => key === value);
+}
+export const TEMPLATE_KEYS_WITH_LAYOUTS = [DEFAULT_TEMPLATE_KEY, 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'japanese-izakaya', 'mexican-fiesta', 'rounded-showcase', 'liquid-glass', 'sweet-boutique', 'royal-palace', 'nordic-tavern'] as const;
+export const supportsMenuLayouts = (key: unknown): boolean =>
+  (TEMPLATE_KEYS_WITH_LAYOUTS as readonly unknown[]).includes(key);
 export const THEMATIC_TEMPLATE_KEYS = ['pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'nordic-tavern',
-  'japanese-izakaya', 'neon-arcade', 'tropical-bamboo', 'mexican-fiesta', 'sweet-boutique', 'royal-palace'] as const;
+  'japanese-izakaya', 'tropical-bamboo', 'mexican-fiesta', 'sweet-boutique', 'royal-palace'] as const;
 export const isThematicTemplate = (key: unknown): boolean => (THEMATIC_TEMPLATE_KEYS as readonly unknown[]).includes(key);
 
 // Accept cached clients during rollout, but never persist removed templates again.
-export const ACCEPTED_TEMPLATE_KEYS = [DEFAULT_TEMPLATE_KEY, 'centered-cover', 'arched-cover', 'brand-hero', 'signature-cover', 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'immersive-cover', 'nordic-tavern', 'japanese-izakaya', 'neon-arcade', 'tropical-bamboo', 'mexican-fiesta', 'editorial-menu', 'product-gallery', 'compact-menu', 'sweet-boutique', 'royal-palace', 'liquid-glass', 'rounded-showcase', 'soft-showcase', 'double-showcase', 'minimal', 'modern', 'premium', 'dark',
-  'showcase', 'brand-cover', 'editorial-arc', 'curve-panels'] as const;
+export const ACCEPTED_TEMPLATE_KEYS = [DEFAULT_TEMPLATE_KEY, 'centered-cover', 'arched-cover', 'brand-hero', 'signature-cover', 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'immersive-cover', 'nordic-tavern', 'japanese-izakaya', 'tropical-bamboo', 'mexican-fiesta', 'editorial-menu', 'product-gallery', 'compact-menu', 'sweet-boutique', 'royal-palace', 'liquid-glass', 'rounded-showcase', 'soft-showcase', 'double-showcase', 'minimal', 'modern', 'premium', 'dark',
+  'showcase', 'brand-cover', 'editorial-arc', 'curve-panels', 'neon-arcade'] as const;
 
-export function normalizeTemplateKey(key: unknown): 'default' | 'centered-cover' | 'arched-cover' | 'brand-hero' | 'signature-cover' | 'pixel' | 'retro-diner' | 'circuit-tech' | 'soft-wave' | 'immersive-cover' | 'nordic-tavern' | 'japanese-izakaya' | 'neon-arcade' | 'tropical-bamboo' | 'mexican-fiesta' | 'editorial-menu' | 'product-gallery' | 'compact-menu' | 'sweet-boutique' | 'royal-palace' | 'liquid-glass' | 'rounded-showcase' | 'soft-showcase' | 'double-showcase' {
-  return key === 'centered-cover' || key === 'arched-cover' || key === 'brand-hero' || key === 'signature-cover' || key === 'pixel' || key === 'retro-diner' || key === 'circuit-tech' || key === 'soft-wave' || key === 'immersive-cover' || key === 'nordic-tavern' || key === 'japanese-izakaya' || key === 'neon-arcade' || key === 'tropical-bamboo' || key === 'mexican-fiesta' || key === 'editorial-menu' || key === 'product-gallery' || key === 'compact-menu' || key === 'sweet-boutique' || key === 'royal-palace' || key === 'liquid-glass' || key === 'rounded-showcase' || key === 'soft-showcase' || key === 'double-showcase' ? key : DEFAULT_TEMPLATE_KEY;
+export function normalizeTemplateKey(key: unknown): 'default' | 'centered-cover' | 'arched-cover' | 'brand-hero' | 'signature-cover' | 'pixel' | 'retro-diner' | 'circuit-tech' | 'soft-wave' | 'immersive-cover' | 'nordic-tavern' | 'japanese-izakaya' | 'tropical-bamboo' | 'mexican-fiesta' | 'editorial-menu' | 'product-gallery' | 'compact-menu' | 'sweet-boutique' | 'royal-palace' | 'liquid-glass' | 'rounded-showcase' | 'soft-showcase' | 'double-showcase' {
+  return key === 'centered-cover' || key === 'arched-cover' || key === 'brand-hero' || key === 'signature-cover' || key === 'pixel' || key === 'retro-diner' || key === 'circuit-tech' || key === 'soft-wave' || key === 'immersive-cover' || key === 'nordic-tavern' || key === 'japanese-izakaya' || key === 'tropical-bamboo' || key === 'mexican-fiesta' || key === 'editorial-menu' || key === 'product-gallery' || key === 'compact-menu' || key === 'sweet-boutique' || key === 'royal-palace' || key === 'liquid-glass' || key === 'rounded-showcase' || key === 'soft-showcase' || key === 'double-showcase' ? key : DEFAULT_TEMPLATE_KEY;
 }
 
 export function withoutTemplateVariant(config: Record<string, unknown> = {}): Record<string, unknown> {

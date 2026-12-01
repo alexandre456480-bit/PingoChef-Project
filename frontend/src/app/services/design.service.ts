@@ -5,6 +5,7 @@ import { Observable, switchMap, tap } from 'rxjs';
 import { ImagePayloadService } from './image-payload.service';
 import { API_BASE_URL } from '../constants/api';
 import { AVAILABLE_TEMPLATES, DEFAULT_TEMPLATE_KEY, resolveMenuTemplate } from '../constants/menu-templates';
+import { MenuLayoutKey, resolveMenuLayout } from '../constants/menu-layouts';
 import { HomeIconChoice, HomeIconSection, homeIconChoice } from '../constants/home-icons';
 export { AVAILABLE_TEMPLATES, resolveMenuTemplate } from '../constants/menu-templates';
 
@@ -381,6 +382,7 @@ export class DesignService {
   currentTemplate = computed(() =>
     resolveMenuTemplate(this.draft())
   );
+  readonly currentLayout = computed(() => resolveMenuLayout(this.currentTemplate(), this.draft().customConfig?.['layout_style']));
 
   currentPalette = computed(() => this.draft().palette);
 
@@ -423,6 +425,21 @@ export class DesignService {
     if (AVAILABLE_TEMPLATES.some(template => template.key === key)) {
       this.draft.update(design => ({ ...design, templateKey: key }));
     }
+  }
+
+  setLayout(key: MenuLayoutKey): void {
+    if (resolveMenuLayout(this.currentTemplate(), key)) {
+      this.draft.update(design => ({ ...design, customConfig: { ...design.customConfig, layout_style: key } }));
+    }
+  }
+
+  clearLayout(): void {
+    if (!this.currentLayout()) return;
+    this.draft.update(design => {
+      const customConfig = { ...design.customConfig };
+      delete customConfig['layout_style'];
+      return { ...design, customConfig };
+    });
   }
 
   setPalette(palette: PaletteConfig): void {

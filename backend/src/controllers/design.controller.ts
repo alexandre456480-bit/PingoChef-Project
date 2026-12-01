@@ -1,6 +1,6 @@
 import { DEFAULT_MENU_PALETTE } from '../constants/menu-palette';
 import { publicImage } from '../services/public-menu-presentation';
-import { ACCEPTED_TEMPLATE_KEYS, DEFAULT_TEMPLATE_KEY, normalizeTemplateKey, withoutTemplateBlocks, withoutTemplateVariant } from '../constants/menu-template';
+import { ACCEPTED_TEMPLATE_KEYS, ACCEPTED_MENU_LAYOUT_KEYS, DEFAULT_TEMPLATE_KEY, normalizeMenuLayoutKey, normalizeTemplateKey, withoutTemplateBlocks, withoutTemplateVariant } from '../constants/menu-template';
 import { Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
@@ -52,6 +52,7 @@ export const designSchema = z.object({
     })
   ).default([]),
   custom_config: z.object({
+    layout_style: z.enum(ACCEPTED_MENU_LAYOUT_KEYS).transform(normalizeMenuLayoutKey).optional(),
     first_block_image: z.object({
       enabled: z.boolean(),
       imageUrl: z.string().trim().max(6_000_000).refine(value => publicImage(value) !== null, 'Imagem inválida').nullable()

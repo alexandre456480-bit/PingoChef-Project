@@ -2,6 +2,14 @@ import { validateMenuArchive, remapMenuArchive } from '../services/menu-transfer
 
 import { archiveFixture } from './fixtures/menu-archive';
 describe('Portable menu contract', () => {
+  it('keeps the selected layout in archives and accepts older archives without one', () => {
+    const old = archiveFixture();
+    expect(validateMenuArchive(old).design?.custom_config).not.toHaveProperty('layout_style');
+    const design = { ...old.design, template_key: 'mexican-fiesta', custom_config: { ...old.design.custom_config, layout_style: 'showcase' } };
+    const mapped = remapMenuArchive(validateMenuArchive({ ...old, design }));
+    expect(mapped.design).toMatchObject({ template_key: 'mexican-fiesta', custom_config: { layout_style: 'immersive-cover' } });
+    expect(() => validateMenuArchive({ ...old, design: { ...design, custom_config: { layout_style: '__proto__' } } })).toThrow();
+  });
   it('remaps complementary products and rejects invalid recommendation links', () => {
     const doc = archiveFixture();
     doc.items.push({ ...doc.items[0], id: '44444444-4444-4444-8444-444444444444', name: 'Complemento' });

@@ -377,9 +377,9 @@ export const qrService = {
         "Este QR Code não está disponível.",
       );
     const business = await supabaseAdmin
-      .from("businesses")
+      .from("published_menus")
       .select("slug")
-      .eq("id", data.business_id)
+      .eq("business_id", data.business_id)
       .maybeSingle();
     qrDatabaseError(business.error);
     if (!business.data || !/^[a-z0-9][a-z0-9-]{0,99}$/.test(business.data.slug))

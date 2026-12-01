@@ -30,6 +30,32 @@ export async function verifyOwnerDatabase(pool) {
     assert.equal(await value("SELECT count(*)::int value FROM pg_proc WHERE proname='create_owner_session' AND pronamespace='public'::regnamespace AND pronargs=7"),0);
     assert.equal(await value("SELECT create_owner_session($1,$2,'owner','diagnostic',now()-interval '2 minutes',now()-interval '1 minute',NULL,$3) value",[randomBytes(32).toString('hex'),user,Math.floor(Date.now()/1000)]),false);
   });
+  await check('settings session metadata is private, existing sessions remain valid and targeted revocation clears both sessions', async () => {
+    const legacy = randomBytes(32).toString('hex');
+    const target = randomBytes(32).toString('hex');
+    const provider = randomUUID();
+    const otherProvider = randomUUID();
+    await query("SELECT create_owner_session($1,$2,'owner','legacy',now()+interval '1 hour',now()+interval '1 hour',NULL)", [legacy,user]);
+    const create = "SELECT create_owner_session_with_device($1,$2,'owner','protected',now()+interval '1 hour',now()+interval '1 hour',NULL,NULL,'mobile','Safari','iOS') value";
+    await assert.rejects(asOwner(user, create, [target,user]), /permission denied/);
+    assert.equal(await value(create, [target,user]), true);
+    const metadata = (await query('SELECT device_id,device_type,browser_family,os_family FROM owner_sessions WHERE session_hash=$1',[target])).rows[0];
+    assert.ok(metadata.device_id);
+    assert.deepEqual([metadata.device_type,metadata.browser_family,metadata.os_family], ['mobile','Safari','iOS']);
+    assert.equal(await value('SELECT device_type value FROM owner_sessions WHERE session_hash=$1',[legacy]), null);
+    await query('INSERT INTO auth.sessions(id,user_id) VALUES($1,$2),($3,$4)', [provider,user,otherProvider,otherUser]);
+    const revoke = 'SELECT revoke_owner_device($1,$2,$3)';
+    await assert.rejects(asOwner(user, revoke, [user,target,provider]), /permission denied/);
+    await query(revoke, [otherUser,target,otherProvider]);
+    assert.equal(await value('SELECT revoked_at value FROM owner_sessions WHERE session_hash=$1',[target]), null);
+    await query(revoke, [user,target,provider]);
+    assert.equal(await value('SELECT encrypted_tokens value FROM owner_sessions WHERE session_hash=$1',[target]), '');
+    assert.equal(await value('SELECT count(*)::int value FROM auth.sessions WHERE id=$1',[provider]), 0);
+    assert.equal(await value('SELECT count(*)::int value FROM auth.sessions WHERE id=$1',[otherProvider]), 1);
+    assert.equal(await value('SELECT revoked_at value FROM owner_sessions WHERE session_hash=$1',[legacy]), null);
+    await query('DELETE FROM owner_sessions WHERE session_hash IN ($1,$2)',[legacy,target]);
+    await query('DELETE FROM auth.sessions WHERE id=$1',[otherProvider]);
+  });
   await check('exact plan matrix',async()=>{
     const expected={FREE:[10,4,0,false,false,false,false,false],BASIC:[30,10,5,true,false,false,false,false],MEDIUM:[85,25,15,true,true,false,true,true],PRO:[150,40,30,true,true,true,true,true]};
     for(const [code,values] of Object.entries(expected)){
@@ -352,7 +378,9 @@ export async function verifyOwnerDatabase(pool) {
     for(let i=0;i<2;i++)await query("INSERT INTO owner_sessions(session_hash,user_id,scope,encrypted_tokens,token_expires_at,expires_at) VALUES($1,$2,'owner','encrypted',now()+interval '1 hour',now()+interval '8 hours')",[randomBytes(32).toString('hex'),otherUser]);
     await query('INSERT INTO auth.sessions(user_id) VALUES($1)',[otherUser]);
     const due=await value('SELECT owner_schedule_account_deletion($1,$2) value',[otherUser,otherBusiness]);
-    assert.ok(new Date(due).getTime()>Date.now()+29*86400000);
+    const retentionDays = await value('SELECT owner_deletion_retention_days() value');
+    assert.equal(retentionDays, 30);
+    assert.ok(Math.abs(new Date(due).getTime() - Date.now() - retentionDays*86400000) < 60_000);
     assert.equal(await value('SELECT lifecycle_status value FROM business_account_state WHERE business_id=$1',[otherBusiness]),'PENDING_DELETION');
     assert.equal(await value('SELECT business_is_publicly_eligible($1) value',[otherBusiness]),false);
     assert.equal(await value('SELECT count(*)::int value FROM owner_sessions WHERE user_id=$1 AND revoked_at IS NULL',[otherUser]),0);

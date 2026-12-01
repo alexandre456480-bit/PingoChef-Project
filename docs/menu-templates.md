@@ -27,6 +27,31 @@ respeita blocos habilitados, sua ordem, banners por categoria e recursos opciona
 Não existe uma cópia separada de design publicado: salvar continua atualizando a
 configuração lida pelo cardápio online. Essa regra de publicação não foi alterada.
 
+## Tema e Estilo
+
+Fiesta Mexicana, Pixel, Retrô Diner, Circuito, Afeto e Izakaya oferecem
+seleção independente de estrutura.
+`template_key` seleciona o tema e `custom_config.layout_style` guarda uma das
+sete opções de `menu-layouts.ts`. O editor trabalha no rascunho de Design e
+usa os mesmos componentes e estilos do cardápio público para a prévia.
+As opções reutilizam a geometria dos templates Padrão, Capa em Arco, Marca na
+Capa, Imersão, Capa Assinatura, Vitrine e Essencial, usando a identidade e a paleta escolhidas.
+As chaves antigas `classic` e `compact` são lidas como Padrão, `editorial` como
+Marca na Capa e `showcase` e `bento` como Imersão. O novo estilo Vitrine usa a
+chave `product-gallery`. O estilo Essencial usa `compact-menu` e mantém a miniatura
+circular do tema, com 76 px.
+
+Um cardápio sem estilo definido conserva a composição original do seu tema.
+O editor oculta Estilos para templates simples. Uma escolha salva fica disponível
+ao voltar a um tema compatível. A API valida as sete chaves e projeta o estilo
+apenas quando o tema público resolvido oferece esse recurso, incluindo as
+verificações de plano já existentes.
+
+O campo usa o JSON que Design e os arquivos de transferência v1 já carregam.
+Arquivos sem o campo continuam válidos. Para habilitar outros temas no futuro,
+revise seus estilos estruturais e habilite a resolução no registro e na projeção
+pública.
+
 ## Próximos templates
 
 Adicionar uma chave explícita ao catálogo visual, à validação do backend e à

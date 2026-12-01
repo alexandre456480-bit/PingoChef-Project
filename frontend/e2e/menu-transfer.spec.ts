@@ -35,6 +35,7 @@ test('exports and imports a large menu in bounded chunks with review, confirmati
   await expect(page.locator('.dashboard-shell')).toBeVisible({ timeout: 30_000 });
   if (testInfo.project.name.includes('mobile')) await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
   await page.getByRole('button', { name: 'Abrir configurações', exact: true }).click();
+  await page.getByRole('button', { name: 'Dados e privacidade', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByTestId('export-menu').click();
   expect((await download).suggestedFilename()).toMatch(/cardapio.*\.pingochef\.json$/);

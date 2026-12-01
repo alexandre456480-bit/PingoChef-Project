@@ -45,6 +45,10 @@ test(`${template} preserves customer branding, optional blocks and catalog inter
   await expect(page.locator('.category-nav-pill').first()).toHaveCSS('font-family', /Lora/);
   await expect(page.locator('.showcase-hero-banner')).toHaveCount(1);
   await expect(page.locator('.template-logo')).toHaveAttribute('alt', 'Cozinha da Casa');
+  if (brandHero) {
+    await expect(page.locator('.template-brand-copy h2')).toBeHidden();
+    await expect(page.locator('.template-brand-copy p')).toBeVisible();
+  }
   expect(await page.locator('.intro-card-desc').textContent()).toBe(description);
   await expect(page.locator('.intro-card-desc')).toHaveCSS('white-space', 'break-spaces');
   await expect(page.locator('.intro-card-desc b')).toHaveCount(0);
@@ -77,7 +81,7 @@ test(`${template} preserves customer branding, optional blocks and catalog inter
     expect(geometry.logoInside).toBe(true); expect(geometry.nameBelow).toBe(true);
     expect(geometry.introAbove).toBeGreaterThanOrEqual(0);
     expect(geometry.edge).toBeGreaterThan(0);
-    await expect(page.locator('.showcase-hero-banner .floating-controls-capsule')).toHaveCount(1);
+    await expect(page.locator('.menu-main-shell > .floating-controls-capsule')).toHaveCount(1);
   } else if (!signatureCover && !pixel) expect(geometry.below).toBeGreaterThan(0);
   if (template !== 'centered-cover' && !brandHero) expect(geometry.intro).toBeGreaterThanOrEqual(0);
   if (template !== 'default') {
@@ -143,11 +147,13 @@ test(`${template} preserves customer branding, optional blocks and catalog inter
     const bounds = await card.evaluate(element => {
       const rect = element.getBoundingClientRect(), button = element.querySelector('.btn-view-item')!.getBoundingClientRect();
       const photo = element.querySelector('.product-card-photo')!.getBoundingClientRect();
-      return { photoShare: photo.width / rect.width, height: rect.height, photoRatio: photo.width / photo.height, overflow: element.scrollWidth - element.clientWidth, inside: button.right <= rect.right + 1 && button.bottom <= rect.bottom + 1 };
+      const photoBottomInset = rect.bottom - photo.bottom;
+      return { photoShare: photo.width / rect.width, height: rect.height, photoRatio: photo.width / photo.height, photoBottomInset, overflow: element.scrollWidth - element.clientWidth, inside: button.right <= rect.right + 1 && button.bottom <= rect.bottom + 1 };
     });
     expect(bounds.overflow).toBeLessThanOrEqual(1); expect(bounds.inside).toBe(true);
     if (signatureCover || pixel) {
-      expect(bounds.photoRatio).toBeCloseTo(1, 2);
+      if (pixel) expect(bounds.photoBottomInset).toBeCloseTo(7, 1);
+      else expect(bounds.photoRatio).toBeCloseTo(1, 2);
       expect(bounds.photoShare).toBeGreaterThan(.25); expect(bounds.photoShare).toBeLessThan(.45);
       expect(bounds.height).toBe(pixel ? 140 : 148);
       if (pixel) await expect(card.locator('.product-card-photo')).toHaveCSS('clip-path', /polygon/);

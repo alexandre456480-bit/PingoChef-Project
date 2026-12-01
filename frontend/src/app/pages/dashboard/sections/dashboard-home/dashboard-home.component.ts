@@ -102,7 +102,7 @@ export class DashboardHomeComponent implements OnInit, OnChanges {
   readonly totalCategories = computed(() => this.menu.categories().length);
   readonly published = computed(() => this.auth.account()?.isPublished === true);
   readonly publicLink = computed(() => {
-    const slug = this.auth.currentBusiness()?.slug;
+    const slug = this.auth.account()?.publishedSlug ?? this.auth.currentBusiness()?.slug;
     return slug ? buildPublicMenuUrl(slug) : null;
   });
   readonly photoCount = computed(

@@ -5,14 +5,12 @@ test.setTimeout(90_000);
 test('fiesta preserves branding, responsive geometry, gallery and ordering controls', async ({ page }, info) => {
   let enabled = true;
   let categoriesBeforeHero = false;
-  let businessName = 'Pingo Chef';
-  let businessDescription = '';
   let colors = { primary: '#8B1528', secondary: '#D1AB70', accent: '#F56A15', background: '#FFF5E4', surface: '#FFFCF5', textPrimary: '#4A2618', textSecondary: '#81715F' };
   const description = '  Apresentação da casa.\n\n    Segundo parágrafo.  ';
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort());
   await page.route('**/api/v1/public/menu/mexican-fiesta-test', route => route.fulfill({ json: { success: true, data: {
-    business: { name: businessName, description: businessDescription, slug: 'mexican-fiesta-test', logoUrl: '/logo_img.webp', welcomeBgType: 'color', socialLinks: [{ platform: 'instagram', url: 'https://www.instagram.com/pingochef/' }] },
+    business: { name: 'Pingo Chef', slug: 'mexican-fiesta-test', logoUrl: '/logo_img.webp', welcomeBgType: 'color', socialLinks: [{ platform: 'instagram', url: 'https://www.instagram.com/pingochef/' }] },
     design: { templateKey: 'mexican-fiesta', fontHeading: 'Oswald', fontBody: 'Inter', categoryStyle: 'icon_name',
       palette: { key: 'custom', colors }, heroBanners: ['/logo_img.webp', '/assets/mascots/home/pingo-chef-animation-menu.webp'],
       homeBlocks: [{ id: 'hero', type: 'hero', enabled, position: categoriesBeforeHero ? 1 : 0 }, { id: 'categories', type: 'categories', enabled: true, position: categoriesBeforeHero ? 0 : 1 },
@@ -63,23 +61,8 @@ test('fiesta preserves branding, responsive geometry, gallery and ordering contr
   await page.screenshot({ path: info.outputPath('mexican-fiesta-home.png') });
   expect(await page.locator('.intro-card-desc').textContent()).toBe(description);
   await expect(page.locator('.category-nav-pill').first()).toHaveCSS('font-family', /Inter/);
-  const geometry = await page.locator('.showcase-scrollable').evaluate(element => {
-    const logo = element.querySelector('.template-logo-wrap')!.getBoundingClientRect();
-    const hero = element.querySelector('.showcase-hero-banner')!.getBoundingClientRect();
-    const name = element.querySelector('.template-brand-copy')!.getBoundingClientRect();
-    const viewport = element.closest('.menu-viewport')!.getBoundingClientRect();
-    return { left: logo.right <= name.left + 1, inside: logo.top >= hero.top && logo.bottom <= hero.bottom && name.bottom <= hero.bottom,
-      edge: Math.max(Math.abs(hero.left - viewport.left), Math.abs(hero.right - viewport.right), Math.abs(hero.top - viewport.top)),
-      center: Math.abs(logo.y + logo.height / 2 - name.y - name.height / 2) };
-  });
-  expect(geometry.left).toBe(true); expect(geometry.inside).toBe(true); expect(geometry.edge).toBeLessThan(1); expect(geometry.center).toBeLessThan(1);
-  const headerGap = await page.locator('.template-brand-copy').evaluate(element => {
-    const logo = element.closest('.template-brand-header')!.querySelector('.template-logo-wrap')!.getBoundingClientRect();
-    const menu = document.querySelector('app-social-menu button')!.getBoundingClientRect();
-    const controls = document.querySelector('.floating-controls-capsule')!.getBoundingClientRect();
-    return { socialClear: menu.bottom <= logo.top, controlsClear: element.getBoundingClientRect().right <= controls.left };
-  });
-  expect(headerGap.socialClear).toBe(true); expect(headerGap.controlsClear).toBe(true);
+  await expect(page.locator('.showcase-hero-banner .template-brand-header')).toBeHidden();
+  await expect(page.locator('[data-menu-layout]')).toHaveCount(0);
   const heroImageInset = await page.locator('.hero-carousel-track').evaluate(element => {
     const bounds = element.getBoundingClientRect();
     const hero = element.closest('.showcase-hero-banner')!.getBoundingClientRect();
@@ -127,18 +110,11 @@ test('fiesta preserves branding, responsive geometry, gallery and ordering contr
   await page.locator('.drawer-close-btn').click();
   colors = { ...colors, primary: '#B3667B', background: '#160E18', surface: '#2B1D2C', textPrimary: '#FFF3E3', textSecondary: '#CEBACB' };
   await open(); await page.screenshot({ path: info.outputPath('mexican-fiesta-dark.png') });
-  await expect(page.locator('.template-brand-copy h2')).toHaveCSS('font-family', /Oswald/);
+  await expect(page.locator('.showcase-hero-banner .template-brand-header')).toBeHidden();
   await page.getByRole('button', { name: 'Buscar prato ou bebida', exact: true }).click();
   await page.getByRole('textbox', { name: 'Buscar produtos', exact: true }).fill('Bacon');
   await expect(page.locator('.product-item-card')).toHaveCount(1);
-  businessName = 'Hamburgueria Artesanal Sabores do Litoral';
-  businessDescription = 'Receitas preparadas na hora, com ingredientes selecionados e atendimento para toda a família. Conheça as novidades e escolha o seu favorito.';
   await page.setViewportSize({ width: 320, height: 844 });
-  await open();
-  expect(await page.locator('.template-brand-copy').evaluate(element => {
-    const name = element.getBoundingClientRect(), hero = element.closest('.showcase-hero-banner')!.getBoundingClientRect();
-    return name.top >= hero.top && name.bottom <= hero.bottom - 18 && name.right <= hero.right;
-  })).toBe(true);
   enabled = false; await open();
   await expect(page.locator('.showcase-hero-banner, .template-brand-header, .cart-capsule-btn')).toHaveCount(0);
   await expect(page.locator('.no-hero-header')).toBeVisible();

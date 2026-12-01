@@ -1,0 +1,266 @@
+/* The selected layout supplies the silhouettes. The tavern supplies the materials. */
+.menu-viewport[data-menu-theme="nordic-tavern"] .home-first-block-image {
+  position: relative;
+}
+.menu-viewport[data-menu-theme="nordic-tavern"] .home-first-block-image::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  aspect-ratio: 9 / 16;
+  max-height: 100%;
+  transform: translateY(-50%);
+  border-radius: inherit;
+  background: var(--tavern-rivets);
+  box-shadow: inset 0 0 0 2px var(--tavern-iron), inset 0 0 0 4px var(--tavern-edge);
+  pointer-events: none;
+}
+
+.menu-viewport[data-template][data-menu-theme="nordic-tavern"][data-menu-layout] {
+  --tavern-rim: inset 0 0 0 1px var(--tavern-edge), inset 0 0 0 3px var(--surface-color);
+  --tavern-panel-shadow: 0 2px 5px color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --tavern-paper: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--secondary-color) 17%, transparent), transparent 70%), var(--surface-color);
+  --tavern-bolt: radial-gradient(circle, var(--surface-color) 0 1px, var(--tavern-metal) 1px 2px, var(--tavern-iron) 2px 3px, transparent 3.5px);
+  --tavern-flag-tail: 15px;
+  --tavern-hanger: var(--tavern-bolt) center top / 10px 10px no-repeat,
+    linear-gradient(90deg, var(--tavern-iron), var(--tavern-metal), var(--tavern-iron)) center bottom / 3px 22px no-repeat;
+  --tavern-hook: var(--tavern-bolt) center top / 10px 10px no-repeat,
+    linear-gradient(90deg, var(--tavern-iron), var(--tavern-metal), var(--tavern-iron)) center bottom / 2px 8px no-repeat;
+
+  .showcase-scrollable {
+    background-image: repeating-linear-gradient(1deg, transparent 0 5px, color-mix(in srgb, var(--text-primary) 2%, transparent) 5px 6px);
+  }
+  .hero-carousel-track { border-radius: inherit; }
+  .hero-carousel-track::before,
+  .hero-carousel-track::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .hero-carousel-track::before {
+    border: solid transparent;
+    border-width: var(--tavern-frame-edges, 7px);
+    background: var(--tavern-wood);
+    mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .hero-carousel-track::after {
+    background: var(--tavern-hero-hardware, var(--tavern-rivets));
+  }
+  &[data-menu-layout="default"] { --tavern-frame-edges: 9px; }
+  &[data-menu-layout="arched-cover"] {
+    --tavern-flag-tail: 18px;
+    --tavern-hook-width: 26px;
+    --tavern-category-hook: var(--tavern-bolt) left center / 10px 10px no-repeat,
+      var(--tavern-bolt) right center / 10px 10px no-repeat;
+    --tavern-hero-hardware: var(--tavern-bolt) left 3px top 3px / 10px 10px no-repeat,
+      var(--tavern-bolt) right 3px top 3px / 10px 10px no-repeat;
+  }
+  &[data-menu-layout="brand-hero"] {
+    --tavern-flag-tail: 13px;
+    --tavern-hook-inset: -4px auto auto 14px;
+    --tavern-frame-edges: 7px 7px 7px 0;
+    --tavern-hero-hardware: var(--tavern-bolt) right 3px top 3px / 10px 10px no-repeat,
+      var(--tavern-bolt) right 3px bottom 3px / 10px 10px no-repeat;
+    .template-brand-header { z-index: 4; }
+    .template-brand-copy {
+      box-sizing: border-box;
+      max-width: 100%;
+      padding: 6px 8px;
+      overflow-wrap: anywhere;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--surface-color) 93%, transparent);
+      box-shadow: var(--tavern-rim);
+    }
+  }
+  &[data-menu-layout="immersive-cover"] {
+    --tavern-flag-tail: 14px;
+    --tavern-hook-height: 9px;
+    --tavern-hook-inset: -4px 0 auto;
+    --tavern-frame-edges: clamp(22px, 6cqi, 28px) 7px 0;
+    --tavern-hero-hardware: var(--tavern-bolt) left center / 8px 44px repeat-y,
+      var(--tavern-bolt) right center / 8px 44px repeat-y;
+    .template-brand-header { top: 6px; }
+  }
+  &[data-menu-layout="signature-cover"] {
+    --tavern-flag-tail: 12px;
+    --tavern-hook-width: 34px;
+    --tavern-category-hook: var(--tavern-bolt) center top / 9px 9px no-repeat,
+      linear-gradient(90deg, transparent, var(--tavern-metal), transparent) center bottom / 100% 2px no-repeat;
+    --tavern-frame-edges: 7px 7px 0;
+    --tavern-hero-hardware: var(--tavern-bolt) center top / 10px 8px no-repeat,
+      var(--tavern-bolt) left top / 12px 9px no-repeat, var(--tavern-bolt) right top / 12px 9px no-repeat;
+    .template-brand-copy h2::before, .template-brand-copy h2::after {
+      height: 8px;
+      background: var(--tavern-metal);
+      mask: var(--tavern-knot) center / 36px 8px repeat-x;
+    }
+  }
+  &[data-menu-layout="product-gallery"] {
+    --tavern-flag-tail: 16px;
+    --tavern-hook-width: calc(100% - 26px);
+    --tavern-category-hook: var(--tavern-bolt) left center / 9px 9px no-repeat,
+      var(--tavern-bolt) right center / 9px 9px no-repeat;
+    --tavern-frame-edges: 6px 0 0;
+    --tavern-hero-hardware: var(--tavern-bolt) left 8px top / 14px 8px no-repeat,
+      var(--tavern-bolt) right 8px top / 14px 8px no-repeat;
+  }
+  &[data-menu-layout="compact-menu"] {
+    --tavern-flag-tail: 10px;
+    --tavern-hook-height: 8px;
+    --tavern-category-hook: var(--tavern-bolt) center / 8px 8px no-repeat;
+    --tavern-flag-knot: 4px;
+    --tavern-frame-edges: 4px;
+    --tavern-hero-hardware: var(--tavern-bolt) 6px 6px / 10px 10px no-repeat,
+      var(--tavern-bolt) calc(100% - 6px) 6px / 10px 10px no-repeat;
+    --tavern-photo-hardware: var(--tavern-bolt) center top / 10px 10px no-repeat,
+      var(--tavern-bolt) center bottom / 10px 10px no-repeat;
+  }
+
+  :is(.template-logo-wrap, .no-hero-logo-wrap):has(> img) {
+    isolation: isolate;
+    position: relative;
+    box-sizing: border-box;
+    padding: 4px 6px var(--tavern-flag-tail);
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+  }
+  :is(.template-logo-wrap, .no-hero-logo-wrap):has(> img)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--tavern-wood);
+    box-shadow: inset 0 0 0 1px var(--tavern-iron), inset 0 0 0 3px var(--tavern-edge);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 75% calc(100% - 6px), 50% 100%, 25% calc(100% - 6px), 0 100%);
+    pointer-events: none;
+  }
+  :is(.template-logo-wrap, .no-hero-logo-wrap):has(> img)::after {
+    content: '';
+    position: absolute;
+    inset: auto 5px 6px;
+    height: var(--tavern-flag-knot, 6px);
+    background: var(--tavern-edge);
+    mask: var(--tavern-knot) center / 24px 6px repeat-x;
+    pointer-events: none;
+  }
+  &:is([data-menu-layout="arched-cover"], [data-menu-layout="immersive-cover"], [data-menu-layout="signature-cover"]) {
+    :is(.template-logo-wrap, .no-hero-logo-wrap):has(> img) {
+      display: grid;
+      place-items: center;
+    }
+    :is(.template-logo, .no-hero-logo-img) {
+      display: block;
+      width: 86%;
+      height: 86%;
+      border-radius: 0;
+      object-fit: contain;
+    }
+  }
+  .floating-controls-capsule {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .capsule-divider { visibility: hidden; }
+  .categories-nav-section {
+    min-width: 0;
+    background: var(--tavern-wood);
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--tavern-metal);
+  }
+  .cat-nav-scroll {
+    box-sizing: border-box;
+    padding: 6px 8px;
+  }
+  .category-nav-pill {
+    position: relative;
+    background: var(--tavern-paper);
+    color: var(--text-primary);
+    box-shadow: var(--tavern-rim);
+  }
+  .category-nav-pill::before {
+    content: '';
+    position: absolute;
+    inset: var(--tavern-hook-inset, -5px 0 auto);
+    width: var(--tavern-hook-width, 12px);
+    height: var(--tavern-hook-height, 12px);
+    margin-inline: auto;
+    background: var(--tavern-category-hook, var(--tavern-hook));
+    pointer-events: none;
+  }
+  .intro-description-wrapper { padding-block-start: 20px; }
+  .intro-description-card {
+    padding: 18px clamp(12px, 4.5cqi, 20px);
+    background: var(--tavern-paper-grain), var(--surface-color);
+    border: 1px solid var(--tavern-edge);
+    border-radius: 4px;
+    box-shadow: var(--tavern-rim), var(--tavern-panel-shadow);
+    backdrop-filter: none;
+  }
+  .intro-description-card::before,
+  .intro-description-card::after {
+    content: '';
+    position: absolute;
+    top: -19px;
+    width: 10px;
+    height: 28px;
+    background: var(--tavern-hanger);
+    pointer-events: none;
+  }
+  .intro-description-card::before { left: 15%; }
+  .intro-description-card::after { right: 15%; }
+  :is(.category-nav-pill.active, .subcategory-header-collapsible, .capsule-btn) {
+    background: var(--tavern-wood);
+    color: var(--on-primary);
+    box-shadow: inset 0 0 0 1px var(--tavern-metal), inset 0 0 0 3px var(--tavern-iron);
+  }
+  .category-nav-pill.active { box-shadow: inset 0 0 0 1px var(--accent-color), inset 0 0 0 3px var(--tavern-iron); }
+  .subcat-indicator { background: var(--tavern-edge); }
+
+  :is(.section-heading, .showcase-block .block-title) {
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px clamp(15px, 4cqi, 22px) 17px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    background: var(--tavern-rivets), var(--tavern-paper);
+    box-shadow: var(--tavern-rim), var(--tavern-panel-shadow);
+  }
+  .section-heading { width: fit-content; margin-block-end: 4px; }
+  :is(.section-heading, .showcase-block .block-title)::after {
+    content: '';
+    position: absolute;
+    inset: auto 16px 4px;
+    height: 8px;
+    background: var(--secondary-color);
+    mask: var(--tavern-knot) center / 33px 8px repeat-x;
+    pointer-events: none;
+  }
+  .home-first-block-content .home-side-card,
+  :is(.product-item-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card) {
+    background: var(--tavern-paper);
+    box-shadow: var(--tavern-rim), var(--tavern-panel-shadow);
+  }
+  .home-side-photo { position: relative; }
+  :is(.product-card-photo, .home-side-photo)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--tavern-photo-hardware, var(--tavern-rivets));
+    box-shadow: inset 0 0 0 2px var(--tavern-iron);
+    pointer-events: none;
+  }
+  .btn-view-item {
+    color: var(--on-accent);
+    background: var(--accent-color);
+    box-shadow: inset 0 0 0 1px var(--tavern-iron), inset 0 0 0 3px var(--tavern-edge);
+  }
+}

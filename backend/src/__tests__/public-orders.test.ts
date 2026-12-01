@@ -2,6 +2,7 @@ import request from 'supertest';
 import app from '../server';
 import { localDb } from '../config/localDb';
 import { disabledOrders } from '../utils/order-settings';
+import { captureDemoPublication } from '../services/published-menu.service';
 
 jest.mock('../config/supabase', () => ({ ...jest.requireActual('../config/supabase'), isSupabaseConfigured: false }));
 const id = 'orders-public-test', previousMode = process.env.APP_MODE;
@@ -19,6 +20,7 @@ it('publishes validated settings, omits disabled destinations and never exposes 
   for (const [stored, expected] of [[undefined, disabledOrders], [settings, settings],
     [{ ...settings, enabled: false }, disabledOrders], [{ ...settings, url: 'javascript:alert(1)' }, disabledOrders]]) {
     business.order_settings = stored as any;
+    captureDemoPublication(id);
     const response = await request(app).get('/api/v1/public/menu/orders-public-test');
     expect(response.status).toBe(200);
     expect(response.body.data.business.orderSettings).toEqual(expected);

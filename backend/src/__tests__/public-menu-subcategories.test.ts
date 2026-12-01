@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../server';
 import { localDb } from '../config/localDb';
+import { captureDemoPublication } from '../services/published-menu.service';
 
 jest.mock('../config/supabase', () => ({
   ...jest.requireActual('../config/supabase'),
@@ -29,6 +30,8 @@ describe('Cardápio público com subconjuntos', () => {
     localDb.subcategories.push({ id: 'test_sub', business_id: businessId, category_id: 'test_cat', name: 'Artesanais', display_order: 0, created_at: new Date().toISOString() });
     localDb.items.push({ id: 'test_item', business_id: businessId, category_id: 'test_cat', subcategory_id: 'test_sub', name: 'Prato', price: 20, is_available: true, is_highlighted: false, display_order: 0, created_at: new Date().toISOString() });
 
+    expect((await request(app).get('/api/v1/public/menu/teste-subconjuntos')).status).toBe(404);
+    captureDemoPublication(businessId);
     const response = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
 
     expect(response.status).toBe(200);
@@ -41,6 +44,9 @@ describe('Cardápio público com subconjuntos', () => {
 
     // Service-role reads must not leak products/subcategories of hidden categories.
     localDb.categories.find(row => row.id === 'test_cat')!.is_active = false;
+    const stillPublished = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
+    expect(stillPublished.body.data.items).toEqual(response.body.data.items);
+    captureDemoPublication(businessId);
     const hidden = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
     expect(hidden.status).toBe(200);
     expect(hidden.body.data.categories).toEqual([]);
@@ -48,6 +54,7 @@ describe('Cardápio público com subconjuntos', () => {
     expect(hidden.body.data.subcategories).toEqual([]);
     localDb.categories.find(row => row.id === 'test_cat')!.is_active = true;
     localDb.items.find(row => row.id === 'test_item')!.is_available = false;
+    captureDemoPublication(businessId);
     const unavailable = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
     expect(unavailable.body.data.items).toEqual([]);
     localDb.items.find(row => row.id === 'test_item')!.is_available = true;
@@ -59,6 +66,7 @@ describe('Cardápio público com subconjuntos', () => {
       custom_config: { template_variant: 'curve-panels', enable_cart: false, home_icons: { home: null },
         intro_card: { enabled: true, title: 'Cliente', description: 'Original' } }
     };
+    captureDemoPublication(businessId);
     const migrated = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
     expect(migrated.status).toBe(200);
     expect(migrated.body.data.design).toMatchObject({ templateKey: 'default', fontHeading: 'Oswald', fontBody: 'Lora',
@@ -67,13 +75,16 @@ describe('Cardápio público com subconjuntos', () => {
     expect(migrated.body.data.design.homeBlocks.some((block: any) => block.type === 'template_variant')).toBe(false);
     expect(migrated.body.data.design.customConfig).not.toHaveProperty('template_variant');
     localDb.designSettings[businessId].template_key = 'centered-cover';
+    captureDemoPublication(businessId);
     const centered = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
     expect(centered.body.data.design.templateKey).toBe('centered-cover');
     localDb.designSettings[businessId].template_key = 'brand-hero';
+    captureDemoPublication(businessId);
     const branded = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
     expect(branded.body.data.design.templateKey).toBe('brand-hero');
     expect(branded.body.data.design.customConfig).toEqual(centered.body.data.design.customConfig);
     localDb.designSettings[businessId].template_key = 'pixel';
+    captureDemoPublication(businessId);
     const pixel = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
     expect(pixel.body.data.design.templateKey).toBe('default');
     expect(localDb.designSettings[businessId].template_key).toBe('pixel');

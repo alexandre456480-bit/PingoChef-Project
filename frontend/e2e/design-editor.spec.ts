@@ -39,11 +39,12 @@ test('sections collapse with keyboard without losing draft colors or typography,
   await expect(sections).toHaveCount(8);
   await expect(editor.locator('details[open]')).toHaveCount(1);
   await expect(editor.getByText('Animações', { exact: true })).toHaveCount(0);
-  const structure = editor.locator('summary').filter({ hasText: 'Estrutura & Template' });
+  const structure = editor.locator('summary[data-tour=design]');
   await structure.focus();
   await page.keyboard.press('Enter');
   await expect(editor.locator('.templates-grid')).toBeHidden();
   await page.keyboard.press('Space');
+  await editor.locator('summary').filter({ has: page.getByRole('heading', { name: 'Temas', exact: true }) }).click();
   await expect(editor.locator('.templates-grid')).toBeVisible();
 
   const palettes = editor.locator('details').filter({ has: page.getByRole('heading', { name: 'Paleta de Cores', exact: true }) });

@@ -7,12 +7,13 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { supabaseAdmin, isSupabaseConfigured } from '../config/supabase';
 import { localDb, isDemoMode } from '../config/localDb';
-import { SupabaseProductMediaRepository } from '../repositories/product-media.repository';
 import { businessEligibility } from '../services/business-eligibility.service';
 import { publicBanners, publicCategoryHeroes, publicCustomConfig, publicImage } from '../services/public-menu-presentation';
-import { listProductRecommendations, publicProductRecommendations } from '../services/product-recommendations.service';
+import { publicProductRecommendations } from '../services/product-recommendations.service';
 import { publicTemplateKey } from '../services/template-entitlement.service';
 import { showPingoChefBranding } from '../services/public-menu-branding.service';
+import { readPublishedMenu, readPublishedMenuItem } from '../services/published-menu.service';
+import { ownerError } from '../services/owner-session.service';
 
 const slugParamSchema = z.string().trim().regex(/^[a-z0-9-]+$/, 'Slug inválido');
 
@@ -75,246 +76,56 @@ export const getPublicMenuController = async (req: Request, res: Response, next:
   try {
     const slug = slugParamSchema.parse(req.params.slug);
 
-    let business: any = null;
-    let design: any = null;
-    let categories: any[] = [];
-    let subcategories: any[] = [];
-    let items: any[] = [];
-
-    if (isSupabaseConfigured) {
-      try {
-        // 1. Obter estabelecimento no Supabase
-        let bData: any;
-        try {
-          bData = await businessEligibility.findPublicBusinessBySlug(slug,
-            'id, name, slug, description, logo_url, cover_image_url, welcome_bg_type, welcome_bg_image, welcome_bg_color,welcome_bg_accent_color, phone, whatsapp, social_links, order_settings');
-        } catch {
-          console.error('[Data Audit]', { event: 'public_menu_business_query_failed' });
-          return res.status(503).json({
-            success: false,
-            error: {
-              code: 'SERVICE_UNAVAILABLE',
-              message: 'Serviço temporariamente indisponível. Tente novamente mais tarde.',
-              timestamp: new Date().toISOString()
-            }
-          });
-        }
-
-        if (!bData) {
-          return res.status(404).json({
-            success: false,
-            error: {
-              code: 'BUSINESS_NOT_FOUND',
-              message: 'Estabelecimento não encontrado ou temporariamente inativo.',
-              timestamp: new Date().toISOString()
-            }
-          });
-        }
-
-        business = bData;
-        const businessId = business.id;
-
-        // These tenant-scoped reads are independent. Eligibility above remains
-        // fresh for every visit; no draft/public authorization is cached.
-        const [designResult, categoryResult, subcategoryResult, itemResult] = await Promise.all([
-          supabaseAdmin.from('design_settings').select('template_key,palette,font_heading,font_body,font_pair,category_style,home_blocks,custom_config').eq('business_id', businessId).maybeSingle(),
-          supabaseAdmin.from('categories').select('id,name,description,icon,icon_key,icon_type,image_url,display_order,display_mode').eq('business_id', businessId).eq('is_active', true).order('display_order', { ascending: true }),
-          supabaseAdmin.from('subcategories').select('id,category_id,name,display_order').eq('business_id', businessId).order('display_order', { ascending: true }),
-          supabaseAdmin.from('menu_items').select('id,category_id,subcategory_id,name,description,price,promotional_price,image_url,is_highlighted,highlight_type,likes_count,display_order,show_price,flavors').eq('business_id', businessId).eq('is_available', true).order('display_order', { ascending: true })
-        ]);
-        if ([designResult, categoryResult, subcategoryResult, itemResult].some(result => result.error)) {
-          throw new Error('PUBLIC_MENU_DATABASE_UNAVAILABLE');
-        }
-
-        // 2. Obter configurações de design
-        const { data: dData } = designResult;
-
-        design = dData || {
-          template_key: DEFAULT_TEMPLATE_KEY,
-          palette: DEFAULT_MENU_PALETTE,
-          font_heading: 'Outfit',
-          font_body: 'Inter',
-          font_pair: 'modern_clean',
-          category_style: 'icon_name',
-          home_blocks: [],
-          custom_config: {}
-        };
-
-        // 3. Obter categorias ativas
-        const { data: cData } = categoryResult;
-
-        categories = (cData || []).map(c => ({
-          id: c.id,
-          name: c.name,
-          description: c.description,
-          icon: c.icon_key || c.icon,
-          iconType: c.icon_type || '2d',
-          iconKey: c.icon_key || c.icon || null,
-          imageUrl: c.image_url || null,
-          displayMode: c.display_mode || 'icon_text_side',
-          displayOrder: c.display_order
-        }));
-
-        // 4. Obter subcategorias
-        const { data: sData, error: sError } = subcategoryResult;
-
-        if (sError) {
-          console.error('[Data Audit]', { event: 'public_menu_subcategories_query_failed' });
-          return res.status(503).json({
-            success: false,
-            error: {
-              code: 'SERVICE_UNAVAILABLE',
-              message: 'Serviço temporariamente indisponível. Tente novamente mais tarde.',
-              timestamp: new Date().toISOString()
-            }
-          });
-        }
-
-        subcategories = (sData || []).map(s => ({
-          id: s.id,
-          categoryId: s.category_id,
-          name: s.name,
-          displayOrder: s.display_order
-        }));
-
-        // 5. Obter itens disponíveis
-        const { data: iData } = itemResult;
-
-        items = (iData || []).map(i => ({
-          id: i.id,
-          categoryId: i.category_id,
-          subcategoryId: i.subcategory_id || null,
-          name: i.name,
-          description: i.description,
-          price: Number(i.price),
-          promotionalPrice: i.promotional_price ? Number(i.promotional_price) : null,
-          imageUrl: i.image_url || null,
-          isHighlighted: (i.highlight_type && i.highlight_type !== 'none') || Boolean(i.is_highlighted),
-          highlightType: i.highlight_type || (i.is_highlighted ? 'chef' : 'none'),
-          showPrice: i.show_price !== false,
-          flavors: i.flavors || [],
-          likesCount: Number(i.likes_count || 0),
-          displayOrder: i.display_order ?? 0
-        }));
-
-        const mediaRows = await new SupabaseProductMediaRepository().listGalleryMedia(
-          businessId,
-          items.map(item => item.id),
-          true
-        );
-        const mediaByItem = new Map<string, any[]>();
-        for (const media of mediaRows) {
-          const list = mediaByItem.get(media.menu_item_id) ?? [];
-          list.push({
-            id: media.id,
-            mediaType: media.media_type,
-            source: media.source,
-            position: media.position,
-            durationSeconds: media.duration_seconds === null ? null : Number(media.duration_seconds),
-            aspectRatio: media.aspect_ratio
-          });
-          mediaByItem.set(media.menu_item_id, list);
-        }
-        items = items.map(item => ({ ...item, media: mediaByItem.get(item.id) ?? [] }));
-
-      } catch (err) {
-        console.error('[Data Audit]', { event: 'public_menu_query_failed' });
-        return res.status(503).json({
-          success: false,
-          error: {
-            code: 'SERVICE_UNAVAILABLE',
-            message: 'Serviço temporariamente indisponível.',
-            timestamp: new Date().toISOString()
-          }
-        });
-      }
-    } else {
-      // Supabase não configurado: somente aceitar se APP_MODE === 'demo'
-      if (!isDemoMode()) {
-        return res.status(503).json({
-          success: false,
-          error: {
-            code: 'SERVICE_UNAVAILABLE',
-            message: 'Banco de dados do sistema não está disponível.',
-            timestamp: new Date().toISOString()
-          }
-        });
-      }
-
-      business = await businessEligibility.findPublicBusinessBySlug(slug, '*');
-      if (!business) {
-        return res.status(404).json({
-          success: false,
-          error: {
-            code: 'BUSINESS_NOT_FOUND',
-            message: 'Estabelecimento não encontrado ou temporariamente inativo.',
-            timestamp: new Date().toISOString()
-          }
-        });
-      }
-
-      const businessId = business.id;
-      design = localDb.designSettings[businessId] || {
-        template_key: DEFAULT_TEMPLATE_KEY,
-        palette: DEFAULT_MENU_PALETTE,
-        font_heading: 'Outfit',
-        font_body: 'Inter',
-        font_pair: 'modern_clean',
-        category_style: 'icon_name',
-        home_blocks: [],
-        custom_config: {}
-      };
-
-      categories = localDb.categories
-        .filter(c => c.business_id === businessId && c.is_active)
-        .sort((a, b) => a.display_order - b.display_order)
-        .map(c => ({
-          id: c.id,
-          name: c.name,
-          description: c.description,
-          icon: c.icon_key || c.icon,
-          iconType: c.icon_type || '2d',
-          iconKey: c.icon_key || c.icon || null,
-          imageUrl: c.image_url || null,
-          displayMode: c.display_mode || 'icon_text_side',
-          displayOrder: c.display_order
-        }));
-
-      subcategories = localDb.subcategories
-        .filter(s => s.business_id === businessId)
-        .sort((a, b) => a.display_order - b.display_order)
-        .map(s => ({
-          id: s.id,
-          categoryId: s.category_id,
-          name: s.name,
-          displayOrder: s.display_order
-        }));
-
-      items = localDb.items
-        .filter(i => i.business_id === businessId && i.is_available)
-        .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
-        .map(i => ({
-          id: i.id,
-          categoryId: i.category_id,
-          subcategoryId: i.subcategory_id || null,
-          name: i.name,
-          description: i.description,
-          price: Number(i.price),
-          promotionalPrice: i.promotional_price ? Number(i.promotional_price) : null,
-          imageUrl: i.image_url || null,
-          isHighlighted: (i.highlight_type && i.highlight_type !== 'none') || Boolean(i.is_highlighted),
-          highlightType: i.highlight_type || (i.is_highlighted ? 'chef' : 'none'),
-          showPrice: i.show_price !== false,
-          flavors: i.flavors || [],
-          likesCount: Number(i.likes_count || 0),
-          displayOrder: i.display_order ?? 0
-        }));
+    if (!isSupabaseConfigured && !isDemoMode()) {
+      return res.status(503).json({ success: false, error: { code: 'SERVICE_UNAVAILABLE' } });
     }
 
-    // Service-role reads bypass RLS: apply the same category visibility boundary here.
-    const visibleCategoryIds = new Set(categories.map(category => category.id));
-    items = items.filter(item => visibleCategoryIds.has(item.categoryId));
-    subcategories = subcategories.filter(subcategory => visibleCategoryIds.has(subcategory.categoryId));
+    const menu = await readPublishedMenu(slug).catch(() => {
+      console.error('[Data Audit]', { event: 'public_menu_query_failed' });
+      throw ownerError(503, 'SERVICE_UNAVAILABLE', 'Serviço temporariamente indisponível.');
+    });
+    if (!menu) {
+      return res.status(404).json({
+        success: false,
+        error: { code: 'BUSINESS_NOT_FOUND', message: 'Estabelecimento não encontrado ou temporariamente inativo.' }
+      });
+    }
+
+    const { business } = menu;
+    const design = menu.design || {
+      template_key: DEFAULT_TEMPLATE_KEY, palette: DEFAULT_MENU_PALETTE, home_blocks: [], custom_config: {}
+    };
+    const categories = menu.categories.map(c => ({
+      id: c.id, name: c.name, description: c.description, icon: c.icon_key || c.icon,
+      iconType: c.icon_type || '2d', iconKey: c.icon_key || c.icon || null, imageUrl: c.image_url || null,
+      displayMode: c.display_mode || 'icon_text_side', displayOrder: c.display_order
+    }));
+    const visible = new Set(categories.map(category => category.id));
+    const subcategories = menu.subcategories.filter(s => visible.has(s.category_id)).map(s => ({
+      id: s.id, categoryId: s.category_id, name: s.name, displayOrder: s.display_order
+    }));
+
+    const mediaByItem = new Map<string, Record<string, unknown>[]>();
+    for (const media of menu.media) {
+      const list = mediaByItem.get(media.menu_item_id) ?? [];
+      list.push({
+        id: media.id, mediaType: media.media_type, source: media.source, position: media.position,
+        durationSeconds: media.duration_seconds === null ? null : Number(media.duration_seconds),
+        aspectRatio: media.aspect_ratio
+      });
+      mediaByItem.set(media.menu_item_id, list);
+    }
+    const items = menu.items.filter(i => visible.has(i.category_id)).map(i => ({
+      id: i.id, categoryId: i.category_id, subcategoryId: i.subcategory_id || null,
+      name: i.name, description: i.description, price: Number(i.price),
+      promotionalPrice: i.promotional_price ? Number(i.promotional_price) : null,
+      imageUrl: i.image_url || null,
+      isHighlighted: (i.highlight_type && i.highlight_type !== 'none') || Boolean(i.is_highlighted),
+      highlightType: i.highlight_type || (i.is_highlighted ? 'chef' : 'none'),
+      showPrice: i.show_price !== false, flavors: i.flavors || [],
+      likesCount: Number(i.likes_count || 0), displayOrder: i.display_order ?? 0,
+      media: mediaByItem.get(i.id) ?? []
+    }));
 
     // Headers de segurança e anti-cache
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -343,7 +154,8 @@ export const getPublicMenuController = async (req: Request, res: Response, next:
     const cartRecommendationsEnabled = design.custom_config?.cart_recommendations_enabled === true
       && design.custom_config?.enable_cart !== false;
     const productRecommendations = cartRecommendationsEnabled
-      ? publicProductRecommendations(await listProductRecommendations(business.id).catch(() => []), items, categories) : [];
+      ? publicProductRecommendations(menu.recommendations, items, categories) : [];
+    const templateKey = await publicTemplateKey(business.id, design.template_key);
     return res.status(200).json({
       success: true,
       data: {
@@ -363,7 +175,7 @@ export const getPublicMenuController = async (req: Request, res: Response, next:
           orderSettings: publicOrderSettings(business.order_settings)
         },
         design: {
-          templateKey: await publicTemplateKey(business.id, design.template_key),
+          templateKey,
           palette: design.palette,
           fontPair: design.font_pair || 'modern_clean',
           fontHeading: design.font_heading || 'Outfit',
@@ -373,7 +185,7 @@ export const getPublicMenuController = async (req: Request, res: Response, next:
           heroBanners: publicBanners(design.custom_config?.hero_banners || design.hero_banners),
           heroScope: design.custom_config?.hero_scope || 'all',
           categoryHeroConfigs: publicCategoryHeroes(design.custom_config?.category_hero_configs || design.category_hero_configs),
-          customConfig: publicCustomConfig(design.custom_config)
+          customConfig: publicCustomConfig(design.custom_config, templateKey)
         },
         categories: categories.map(category => ({...category, imageUrl: publicImage(category.imageUrl)})),
         subcategories,
@@ -398,7 +210,7 @@ export const likeItemController = async (req: Request, res: Response, next: Next
     if (isSupabaseConfigured) {
       let data: { id: string } | null;
       try {
-        data = await businessEligibility.findPublicBusinessBySlug(slug, 'id');
+        data = await businessEligibility.findPublicBusinessBySlug(slug);
       } catch {
         return res.status(503).json({
           success: false,
@@ -416,7 +228,7 @@ export const likeItemController = async (req: Request, res: Response, next: Next
           error: { code: 'SERVICE_UNAVAILABLE', message: 'Banco de dados principal não está configurado.', timestamp: new Date().toISOString() }
         });
       }
-      const localBiz = await businessEligibility.findPublicBusinessBySlug(slug, 'id');
+      const localBiz = await businessEligibility.findPublicBusinessBySlug(slug);
       if (localBiz) {
         businessId = localBiz.id;
       }
@@ -433,26 +245,12 @@ export const likeItemController = async (req: Request, res: Response, next: Next
       });
     }
 
-    // Verificar se likes estão habilitados no design
-    let enableLikes = true;
-    if (isSupabaseConfigured) {
-      const { data: dData } = await supabaseAdmin
-        .from('design_settings')
-        .select('custom_config')
-        .eq('business_id', businessId)
-        .maybeSingle();
-
-      if (dData?.custom_config?.enable_likes === false) {
-        enableLikes = false;
-      }
-    } else {
-      const localDesign = localDb.designSettings[businessId];
-      if (localDesign?.custom_config?.enable_likes === false) {
-        enableLikes = false;
-      }
+    const publishedItem = isDemoMode() || z.string().uuid().safeParse(itemId).success
+      ? await readPublishedMenuItem(businessId, itemId) : null;
+    if (!publishedItem) {
+      return res.status(404).json({ success: false, error: { code: 'ITEM_NOT_FOUND', message: 'Item não encontrado.' } });
     }
-
-    if (!enableLikes) {
+    if (!publishedItem.likesEnabled) {
       return res.status(403).json({
         success: false,
         error: {

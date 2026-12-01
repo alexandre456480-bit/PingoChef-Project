@@ -47,7 +47,7 @@ for (const templateKey of ['sweet-boutique']) {
         const viewport = element.closest('.menu-viewport')!.getBoundingClientRect();
         const track = element.querySelector('.hero-carousel-track')!.getBoundingClientRect();
         const brand = element.querySelector('.template-brand-header')!.getBoundingClientRect();
-        const controls = element.querySelector('.floating-controls-capsule')!.getBoundingClientRect();
+        const controls = element.closest('.menu-viewport')!.querySelector('.floating-controls-capsule')!.getBoundingClientRect();
         const dots = element.querySelector('.carousel-dots-wrap')!.getBoundingClientRect();
         return { edge: Math.max(Math.abs(box.top - viewport.top), Math.abs(box.left - viewport.left), Math.abs(box.right - viewport.right)),
           height: box.height, fill: Math.abs(track.height - box.height),
@@ -55,7 +55,7 @@ for (const templateKey of ['sweet-boutique']) {
           inside: brand.top >= controls.bottom && brand.bottom <= box.bottom && controls.right <= box.right && dots.bottom <= brand.top };
       });
       expect(hero.edge).toBeLessThan(1); expect(hero.height).toBeGreaterThanOrEqual(400);
-      expect(hero.center).toBeLessThan(1); expect(hero.bottomGap).toBeCloseTo(16, 0);
+      expect(hero.center).toBeLessThan(1); expect(hero.bottomGap).toBeCloseTo(6, 0);
       expect(hero.fill).toBeLessThan(1); expect(hero.inside).toBe(true);
     }
     await page.setViewportSize(info.project.use.viewport!);

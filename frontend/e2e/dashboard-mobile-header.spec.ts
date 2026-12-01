@@ -58,6 +58,18 @@ test('mobile header matches reference, keeps actions on one row and supports bot
   await expect(page.locator('.dashboard-shell')).toHaveAttribute('data-panel-theme', 'light');
 });
 
+test('mobile dashboard starts a different section at the top', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await fixture(page);
+  const content = page.locator('.content-canvas');
+  await content.evaluate(node => node.scrollTo(0, node.scrollHeight));
+  await expect.poll(() => content.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+  await page.locator('app-sidebar').getByRole('button', { name: 'Empresa', exact: true }).click();
+  await expect(content.locator('app-business-editor')).toBeVisible();
+  await expect.poll(() => content.evaluate(node => node.scrollTop), { timeout: 3000 }).toBe(0);
+});
+
 test('mobile preview, sidebar settings, support email and publishing remain functional', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const publications = await fixture(page);
@@ -80,10 +92,10 @@ test('mobile preview, sidebar settings, support email and publishing remain func
   await page.getByRole('button', { name: 'Abrir configurações', exact: true }).click();
   const settings = page.getByRole('dialog', { name: 'Configurações', exact: true });
   await expect(settings).toBeVisible();
-  await expect(settings.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
-  await settings.getByRole('button', { name: 'Suporte', exact: true }).click();
-  await expect(settings.getByRole('link', { name: 'pingochefcardapio@gmail.com', exact: true })).toHaveAttribute('href', 'mailto:pingochefcardapio@gmail.com');
-  await page.keyboard.press('Escape');
+  await expect(settings.getByRole('button', { name: 'Sair da conta', exact: true })).toBeVisible();
+  await settings.getByRole('button', { name: 'Central de ajuda', exact: true }).click();
+  await expect(settings.getByRole('link', { name: 'Entrar em contato', exact: true })).toHaveAttribute('href', /^mailto:pingochefcardapio@gmail.com\?/);
+  await settings.getByRole('button', { name: 'Fechar configurações' }).click();
   await page.getByRole('button', { name: 'Publicar Cardápio', exact: true }).click();
   await expect(page.getByText('Cardápio publicado com sucesso na versão online!', { exact: true })).toBeVisible();
   expect(publications()).toBe(1);

@@ -13,7 +13,7 @@
   --product-media-ratio: 4 / 3;
 }
 .menu-viewport[data-template="japanese-izakaya"] .showcase-scrollable { gap: 16px; background-image: var(--izakaya-paper); }
-.menu-viewport[data-template="japanese-izakaya"] .showcase-scrollable:has(> .template-brand-header:first-child) { padding-top: 8px; }
+.menu-viewport[data-template="japanese-izakaya"]:not([data-menu-layout]) .showcase-scrollable:has(> .template-brand-header:first-child) { padding-top: 8px; }
 .menu-viewport[data-template="japanese-izakaya"] .template-brand-header {
   position: relative; display: block; min-height: 140px; box-sizing: border-box; margin: 0 -6px; padding: 10px 106px 24px 108px;
   background: var(--izakaya-frame); border-radius: 6px; border: 2px solid var(--izakaya-ink); box-shadow: var(--izakaya-shadow); isolation: isolate;
@@ -45,8 +45,8 @@
 .menu-viewport[data-template="japanese-izakaya"] .template-brand-copy { display: flex; flex-direction: column; justify-content: center; min-height: var(--template-logo-size); padding: 10px 8px; width: 100%; box-sizing: border-box; text-align: center; }
 .menu-viewport[data-template="japanese-izakaya"] .template-brand-copy h2 { font-size: clamp(.95rem, 4cqi, 1.4rem); color: var(--on-primary); line-height: 1.2; }
 .menu-viewport[data-template="japanese-izakaya"] .template-brand-copy p { color: var(--on-primary); font-size: .72rem; line-height: 1.4; margin-top: 5px; }
-.menu-viewport[data-template="japanese-izakaya"] .menu-main-shell:has(> app-social-menu) .template-brand-header { min-height: 140px; padding-top: 54px; }
-.menu-viewport[data-template="japanese-izakaya"] .menu-main-shell:has(> app-social-menu) .template-logo-wrap { top: 54px; }
+.menu-viewport[data-template="japanese-izakaya"]:not([data-menu-layout]) .menu-main-shell:has(> app-social-menu) .template-brand-header { min-height: 140px; padding-top: 54px; }
+.menu-viewport[data-template="japanese-izakaya"]:not([data-menu-layout]) .menu-main-shell:has(> app-social-menu) .template-logo-wrap { top: 54px; }
 .menu-viewport[data-template="japanese-izakaya"] .floating-controls-capsule { top: 18px; right: 14px; gap: 4px; padding: 0; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .menu-viewport[data-template="japanese-izakaya"] .capsule-btn { background: var(--surface-color); color: var(--text-primary); border: 1px solid var(--izakaya-edge); border-radius: 50%; box-shadow: var(--izakaya-shadow); }
 .menu-viewport[data-template="japanese-izakaya"] .capsule-btn:is(:hover, .active) { background: var(--surface-color); color: var(--text-primary); }
@@ -102,7 +102,6 @@
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: var(--primary-color); mask: var(--izakaya-brush) center / 100% 100% no-repeat;
 }
-.menu-viewport[data-template="japanese-izakaya"] .catalog-count { display: block; margin: 6px 0 0 10px; }
 .menu-viewport[data-template="japanese-izakaya"] .subcategory-header-collapsible { position: relative; padding: 10px 14px; border: 1px solid var(--izakaya-edge); border-radius: 16px; background: var(--surface-color); box-shadow: var(--izakaya-shadow); }
 .menu-viewport[data-template="japanese-izakaya"] .subcategory-header-collapsible::after {
   content: ''; position: absolute; inset: auto 18px 0 auto; width: 110px; height: 30px; pointer-events: none;

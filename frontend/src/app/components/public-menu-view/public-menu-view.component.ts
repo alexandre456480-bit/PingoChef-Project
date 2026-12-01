@@ -3,6 +3,7 @@ import { safeOrderSettings, orderDestination, formatOrderMoney } from '../../mod
 import { SocialMenuComponent } from '../social-menu/social-menu.component';
 import { safeSocialLinks } from '../../models/social-links';
 import { TemplateConfig, resolveMenuTemplate } from '../../constants/menu-templates';
+import { resolveMenuLayout } from '../../constants/menu-layouts';
 import { Component, Input, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, ViewChild, ChangeDetectionStrategy, computed, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -43,15 +44,17 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
       class="menu-viewport"
       [class.in-phone]="isPhonePreview"
       [attr.data-template]="templateKey"
-      [style.--template-hero-ratio]="currentTemplate.heroRatio"
-      [style.--template-hero-radius.px]="currentTemplate.heroRadius"
-      [style.--template-logo-size.px]="currentTemplate.logoSize"
-      [style.--template-logo-radius.px]="currentTemplate.logoRadius"
-      [style.--template-description-align]="currentTemplate.descriptionAlign"
-      [style.--template-category-radius.px]="currentTemplate.categoryRadius"
-      [style.--template-button-radius.px]="currentTemplate.buttonRadius"
-      [style.--template-item-radius.px]="currentTemplate.itemRadius"
-      [style.--template-item-image-size.px]="currentTemplate.itemImageSize"
+      [attr.data-menu-theme]="currentTemplate.key"
+      [attr.data-menu-layout]="currentLayout?.key"
+      [style.--template-hero-ratio]="structuralTemplate.heroRatio"
+      [style.--template-hero-radius.px]="structuralTemplate.heroRadius"
+      [style.--template-logo-size.px]="structuralTemplate.logoSize"
+      [style.--template-logo-radius.px]="structuralTemplate.logoRadius"
+      [style.--template-description-align]="structuralTemplate.descriptionAlign"
+      [style.--template-category-radius.px]="shapeTemplate.categoryRadius"
+      [style.--template-button-radius.px]="shapeTemplate.buttonRadius"
+      [style.--template-item-radius.px]="shapeTemplate.itemRadius"
+      [style.--template-item-image-size.px]="structuralTemplate.itemImageSize"
       [style.--bg-color]="screenBg"
       [style.--surface-color]="surfaceColor"
       [style.--primary-color]="primaryColor"
@@ -150,7 +153,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
           <!-- Shared search and optional cart controls -->
           <ng-template #controlsTemplate>
-          <div class="floating-controls-capsule" [style.background]="templateKey === 'pixel' || templateKey === 'soft-wave' || templateKey === 'nordic-tavern' || templateKey === 'japanese-izakaya' || templateKey === 'neon-arcade' || templateKey === 'tropical-bamboo' || templateKey === 'mexican-fiesta' || templateKey === 'sweet-boutique' || templateKey === 'royal-palace' || templateKey === 'liquid-glass' || templateKey === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? null : surfaceColor + 'D9'">
+          <div class="floating-controls-capsule" [style.background]="currentTemplate.key === 'pixel' || currentTemplate.key === 'soft-wave' || currentTemplate.key === 'nordic-tavern' || templateKey === 'japanese-izakaya' || templateKey === 'tropical-bamboo' || templateKey === 'mexican-fiesta' || currentTemplate.key === 'sweet-boutique' || currentTemplate.key === 'royal-palace' || currentTemplate.key === 'liquid-glass' || currentTemplate.key === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? null : surfaceColor + 'D9'">
             <button
               type="button"
               class="capsule-btn"
@@ -191,7 +194,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
           <!-- Search Expandable Bar -->
           @if (searchActive) {
-            <div id="public-menu-search" class="search-drawer" [style.padding-right.px]="templateKey === 'neon-arcade' || templateKey === 'tropical-bamboo' || templateKey === 'mexican-fiesta' ? 12 : 82 + (enableCart ? 48 : 0)" [style.background]="surfaceColor + 'F2'">
+            <div id="public-menu-search" class="search-drawer" [style.padding-right.px]="(currentLayout && templateKey !== 'compact-menu') || templateKey === 'tropical-bamboo' || templateKey === 'mexican-fiesta' ? 12 : 82 + (enableCart ? 48 : 0)" [style.background]="surfaceColor + 'F2'">
               <div class="search-field-wrap">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input
@@ -214,14 +217,14 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
 
             @if (!(activeCatId ? isCategoryHeroEnabled : showHeroBlock) && !searchFilter) {
-              <div class="no-hero-header" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" [style.border-bottom]="'1px solid ' + surfaceColor + '30'">
+              <div class="no-hero-header" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" [style.border-bottom]="'1px solid ' + surfaceColor + '30'">
                 <div class="no-hero-brand">
                   @if (logoUrl) {
                     <div class="no-hero-logo-wrap">
                       <img [appMenuImage]="logoUrl" menuImageKind="logo" [alt]="businessName" class="no-hero-logo-img" />
                     </div>
                   }
-                  @if (templateKey !== 'immersive-cover' || !logoUrl) {
+                  @if (showBrandCopy) {
                     <div class="no-hero-texts">
                       <h2 class="no-hero-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="textPrimary">{{ businessName }}</h2>
                       @if (businessDescription || welcomeTagline) {
@@ -241,7 +244,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     <img [appMenuImage]="logoUrl" menuImageKind="logo" [alt]="businessName" class="template-logo" />
                   </div>
                 }
-                @if (templateKey !== 'immersive-cover' || !logoUrl) {
+                @if (showBrandCopy) {
                   <div class="template-brand-copy">
                     <h2>{{ businessName }}</h2>
                     @if (businessDescription.trim()) {
@@ -253,7 +256,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
             </ng-template>
 
             <ng-template #heroBannerTemplate>
-              @if (currentTemplate.brandPosition === 'above-hero') {
+              @if (structuralTemplate.brandPosition === 'above-hero') {
                 <ng-container *ngTemplateOutlet="brandIdentityTemplate"></ng-container>
               }
               <div
@@ -274,7 +277,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                   }
                 </div>
 
-                @if (currentTemplate.brandPosition === 'inside-hero') {
+                @if (structuralTemplate.brandPosition === 'inside-hero') {
                   <ng-container *ngTemplateOutlet="brandIdentityTemplate"></ng-container>
                 }
 
@@ -296,7 +299,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 </div>
 
               </div>
-              @if (currentTemplate.brandPosition === 'below-hero') {
+              @if (structuralTemplate.brandPosition === 'below-hero') {
                 <ng-container *ngTemplateOutlet="brandIdentityTemplate"></ng-container>
               }
             </ng-template>
@@ -336,13 +339,16 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 <ng-container *ngTemplateOutlet="introDescriptionTemplate"></ng-container>
               }
 
-              <ng-template #sideProductCards let-products>
+              <ng-template #sideProductCards let-products let-showLikesCount="showLikesCount">
                 @for (item of products; track item.id) {
-                  <div class="promo-item-card home-side-card" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor">
+                  <div class="promo-item-card home-side-card" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor">
                     <button type="button" class="product-card-trigger" [attr.aria-label]="'Ver detalhes de ' + item.name" (click)="openProductDetail(item)"></button>
                     <div class="home-side-photo">
                       @if (item.imageUrl) { <img [appMenuImage]="item.imageUrl" [alt]="item.name" /> }
                       @else { <span [style.color]="accentColor" aria-hidden="true">&#9733;</span> }
+                      @if (showLikesCount && (item.likesCount || 0) > 0) {
+                        <ng-container *ngTemplateOutlet="rankingLikes; context: { $implicit: item.likesCount }"></ng-container>
+                      }
                     </div>
                     <div class="home-side-info">
                       <h4 [style.color]="textPrimary">{{ item.name }}</h4>
@@ -361,16 +367,22 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                   </div>
                 }
               </ng-template>
+              <ng-template #rankingLikes let-count>
+                <span class="ranking-likes" [attr.aria-label]="count + (count === 1 ? ' curtida' : ' curtidas')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path [attr.d]="likeHeartPath" /></svg>
+                  {{ count }}
+                </span>
+              </ng-template>
               @for (block of orderedHomeBlocks; track block.id) {
                 <ng-template #homeBlockContent>
                 <!-- BLOCO HERO / BANNER -->
                 @if (block.type === 'hero') {
                   @if (showHeroBlock) {
-                    @if (currentTemplate.descriptionPosition === 'before-hero') {
+                    @if (structuralTemplate.descriptionPosition === 'before-hero') {
                       <ng-container *ngTemplateOutlet="introDescriptionTemplate"></ng-container>
                     }
                     <ng-container *ngTemplateOutlet="heroBannerTemplate"></ng-container>
-                    @if (currentTemplate.descriptionPosition === 'after-hero' && !introAfterCategoryNav) {
+                    @if (structuralTemplate.descriptionPosition === 'after-hero' && !introAfterCategoryNav) {
                       <ng-container *ngTemplateOutlet="introDescriptionTemplate"></ng-container>
                     }
                   }
@@ -439,7 +451,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 @else if (block.type === 'promotion' && showPromoBlock && promoItems.length > 0) {
                   <div class="showcase-block promo-block" appMenuReveal>
                     <div class="block-header">
-                      <div class="block-title-row">
+                      <div class="block-title-row" [class.first-product-section-title]="block.id === firstVisibleProductBlockId">
 
                         <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="templateKey === 'japanese-izakaya' || templateKey === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('promotion') === undefined) { <span class="block-title-icon" aria-hidden="true">🔥</span> } @else if (homeIcon('promotion') !== null) { <app-menu-home-icon class="block-title-icon" section="promotion" [choice]="homeIcon('promotion')" /> }Promoções & Ofertas</h3>
                       </div>
@@ -448,7 +460,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     <ng-template #productSectionItems>
                     <div class="promo-items-scroll">
                       @for (item of promoItems; track item.id) {
-                        <div class="promo-item-card" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
+                        <div class="promo-item-card" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
                           <button type="button" class="product-card-trigger" [attr.aria-label]="'Ver detalhes de ' + item.name" (click)="openProductDetail(item); $event.stopPropagation()"></button>
 
                           <div class="promo-img-wrap">
@@ -520,7 +532,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 @else if (block.type === 'most_liked' && showMostLikedBlock && enableLikes && mostLikedItems.length > 0) {
                   <div class="showcase-block" appMenuReveal>
                     <div class="block-header">
-                      <div class="block-title-row">
+                      <div class="block-title-row" [class.first-product-section-title]="block.id === firstVisibleProductBlockId">
 
                         <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="templateKey === 'japanese-izakaya' || templateKey === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('most_liked') === undefined) { <span class="block-title-icon" aria-hidden="true">@if (templateKey === 'pixel') { <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path [attr.d]="likeHeartPath"/></svg> } @else { ❤️ }</span> } @else if (homeIcon('most_liked') !== null) { <app-menu-home-icon class="block-title-icon" section="most_liked" [choice]="homeIcon('most_liked')" /> }Os Mais Curtidos</h3>
                       </div>
@@ -529,21 +541,29 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     <ng-template #productSectionItems>
                     <div class="liked-ranking-list">
                       @for (item of mostLikedItems; track item.id) {
-                        <div class="ranking-item-row" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
+                        <div class="ranking-item-row" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
                           <button type="button" class="product-card-trigger" [attr.aria-label]="'Ver detalhes de ' + item.name" (click)="openProductDetail(item); $event.stopPropagation()"></button>
 
                           <div class="ranking-img-wrap">
                             @if (item.imageUrl) {
-                              <img [appMenuImage]="item.imageUrl" [alt]="item.name" class="row-thumb" />
+                              <img [appMenuImage]="item.imageUrl" alt="" class="row-thumb" loading="lazy" />
                             } @else {
-                              <div class="thumb-fallback" [style.color]="accentColor">★</div>
+                              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" class="ranking-fallback" aria-hidden="true"><path [attr.d]="likeHeartPath" /></svg>
+                            }
+                            @if ((item.likesCount || 0) > 0) {
+                              <ng-container *ngTemplateOutlet="rankingLikes; context: { $implicit: item.likesCount }"></ng-container>
                             }
                           </div>
                           <div class="row-info">
                             <span class="row-name" [style.color]="textPrimary">{{ item.name }}</span>
-                            <span class="row-price" [style.color]="accentColor">
-                              {{ item.showPrice === false ? 'Consulte...' : displayPriceLabel(item) }}
-                            </span>
+                            <div class="ranking-card-footer">
+                              <span class="row-price" [style.color]="accentColor">
+                                {{ item.showPrice === false ? 'Consulte...' : displayPriceLabel(item) }}
+                              </span>
+                              <span class="ranking-card-arrow" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg>
+                              </span>
+                            </div>
                           </div>
 
                         </div>
@@ -555,7 +575,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                         <div class="home-first-block-products">
                           <div #sideProducts class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0"
                             (scroll)="sideProducts.parentElement?.classList.toggle('side-products-at-end', sideProducts.scrollTop + sideProducts.clientHeight >= sideProducts.scrollHeight - 2)">
-                            <ng-container *ngTemplateOutlet="sideProductCards; context: {$implicit: homeSectionItems(block.type)}"></ng-container>
+                            <ng-container *ngTemplateOutlet="sideProductCards; context: {$implicit: homeSectionItems(block.type), showLikesCount: true}"></ng-container>
                           </div>
                           @if (homeSectionItems(block.type).length > 2) {
                             <span class="home-side-scroll-hint" [style.color]="textPrimary" aria-hidden="true">
@@ -575,9 +595,9 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 @else if (block.type === 'featured_product' && showFeaturedBlock && featuredItems.length > 0) {
                   <div class="showcase-block featured-chef-block" appMenuReveal>
                     <div class="block-header">
-                      <div class="block-title-row">
+                      <div class="block-title-row" [class.first-product-section-title]="block.id === firstVisibleProductBlockId">
 
-                        <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="templateKey === 'japanese-izakaya' || templateKey === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('featured_product') === undefined) { <img class="block-title-icon" src="/icons_chef_hat.webp" alt="" /> } @else if (homeIcon('featured_product') !== null) { <app-menu-home-icon class="block-title-icon" section="featured_product" [choice]="homeIcon('featured_product')" /> }Pratos do Chef & Especialidades</h3>
+                        <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="templateKey === 'japanese-izakaya' || templateKey === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('featured_product') === undefined) { <img class="block-title-icon" src="/icons_chef_hat.webp" alt="" /> } @else if (homeIcon('featured_product') !== null) { <app-menu-home-icon class="block-title-icon" section="featured_product" [choice]="homeIcon('featured_product')" /> }Pratos Do Chefe</h3>
                       </div>
                     </div>
 
@@ -585,7 +605,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @defer (on viewport) {
                     <div class="featured-chef-grid">
                       @for (item of featuredItems; track item.id) {
-                        <div class="featured-chef-card" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
+                        <div class="featured-chef-card" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
                           <button type="button" class="product-card-trigger" [attr.aria-label]="'Ver detalhes de ' + item.name" (click)="openProductDetail(item); $event.stopPropagation()"></button>
                           <div class="chef-card-photo-wrap">
                             @if (item.imageUrl) {
@@ -611,7 +631,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     } @placeholder {
                       <div class="featured-chef-grid module-skeleton" role="status" aria-label="Preparando produtos">
                         @for (item of featuredItems; track item.id) {
-                          <div class="featured-chef-card module-skeleton-card" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" aria-hidden="true">
+                          <div class="featured-chef-card module-skeleton-card" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" aria-hidden="true">
                             <div class="chef-card-photo-wrap skeleton-photo"></div>
                             <div class="chef-card-content"><span class="skeleton-copy"></span><span class="skeleton-copy short"></span><span class="skeleton-copy"></span></div>
                           </div>
@@ -644,7 +664,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 @else if (block.type === 'combo' && showCombosBlock && comboItems.length > 0) {
                   <div class="showcase-block combos-block" appMenuReveal>
                     <div class="block-header">
-                      <div class="block-title-row">
+                      <div class="block-title-row" [class.first-product-section-title]="block.id === firstVisibleProductBlockId">
 
                         <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="templateKey === 'japanese-izakaya' || templateKey === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('combo') === undefined) { <span class="block-title-icon" aria-hidden="true" [innerHTML]="highlightTitleIcon('3d-combo')"></span> } @else if (homeIcon('combo') !== null) { <app-menu-home-icon class="block-title-icon" section="combo" [choice]="homeIcon('combo')" /> }Combos Especiais</h3>
                       </div>
@@ -654,7 +674,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @defer (on viewport) {
                     <div class="combos-scroll-track">
                       @for (item of comboItems; track item.id) {
-                        <div class="combo-card" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
+                        <div class="combo-card" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
                           <button type="button" class="product-card-trigger" [attr.aria-label]="'Ver detalhes de ' + item.name" (click)="openProductDetail(item); $event.stopPropagation()"></button>
 
                           <div class="combo-img-wrap">
@@ -707,7 +727,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     } @placeholder {
                       <div class="combos-scroll-track module-skeleton" role="status" aria-label="Preparando produtos">
                         @for (item of comboItems; track item.id) {
-                          <div class="combo-card module-skeleton-card" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" aria-hidden="true">
+                          <div class="combo-card module-skeleton-card" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" aria-hidden="true">
                             <div class="combo-img-wrap skeleton-photo"></div>
                             <div class="combo-card-content"><span class="skeleton-copy"></span><span class="skeleton-copy short"></span><span class="skeleton-copy"></span></div>
                           </div>
@@ -740,7 +760,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 @else if (block.type === 'best_seller' && showBestSellersBlock && bestSellerItems.length > 0) {
                   <div class="showcase-block best-sellers-block" appMenuReveal>
                     <div class="block-header">
-                      <div class="block-title-row">
+                      <div class="block-title-row" [class.first-product-section-title]="block.id === firstVisibleProductBlockId">
 
                         <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="templateKey === 'japanese-izakaya' || templateKey === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('best_seller') === undefined) { <span class="block-title-icon" aria-hidden="true" [innerHTML]="highlightTitleIcon('3d-bestseller')"></span> } @else if (homeIcon('best_seller') !== null) { <app-menu-home-icon class="block-title-icon" section="best_seller" [choice]="homeIcon('best_seller')" /> }Mais Vendidos</h3>
                       </div>
@@ -751,7 +771,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @defer (on viewport) {
                     <div class="best-sellers-grid">
                       @for (item of bestSellerItems; track item.id) {
-                        <div class="best-seller-card" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
+                        <div class="best-seller-card" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" (click)="openProductDetail(item)">
                           <button type="button" class="product-card-trigger" [attr.aria-label]="'Ver detalhes de ' + item.name" (click)="openProductDetail(item); $event.stopPropagation()"></button>
 
                           <div class="best-seller-img-wrap">
@@ -793,7 +813,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     } @placeholder {
                       <div class="best-sellers-grid module-skeleton" role="status" aria-label="Preparando produtos">
                         @for (item of bestSellerItems; track item.id) {
-                          <div class="best-seller-card module-skeleton-card" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor" aria-hidden="true">
+                          <div class="best-seller-card module-skeleton-card" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor" aria-hidden="true">
                             <div class="best-seller-img-wrap skeleton-photo"></div>
                             <div class="best-seller-info"><span class="skeleton-copy"></span><span class="skeleton-copy short"></span><span class="skeleton-copy"></span></div>
                           </div>
@@ -892,10 +912,9 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
               <div class="catalog-section" #catalogSection [class.category-enter]="categoryTransitioning">
                 <div class="catalog-header-row">
                   <div>
-                    <h3 class="section-heading" [style.font-family]="headingFont + ', sans-serif'" [style.color]="templateKey === 'pixel' || templateKey === 'retro-diner' || templateKey === 'circuit-tech' || templateKey === 'japanese-izakaya' || templateKey === 'neon-arcade' || templateKey === 'mexican-fiesta' || templateKey === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">
+                    <h3 class="section-heading" [style.font-family]="headingFont + ', sans-serif'" [style.color]="currentTemplate.key === 'pixel' || currentTemplate.key === 'retro-diner' || currentTemplate.key === 'circuit-tech' || templateKey === 'japanese-izakaya' || templateKey === 'mexican-fiesta' || currentTemplate.key === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">
                       {{ currentCategoryName }}
                     </h3>
-                    <span class="catalog-count" [style.color]="textSecondary">{{ displayItems.length }} itens encontrados</span>
                   </div>
                 </div>
 
@@ -915,10 +934,10 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                           [attr.aria-expanded]="!isSubcategoryCollapsed(sub.id)">
                           <div class="subcat-title-wrap">
                             <span class="subcat-indicator" [style.background]="accentColor"></span>
-                            <h4 class="subcategory-title" [style.color]="templateKey === 'nordic-tavern' || templateKey === 'mexican-fiesta' || templateKey === 'royal-palace' || templateKey === 'rounded-showcase' ? primaryContrast : textPrimary">{{ sub.name }}</h4>
-                            <span class="subcat-badge-count" [style.color]="templateKey === 'nordic-tavern' || templateKey === 'mexican-fiesta' || templateKey === 'royal-palace' || templateKey === 'rounded-showcase' ? primaryContrast : textSecondary">({{ getItemsBySubcategory(sub.id).length }})</span>
+                            <h4 class="subcategory-title" [style.color]="currentTemplate.key === 'nordic-tavern' || templateKey === 'mexican-fiesta' || currentTemplate.key === 'royal-palace' || currentTemplate.key === 'rounded-showcase' ? primaryContrast : textPrimary">{{ sub.name }}</h4>
+                            <span class="subcat-badge-count" [style.color]="currentTemplate.key === 'nordic-tavern' || templateKey === 'mexican-fiesta' || currentTemplate.key === 'royal-palace' || currentTemplate.key === 'rounded-showcase' ? primaryContrast : textSecondary">({{ getItemsBySubcategory(sub.id).length }})</span>
                           </div>
-                          <div class="subcat-chevron-wrap" [class.collapsed]="isSubcategoryCollapsed(sub.id)" [style.color]="templateKey === 'nordic-tavern' || templateKey === 'mexican-fiesta' || templateKey === 'royal-palace' || templateKey === 'rounded-showcase' ? primaryContrast : textSecondary">
+                          <div class="subcat-chevron-wrap" [class.collapsed]="isSubcategoryCollapsed(sub.id)" [style.color]="currentTemplate.key === 'nordic-tavern' || templateKey === 'mexican-fiesta' || currentTemplate.key === 'royal-palace' || currentTemplate.key === 'rounded-showcase' ? primaryContrast : textSecondary">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                               <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
@@ -931,7 +950,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                               <div
                                 class="product-item-card"
                                 appMenuReveal
-                                [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor"
+                                [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor"
                                 [style.--card-idx]="idx"
                                 (click)="openProductDetail(item)">
 
@@ -990,7 +1009,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                                       <button
                                         type="button"
                                         class="btn-view-item"
-                                        [style.color]="templateKey === 'pixel' || templateKey === 'retro-diner' || templateKey === 'circuit-tech' || templateKey === 'nordic-tavern' ? accentContrast : templateKey === 'liquid-glass' ? primaryContrast : templateKey === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? accentContrast : accentColor"
+                                        [style.color]="currentTemplate.key === 'pixel' || currentTemplate.key === 'retro-diner' || currentTemplate.key === 'circuit-tech' || currentTemplate.key === 'nordic-tavern' ? accentContrast : currentTemplate.key === 'liquid-glass' ? primaryContrast : currentTemplate.key === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? accentContrast : accentColor"
                                         [attr.aria-label]="'Ver detalhes de ' + item.name"
                                         (click)="openProductDetail(item); $event.stopPropagation()">
                                         <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1020,8 +1039,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                         [attr.aria-expanded]="!isSubcategoryCollapsed('__other__')">
                         <div class="subcat-title-wrap">
                           <span class="subcat-indicator" [style.background]="accentColor"></span>
-                          <h4 class="subcategory-title" [style.color]="templateKey === 'nordic-tavern' || templateKey === 'mexican-fiesta' || templateKey === 'royal-palace' || templateKey === 'rounded-showcase' ? primaryContrast : textPrimary">Outros</h4>
-                          <span class="subcat-badge-count" [style.color]="templateKey === 'nordic-tavern' || templateKey === 'mexican-fiesta' || templateKey === 'royal-palace' || templateKey === 'rounded-showcase' ? primaryContrast : textSecondary">({{ getItemsWithoutSubcategory().length }})</span>
+                          <h4 class="subcategory-title" [style.color]="currentTemplate.key === 'nordic-tavern' || templateKey === 'mexican-fiesta' || currentTemplate.key === 'royal-palace' || currentTemplate.key === 'rounded-showcase' ? primaryContrast : textPrimary">Outros</h4>
+                          <span class="subcat-badge-count" [style.color]="currentTemplate.key === 'nordic-tavern' || templateKey === 'mexican-fiesta' || currentTemplate.key === 'royal-palace' || currentTemplate.key === 'rounded-showcase' ? primaryContrast : textSecondary">({{ getItemsWithoutSubcategory().length }})</span>
                         </div>
                         <div class="subcat-chevron-wrap" [class.collapsed]="isSubcategoryCollapsed('__other__')" [style.color]="templateKey === 'mexican-fiesta' ? primaryContrast : textSecondary">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1036,7 +1055,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                             <div
                               class="product-item-card"
                               appMenuReveal
-                              [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor"
+                              [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor"
                               [style.--card-idx]="idx"
                               (click)="openProductDetail(item)">
 
@@ -1094,7 +1113,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                                     <button
                                       type="button"
                                       class="btn-view-item"
-                                      [style.color]="templateKey === 'pixel' || templateKey === 'retro-diner' || templateKey === 'circuit-tech' || templateKey === 'nordic-tavern' ? accentContrast : templateKey === 'liquid-glass' ? primaryContrast : templateKey === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? accentContrast : accentColor"
+                                      [style.color]="currentTemplate.key === 'pixel' || currentTemplate.key === 'retro-diner' || currentTemplate.key === 'circuit-tech' || currentTemplate.key === 'nordic-tavern' ? accentContrast : currentTemplate.key === 'liquid-glass' ? primaryContrast : currentTemplate.key === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? accentContrast : accentColor"
                                       [attr.aria-label]="'Ver detalhes de ' + item.name"
                                       (click)="openProductDetail(item); $event.stopPropagation()">
                                       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1116,7 +1135,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                       <div
                         class="product-item-card"
                         appMenuReveal
-                        [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor"
+                        [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor"
                         [style.--card-idx]="idx"
                         (click)="openProductDetail(item)">
 
@@ -1175,7 +1194,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                               <button
                                 type="button"
                                 class="btn-view-item"
-                                [style.color]="templateKey === 'pixel' || templateKey === 'retro-diner' || templateKey === 'circuit-tech' || templateKey === 'nordic-tavern' ? accentContrast : templateKey === 'liquid-glass' ? primaryContrast : templateKey === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? accentContrast : accentColor"
+                                [style.color]="currentTemplate.key === 'pixel' || currentTemplate.key === 'retro-diner' || currentTemplate.key === 'circuit-tech' || currentTemplate.key === 'nordic-tavern' ? accentContrast : currentTemplate.key === 'liquid-glass' ? primaryContrast : currentTemplate.key === 'rounded-showcase' || templateKey === 'soft-showcase' || templateKey === 'double-showcase' ? accentContrast : accentColor"
                                 [attr.aria-label]="'Ver detalhes de ' + item.name"
                                 (click)="openProductDetail(item); $event.stopPropagation()">
                                 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1222,12 +1241,12 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
       <!-- ══════════════════════════════════════════════════ -->
       @if (selectedProduct) {
         <div class="product-modal-backdrop" (click)="closeProductDetail()">
-          <div class="product-modal-sheet" role="dialog" [attr.aria-modal]="productVideoExpanded ? null : 'true'" aria-labelledby="product-detail-title" tabindex="-1" appDialogFocus [dialogFocusEnabled]="!productVideoExpanded" (dialogEscape)="closeProductDetail()" [class.video-expanded]="productVideoExpanded" (click)="$event.stopPropagation()" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor">
+          <div class="product-modal-sheet" role="dialog" [attr.aria-modal]="productVideoExpanded ? null : 'true'" aria-labelledby="product-detail-title" tabindex="-1" appDialogFocus [dialogFocusEnabled]="!productVideoExpanded" (dialogEscape)="closeProductDetail()" [class.video-expanded]="productVideoExpanded" (click)="$event.stopPropagation()" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor">
             <button type="button" class="sheet-close-btn" aria-label="Fechar detalhes" [disabled]="productVideoExpanded" (click)="closeProductDetail()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
 
-            @if (templateKey === 'rounded-showcase' && !productVideoExpanded) {
+            @if (currentTemplate.key === 'rounded-showcase' && !productVideoExpanded) {
               <div class="rounded-detail-brand">
                 @if (logoUrl) { <img [appMenuImage]="logoUrl" menuImageKind="logo" [alt]="businessName" class="rounded-detail-logo" /> }
                 <h2>{{ businessName }}</h2>
@@ -1356,7 +1375,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
       <!-- ══════════════════════════════════════════════════ -->
       @if (enableCart && cartService.isCartOpen()) {
         <div class="cart-modal-backdrop" (click)="cartService.closeCart()">
-          <div class="cart-drawer-sheet" (click)="$event.stopPropagation()" [style.background]="templateKey === 'liquid-glass' ? null : surfaceColor">
+          <div class="cart-drawer-sheet" (click)="$event.stopPropagation()" [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor">
 
             <!-- Drawer Header -->
             <div class="cart-drawer-header" [style.border-bottom-color]="screenBg">
@@ -1496,7 +1515,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
     </div>
   `,
-  styleUrls: ['./public-menu-template-base.css', './public-menu-centered-templates.css', './public-menu-arched-cover-template.css', './public-menu-brand-hero-template.css', './public-menu-photo-cards.css', './public-menu-signature-cover-template.css', './public-menu-pixel-template.css', './public-menu-retro-diner-template.css', './public-menu-circuit-template.css', './public-menu-soft-wave-template.css', './public-menu-immersive-cover-template.css', './public-menu-nordic-tavern-template.css', './public-menu-izakaya-template.css', './public-menu-neon-arcade-template.css', './public-menu-tropical-template.css', './public-menu-fiesta-template.css', './public-menu-simple-templates.css', './public-menu-sweet-template.css', './public-menu-royal-template.css', './public-menu-liquid-glass-template.css', './public-menu-rounded-showcase-template.css', './public-menu-soft-showcase-template.css', './public-menu-double-showcase-template.css', './public-menu-home-side-image.css'],
+  styleUrls: ['./public-menu-template-base.css', './public-menu-centered-templates.css', './public-menu-arched-cover-template.css', './public-menu-brand-hero-template.css', './public-menu-photo-cards.css', './public-menu-signature-cover-template.css', './public-menu-retro-diner-template.css', './public-menu-immersive-cover-template.css', './public-menu-nordic-tavern-template.css', './public-menu-izakaya-template.css', './public-menu-tropical-template.css', './public-menu-fiesta-template.css', './public-menu-royal-template.css', './public-menu-soft-showcase-template.css', './public-menu-double-showcase-template.css', './public-menu-home-side-image.css', './public-menu-layouts.css', './public-menu-simple-templates.css', './public-menu-pixel-template.css', './public-menu-rounded-showcase-template.css', './public-menu-liquid-glass-template.css', './public-menu-circuit-template.css', './public-menu-soft-wave-template.css', './public-menu-sweet-template.css', './public-menu-tavern-layouts.css'],
   styles: [`
     .product-flavor-picker { margin:0 0 18px;padding:14px;border:1px solid color-mix(in srgb,var(--accent-color) 30%,var(--surface-color));border-radius:var(--template-button-radius);color:var(--text-primary); }
     .product-flavor-picker legend { padding:0 6px;font:700 .9rem var(--heading-font); }
@@ -1894,29 +1913,16 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
     .categories-nav-section {
       margin: 2px 0 6px;
     }
-    @media (min-width: 768px) and (pointer: fine) {
-      .menu-viewport:not(.in-phone) {
-        --category-scrollbar-width: thin;
-        --category-scrollbar-display: block;
-      }
-    }
     .cat-nav-scroll {
       display: flex;
       gap: 10px;
       overflow-x: auto;
       padding: 12px;
-      scrollbar-width: var(--category-scrollbar-width, none);
-      scrollbar-color: color-mix(in srgb, var(--text-primary) 56%, var(--surface-color))
-        color-mix(in srgb, var(--text-primary) 12%, var(--surface-color));
+      scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
     .cat-nav-scroll::-webkit-scrollbar {
-      display: var(--category-scrollbar-display, none);
-      height: 7px;
-    }
-    .cat-nav-scroll::-webkit-scrollbar-thumb {
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--text-primary) 56%, var(--surface-color));
+      display: none;
     }
 
     .category-nav-pill {
@@ -2010,7 +2016,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
     .showcase-block {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: clamp(13px, 3.5cqi, 18px);
     }
     .block-header {
       display: flex;
@@ -2022,6 +2028,19 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
       align-items: center;
       gap: 6px;
     }
+    .first-product-section-title { gap: clamp(6px, 2.2cqi, 12px); }
+    .first-product-section-title .block-title { min-width: 0; overflow-wrap: anywhere; }
+    .first-product-section-title::before,
+    .first-product-section-title::after {
+      content: '';
+      flex: 0 0 clamp(12px, 6cqi, 28px);
+      height: 8px;
+      background:
+        linear-gradient(var(--accent-color), var(--accent-color)) right top 1px / 100% 2px no-repeat,
+        linear-gradient(var(--primary-color), var(--primary-color)) right bottom 1px / 62% 2px no-repeat;
+      opacity: .78;
+    }
+    .first-product-section-title::after { transform: scaleX(-1); }
     .block-title {
       display: flex;
       align-items: center;
@@ -2115,39 +2134,82 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
     /* Liked ranking */
     .liked-ranking-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
+      gap: 12px;
+      padding: 4px;
     }
     .ranking-item-row {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .ranking-item-row:hover { filter: brightness(0.97); }
-    .ranking-img-wrap {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+      flex-direction: column;
+      min-width: 0;
       overflow: hidden;
-      background: rgba(0,0,0,0.05);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border-radius: var(--template-item-radius, 16px);
+      border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--text-primary) 9%, transparent);
+      cursor: pointer;
     }
-    .row-thumb { width: 100%; height: 100%; object-fit: cover; }
+    .ranking-img-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-color));
+    }
+    .row-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ranking-fallback { color: var(--accent-color); }
+    [data-first-block="most_liked"] .home-side-photo { position: relative; }
+    .ranking-likes {
+      position: absolute;
+      inset: 6px 6px auto auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--surface-color);
+      color: var(--text-primary);
+      box-shadow: 0 1px 5px rgb(0 0 0 / 22%);
+      font-size: .69rem;
+      font-weight: 750;
+    }
+    .ranking-likes svg { color: var(--accent-color); }
     .row-info {
       flex: 1;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      padding: 10px;
     }
-    .row-name { font-size: 0.76rem; font-weight: 700; }
-    .row-price { font-size: 0.72rem; font-weight: 800; }
+    .row-name {
+      font-size: .88rem;
+      font-weight: 750;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .ranking-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .row-price { font-size: .82rem; font-weight: 800; overflow-wrap: anywhere; }
+    .ranking-card-arrow {
+      display: grid;
+      place-items: center;
+      flex: 0 0 28px;
+      height: 28px;
+      border-radius: var(--template-button-radius, 8px);
+      background: color-mix(in srgb, var(--accent-color) 14%, var(--surface-color));
+      color: var(--text-primary);
+    }
+    .ranking-item-row:is(:hover, :focus-within) .ranking-card-arrow {
+      background: var(--accent-color);
+      color: var(--on-accent);
+    }
+    .menu-viewport[data-menu-theme="pixel"] :is(.ranking-likes, .ranking-card-arrow) { border-radius: 0; }
 
     /* Featured Chef Specials Block */
     .featured-chef-block {
@@ -2475,10 +2537,6 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
       font-size: 0.98rem;
       font-weight: 800;
       margin: 0;
-    }
-    .catalog-count {
-      font-size: 0.7rem;
-      font-weight: 600;
     }
 
     /* Product Grid */
@@ -3664,15 +3722,40 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     return this.publicMenuService.menuData()?.design || this.designService.draft();
   }
 
-  get templateKey(): string { return this.currentTemplate.key; }
+  get visualTemplate(): TemplateConfig {
+    const layout = this.currentLayout;
+    return layout?.key === 'compact-menu' ? layout : this.currentTemplate;
+  }
+
+  get templateKey(): string { return this.visualTemplate.key; }
   get likeHeartPath(): string {
-    return this.templateKey === 'pixel' || this.templateKey === 'neon-arcade'
+    return this.currentTemplate.key === 'pixel'
       ? 'M4 4H10V6H14V4H20V6H22V12H20V14H18V16H16V18H14V20H10V18H8V16H6V14H4V12H2V6H4Z'
       : 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
   }
 
   get currentTemplate(): TemplateConfig {
     return resolveMenuTemplate(this.design);
+  }
+
+  get currentLayout() {
+    return resolveMenuLayout(this.currentTemplate, this.design.customConfig?.['layout_style']);
+  }
+
+  get structuralTemplate(): TemplateConfig {
+    return this.currentLayout ?? this.currentTemplate;
+  }
+
+  get shapeTemplate(): TemplateConfig {
+    return this.currentTemplate.key === 'pixel' || this.currentTemplate.key === 'rounded-showcase' || this.currentTemplate.key === 'liquid-glass' || this.currentTemplate.key === 'circuit-tech' || this.currentTemplate.key === 'soft-wave' || this.currentTemplate.key === 'sweet-boutique' || this.currentTemplate.key === 'royal-palace' || this.currentTemplate.key === 'retro-diner' || this.currentTemplate.key === 'nordic-tavern'
+      ? this.structuralTemplate : this.visualTemplate;
+  }
+
+  get showBrandCopy(): boolean {
+    const logoOnly = this.structuralTemplate.key === 'immersive-cover' ||
+      this.currentLayout?.key === 'product-gallery' ||
+      (this.templateKey === 'pixel' && !!this.currentLayout && this.currentLayout.key !== 'default');
+    return !logoOnly || !this.logoUrl;
   }
 
   get categories(): Category[] { return this.categoryList(); }
@@ -3778,7 +3861,9 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   }
 
   get introAfterCategoryNav(): boolean {
-    if (this.templateKey !== 'mexican-fiesta' || !this.showHeroBlock) return false;
+    const nativeFiesta = this.templateKey === 'mexican-fiesta' && !this.currentLayout;
+    const immersiveTavern = this.currentTemplate.key === 'nordic-tavern' && this.currentLayout?.key === 'immersive-cover';
+    if ((!nativeFiesta && !immersiveTavern) || !this.showHeroBlock) return false;
     const blocks = this.orderedHomeBlocks;
     const heroIndex = blocks.findIndex(block => block.type === 'hero');
     return heroIndex >= 0 && blocks[heroIndex + 1]?.type === 'categories';

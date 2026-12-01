@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { Request, Response } from 'express';
 import type { Session, User } from '@supabase/supabase-js';
 import { createPasswordAuthClient, supabaseAdmin } from '../config/supabase';
@@ -72,6 +72,29 @@ export function checkOwnerCsrf(req: Request, token: string): void {
 interface SessionRow {
   session_hash: string; user_id: string; scope: 'owner' | 'recovery'; encrypted_tokens: string;
   token_expires_at: string; expires_at: string; last_seen_at: string; created_at: string; revoked_at: string | null;
+  device_id?: string;
+  device_type?: string | null;
+  browser_family?: string | null;
+  os_family?: string | null;
+}
+const idleTimeoutMs = 30 * 60 * 1000;
+export const demoOwnerDeletionDays = 30;
+
+function sessionDevice(userAgent = '') {
+  const agent = userAgent.slice(0, 512);
+  const browser = /Edg[eAiOS]*\//i.test(agent) ? 'Edge'
+    : /OP[R]?\//i.test(agent) ? 'Opera'
+    : /SamsungBrowser\//i.test(agent) ? 'Samsung Internet'
+    : /Firefox\/|FxiOS\//i.test(agent) ? 'Firefox'
+    : /Chrome\/|CriOS\//i.test(agent) ? 'Chrome'
+    : /Safari\//i.test(agent) ? 'Safari' : null;
+  const os = /iPad/i.test(agent) ? 'iPadOS' : /iPhone|iPod/i.test(agent) ? 'iOS'
+    : /Android/i.test(agent) ? 'Android' : /CrOS/i.test(agent) ? 'ChromeOS'
+    : /Windows/i.test(agent) ? 'Windows' : /Macintosh/i.test(agent) ? 'macOS'
+    : /Linux/i.test(agent) ? 'Linux' : null;
+  const type = os === 'iPadOS' || (os === 'Android' && !/Mobile/i.test(agent)) ? 'tablet'
+    : /Mobile/i.test(agent) || os === 'iOS' ? 'mobile' : os ? 'desktop' : null;
+  return { device_type: type, browser_family: browser, os_family: os };
 }
 export interface OwnerSession { hash: string; token: string; row: SessionRow; tokens: Tokens; user: Pick<User, 'id' | 'email'> }
 const demoSessions = new Map<string, SessionRow>();
@@ -85,7 +108,7 @@ async function readRow(hash: string): Promise<SessionRow | null> {
 }
 function assertLive(row: SessionRow | null): asserts row is SessionRow {
   const now = Date.now();
-  if (!row || row.revoked_at || Date.parse(row.expires_at) <= now || Date.parse(row.last_seen_at) + 30 * 60 * 1000 <= now) {
+  if (!row || row.revoked_at || Date.parse(row.expires_at) <= now || Date.parse(row.last_seen_at) + idleTimeoutMs <= now) {
     throw ownerError(401, 'SESSION_EXPIRED', 'Sessão encerrada. Entre novamente.');
   }
 }
@@ -103,7 +126,9 @@ export async function createOwnerSession(req: Request, res: Response, userId: st
     expires_at: new Date(now + lifetime - 1000).toISOString(), created_at: new Date(now).toISOString(),
     last_seen_at: new Date(now).toISOString(), revoked_at: null
   };
+  if (scope === 'owner') Object.assign(row, sessionDevice(req.get('user-agent')));
   if (isDemoMode()) {
+    row.device_id = randomUUID();
     if (previous) {
       const old = demoSessions.get(sessionHash(previous));
       if (old) { old.revoked_at = new Date().toISOString(); old.encrypted_tokens = ''; }
@@ -115,16 +140,62 @@ export async function createOwnerSession(req: Request, res: Response, userId: st
       const claims = JSON.parse(Buffer.from(session.access_token.split('.')[1], 'base64url').toString('utf8'));
       if (Number.isSafeInteger(claims.iat)) issuedAt = claims.iat;
     } catch { /* The database fails closed if a revocation cutoff exists. */ }
-    const { data, error } = await supabaseAdmin.rpc('create_owner_session', {
+    const { data, error } = await supabaseAdmin.rpc(scope === 'owner' ? 'create_owner_session_with_device' : 'create_owner_session', {
       p_hash: hash, p_user_id: userId, p_scope: scope, p_tokens: row.encrypted_tokens,
       p_token_expires_at: row.token_expires_at, p_expires_at: row.expires_at,
-      p_previous_hash: previous ? sessionHash(previous) : null, p_auth_issued_at: issuedAt
+      p_previous_hash: previous ? sessionHash(previous) : null, p_auth_issued_at: issuedAt,
+      ...(scope === 'owner' ? { p_device_type: row.device_type, p_browser_family: row.browser_family, p_os_family: row.os_family } : {})
     });
     if (error || data !== true) throw ownerError(503, 'SESSION_CREATION_FAILED');
   }
   res.cookie(ownerCookieName(), token, ownerCookieOptions(lifetime));
   res.setHeader('Cache-Control', 'no-store');
   return ownerCsrf(token);
+}
+export async function listOwnerDevices(session: OwnerSession) {
+  const now = new Date().toISOString();
+  const activeSince = new Date(Date.now() - idleTimeoutMs).toISOString();
+  const project = (row: Pick<SessionRow, 'session_hash' | 'created_at' | 'last_seen_at' | 'device_id' | 'device_type' | 'browser_family' | 'os_family'>) => ({
+    id: row.device_id, current: row.session_hash === session.hash, createdAt: row.created_at,
+    lastActiveAt: row.last_seen_at, deviceType: row.device_type ?? null, browser: row.browser_family ?? null,
+    operatingSystem: row.os_family ?? null
+  });
+  if (isDemoMode()) return [...demoSessions.values()].filter(row => row.user_id === session.user.id
+    && row.scope === 'owner' && !row.revoked_at && row.expires_at > now && row.last_seen_at > activeSince).map(project);
+  const { data, error } = await supabaseAdmin.from('owner_sessions')
+    .select('device_id,session_hash,device_type,browser_family,os_family,created_at,last_seen_at')
+    .eq('user_id', session.user.id).eq('scope', 'owner').is('revoked_at', null)
+    .gt('expires_at', now).gt('last_seen_at', activeSince).order('last_seen_at', { ascending: false });
+  if (error) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
+  return data.map(project);
+}
+
+export async function revokeOwnerDevice(session: OwnerSession, deviceId: string) {
+  if (isDemoMode()) {
+    const row = [...demoSessions.values()].find(row => row.device_id === deviceId
+      && row.user_id === session.user.id && row.scope === 'owner')?.session_hash;
+    if (row === session.hash) throw ownerError(409, 'USE_CURRENT_LOGOUT');
+    if (row) await revokeOwnerSession(session.user.id, row);
+    return;
+  }
+  const { data, error } = await supabaseAdmin.from('owner_sessions').select('session_hash,encrypted_tokens')
+    .eq('device_id', deviceId).eq('user_id', session.user.id).eq('scope', 'owner').is('revoked_at', null).maybeSingle();
+  if (error) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
+  if (!data) return;
+  if (data.session_hash === session.hash) throw ownerError(409, 'USE_CURRENT_LOGOUT');
+  let authSessionId: string | null = null;
+  try {
+    const { accessToken } = decryptOwnerTokens(data.encrypted_tokens, data.session_hash);
+    const claims = JSON.parse(Buffer.from(accessToken.split('.')[1], 'base64url').toString('utf8'));
+    if (claims.sub === session.user.id && typeof claims.session_id === 'string'
+      && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(claims.session_id)) {
+      authSessionId = claims.session_id;
+    }
+  } catch { /* Revocation of the application session also applies to older or unreadable tokens. */ }
+  const result = await supabaseAdmin.rpc('revoke_owner_device', {
+    p_user_id: session.user.id, p_hash: data.session_hash, p_auth_session: authSessionId
+  });
+  if (result.error) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
 }
 export async function resolveOwnerSession(req: Request, expectedScope: 'owner' | 'recovery' = 'owner'): Promise<OwnerSession> {
   return measureAuth(() => resolveSession(req, expectedScope));

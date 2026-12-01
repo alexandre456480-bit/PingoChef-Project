@@ -40,7 +40,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'design-nav', section: 'menu', target: 'nav-design', prepare: 'navigation', placement: 'right', title: 'Agora, o visual', mascot: 2,
     description: 'Design reúne as opções para deixar o cardápio com a identidade da sua marca. Vamos conhecer os principais grupos.' },
   { id: 'design', section: 'design', target: 'design', title: 'Personalize cada detalhe', mascot: 2,
-    description: 'Explore Estrutura & Template, Paleta de Cores, Tipografia, Blocos da Página, Ícones da Página Inicial, Recursos, Descrição de Apresentação e Banners. Abra cada grupo para configurar e acompanhe o resultado na prévia.' },
+    description: 'Explore Temas, Estilos, Paleta de Cores, Tipografia, Blocos da Página, Ícones da Página Inicial, Recursos, Descrição de Apresentação e Banners. Abra cada grupo para configurar e acompanhe o resultado na prévia.' },
   { id: 'design-save', section: 'design', target: 'design-save', title: 'Guarde suas escolhas', mascot: 3,
     description: 'As mudanças de Design ficam em edição até você salvá-las. Salvar Alterações grava a configuração; Descartar volta ao último estado salvo.' },
   { id: 'preview', section: 'design', prepare: 'preview', target: ctx => ctx.mobile ? 'preview-mobile' : 'preview-desktop', placement: 'left',

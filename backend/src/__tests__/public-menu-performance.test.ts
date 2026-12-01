@@ -8,11 +8,23 @@ import {
 } from "../services/public-menu-presentation";
 import { collectPublicVitals } from "../controllers/public-vitals.controller";
 import { businessEligibility } from "../services/business-eligibility.service";
+import { TEMPLATE_KEYS_WITH_LAYOUTS } from "../constants/menu-template";
 
 jest.mock("../services/business-eligibility.service", () => ({
   businessEligibility: { findPublicBusinessBySlug: jest.fn() },
 }));
 afterEach(() => jest.restoreAllMocks());
+test('projects the selected layout only for supported public themes', () => {
+  for (const theme of TEMPLATE_KEYS_WITH_LAYOUTS) {
+    expect(publicCustomConfig({ layout_style: 'editorial', internalToken: 'private' }, theme))
+      .toEqual({ layout_style: 'brand-hero' });
+  }
+  for (const theme of ['compact-menu', 'tropical-bamboo']) {
+    expect(publicCustomConfig({ layout_style: 'editorial' }, theme)).toEqual({});
+  }
+  expect(publicCustomConfig({ layout_style: 'unknown' }, 'mexican-fiesta')).toEqual({});
+  expect(publicCustomConfig({}, 'mexican-fiesta')).toEqual({});
+});
 test('public emoji choices preserve valid Unicode sequences and discard invented codepoints', () => {
   expect(publicCustomConfig({ home_icons: { home: 'emoji-2764-fe0f', promotion: 'emoji-3c',
     combo: '3d-fluent-trophy', most_liked: 'emoji-1f44b-1f3fd' } })).toEqual({ home_icons: {
@@ -110,7 +122,6 @@ test("vitals authorize freshly and emit bounded anonymous aggregates, without id
   expect(response.headers["cache-control"]).toBe("no-store");
   expect(businessEligibility.findPublicBusinessBySlug).toHaveBeenCalledWith(
     "secret-business",
-    "id",
   );
   const record = JSON.parse(log.mock.calls[0][0]);
   expect(record.metrics.LCP).toEqual({

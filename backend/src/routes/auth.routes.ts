@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireOwnerOrigin, ownerLogin, ownerRegister, ownerMe, ownerLogout, ownerForgotPassword,
-  ownerRecover, ownerRecoverySession, ownerResetPassword, ownerMigrateSession, ownerCompleteRegistration } from '../controllers/owner-auth.controller';
+  ownerRecover, ownerRecoverySession, ownerResetPassword, ownerMigrateSession, ownerCompleteRegistration,
+  ownerUpdateProfile, ownerDevices, ownerEndDevice, ownerDeletionPolicy } from '../controllers/owner-auth.controller';
 import rateLimit from 'express-rate-limit';
 import { ownerPlans, ownerCreatePlanIntent, ownerReadPlanIntent, ownerChangePassword, ownerDeleteAccount } from '../controllers/owner-commercial.controller';
 import { ownerOrigins } from '../services/owner-session.service';
@@ -20,6 +21,11 @@ router.post('/register', rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standar
 // Rota de Login
 router.post('/login', requireOwnerOrigin, ownerLogin);
 router.get('/me', ownerMe);
+const settingsLimiter = rateLimit({ windowMs: 60_000, limit: 40, standardHeaders: true, legacyHeaders: false });
+router.patch('/profile', settingsLimiter, ownerUpdateProfile);
+router.get('/sessions', settingsLimiter, ownerDevices);
+router.delete('/sessions/:id', settingsLimiter, ownerEndDevice);
+router.get('/deletion-policy', settingsLimiter, ownerDeletionPolicy);
 router.post('/logout', ownerLogout());
 router.post('/logout-all', ownerLogout(true));
 router.post('/forgot-password', requireOwnerOrigin, ownerForgotPassword);

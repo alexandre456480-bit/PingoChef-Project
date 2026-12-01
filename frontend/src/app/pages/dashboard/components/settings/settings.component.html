@@ -1,222 +1,77 @@
-<div class="settings-backdrop" (click)="!busy && close.emit()">
-  <section
-    class="settings-dialog"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="settings-title"
-    tabindex="-1"
-    appDialogFocus
-    (dialogEscape)="!busy && close.emit()"
-    (click)="$event.stopPropagation()"
-    [attr.data-theme]="theme"
-  >
-    <header>
+<div class="settings-backdrop" #backdrop (click)="!busy && close.emit()">
+  <section #dialog class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1"
+    appDialogFocus (dialogEscape)="escape()" (click)="$event.stopPropagation()"
+    [attr.data-theme]="appearance.theme()" [class.settings-mobile-detail]="mobileDetail">
+    <header class="settings-header">
+      @if (mobileDetail) {
+        <button class="settings-icon-button settings-back" type="button" aria-label="Voltar às configurações"
+          [disabled]="busy" (click)="back()">
+          <svg [lucideIcon]="icons.back" [size]="22" aria-hidden="true"></svg>
+        </button>
+      }
       <h1 id="settings-title">Configurações</h1>
-      <button
-        class="close-button"
-        aria-label="Fechar configurações"
-        [disabled]="busy"
-        (click)="close.emit()"
-      >
-        ×
+      <button type="button" class="settings-icon-button settings-close" aria-label="Fechar configurações"
+        [disabled]="busy" (click)="close.emit()">
+        <svg [lucideIcon]="icons.close" [size]="22" aria-hidden="true"></svg>
       </button>
     </header>
+
+    @if (refreshError) {
+      <div class="settings-refresh-error" role="alert">Não foi possível atualizar os dados da conta.
+        <button type="button" class="settings-button" [disabled]="busy" (click)="refresh()">Tentar novamente</button>
+      </div>
+    }
+
     <div class="settings-body">
-      <nav aria-label="Seções de configurações">
-        @for (item of sections; track item.id) {
-          <button
-            [class.active]="section === item.id"
-            [attr.aria-current]="section === item.id ? 'page' : null"
-            [disabled]="busy"
-            (click)="select(item.id)"
-          >
-            {{ item.label }}
+      <nav class="settings-navigation" aria-label="Seções de configurações" #navigation>
+        <div class="settings-account-summary">
+          <span class="settings-avatar" aria-hidden="true">{{ initials(auth.currentUser()?.name) }}</span>
+          <div>
+            <strong>{{ auth.currentUser()?.name || auth.currentBusiness()?.name || 'Minha conta' }}</strong>
+            <p>{{ auth.account()?.plan?.name ? 'Plano ' + auth.account().plan.name : loading ? 'Atualizando plano…' : 'Plano indisponível' }}</p>
+          </div>
+        </div>
+        <div class="settings-section-list">
+          @for (item of sections; track item.id) {
+            <button type="button" [attr.data-settings-section]="item.id"
+              [attr.aria-current]="active.id === item.id ? 'page' : null" [disabled]="busy" (click)="select(item.id)">
+              <span class="settings-icon"><svg [lucideIcon]="item.icon" [size]="19" aria-hidden="true"></svg></span>
+              <strong>{{ item.label }}</strong>
+            </button>
+          }
+        </div>
+        <div class="settings-signout">
+          <button type="button" class="settings-button" (click)="logout()" [disabled]="busy">
+            <svg [lucideIcon]="icons.logout" [size]="18" aria-hidden="true"></svg> Sair da conta
           </button>
-        }
+          @if (logoutError) { <p class="settings-error" role="alert">{{ logoutError }}</p> }
+        </div>
       </nav>
-      <main>
-        @if (loading) {
-          <p role="status">Atualizando sua conta…</p>
-        }
-        @if (error) {
-          <p class="error" role="alert">{{ error }}</p>
-        }
-        @switch (section) {
+
+      <div class="settings-content" #content role="region" aria-labelledby="settings-section-title">
+        <div class="settings-section-heading">
+          <span class="settings-icon"><svg [lucideIcon]="active.icon" [size]="25" aria-hidden="true"></svg></span>
+          <h2 id="settings-section-title" tabindex="-1">{{ active.label }}</h2>
+        </div>
+        @if (loading) { <p class="settings-update" role="status">Atualizando sua conta…</p> }
+        @switch (active.id) {
           @case ('profile') {
-            <h2>Sua conta</h2>
-            <dl>
-              <dt>Nome</dt>
-              <dd>{{ auth.currentUser()?.name || 'Não informado' }}</dd>
-              <dt>E-mail</dt>
-              <dd>{{ auth.currentUser()?.email }}</dd>
-              <dt>Estabelecimento</dt>
-              <dd>{{ auth.currentBusiness()?.name }}</dd>
-            </dl>
-            <p>Os dados do estabelecimento podem ser ajustados na seção Empresa do painel.</p>
-            <div class="account-actions">
-              <button type="button" class="button" [disabled]="busy" (click)="themeToggle.emit()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                  @if (theme === 'dark') { <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/> }
-                  @else { <path d="M20.8 15.1A8.5 8.5 0 0 1 8.9 3.2 8.5 8.5 0 1 0 20.8 15.1Z"/> }
-                </svg>
-                {{ theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro' }}
-              </button>
-              <button type="button" class="button sign-out" [disabled]="busy" (click)="logout()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m4-13 5 5-5 5m-5-5h10"/></svg>
-                Sair
-              </button>
-            </div>
-            <app-menu-transfer (busyChange)="busy = $event"></app-menu-transfer>
-            <div class="tutorial-entry">
-              <div><h3>Conheça seu painel</h3><p>Reveja o guia completo do painel.</p></div>
-              <button type="button" class="tutorial-button" data-tour="restart-tutorial" [disabled]="busy" (click)="tutorialOpen.emit()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6c4 3 8 3 12 0v-6M22 9v6"/></svg>
-                Tutorial
-              </button>
-            </div>
+            <app-settings-profile [refreshing]="loading" (busyChange)="busy = $event" (company)="companyOpen.emit()"></app-settings-profile>
           }
-          @case ('plan') {
-            <app-plan-usage (compare)="compare()"></app-plan-usage>
-            <h2>Recursos do seu plano</h2>
-            <ul>
-              <li>
-                Analytics: {{ commercial.analytics() ? 'Incluído no plano' : 'Não incluído' }}
-              </li>
-              <li>QR Code: {{ commercial.qr() ? 'Incluído no plano' : 'Não incluído' }}</li>
-              <li>
-                Envio de vídeos:
-                {{
-                  auth.account()?.entitlements?.VIDEO_UPLOAD === true ? 'Incluído' : 'Não incluído'
-                }}
-              </li>
-            </ul>
-            <p>
-              Analytics está disponível a partir do Basic. QR Codes reais estão disponíveis
-              nos planos Medium e Pro. Os recursos não incluídos mostram uma demonstração.
-            </p>
-            <button class="button primary" (click)="compare()">Comparar planos</button>
-          }
-          @case ('security') {
-            <h2>Segurança</h2>
-            <p>
-              Ao trocar a senha, todas as sessões serão encerradas. Você precisará entrar novamente.
-            </p>
-            <form (ngSubmit)="changePassword()" #passwordForm="ngForm">
-              <label
-                >Senha atual<input
-                  name="currentPassword"
-                  type="password"
-                  [(ngModel)]="currentPassword"
-                  autocomplete="current-password"
-                  required
-                  maxlength="128" /></label
-              ><label
-                >Nova senha<input
-                  name="newPassword"
-                  type="password"
-                  [(ngModel)]="password"
-                  autocomplete="new-password"
-                  required
-                  minlength="8"
-                  maxlength="128" /></label
-              ><label
-                >Confirmar nova senha<input
-                  name="confirmPassword"
-                  type="password"
-                  [(ngModel)]="confirmation"
-                  autocomplete="new-password"
-                  required
-                  maxlength="128" /></label
-              ><button class="button primary" [disabled]="busy || passwordForm.invalid">
-                {{ busy ? 'Atualizando…' : 'Alterar senha' }}
-              </button>
-            </form>
-            <div class="security-action">
-              <h3>Sessões da conta</h3>
-              <p>Encerre o acesso em todos os dispositivos, incluindo este.</p>
-              <button class="button" [disabled]="busy" (click)="logout(true)">
-                Sair de todos os dispositivos
-              </button>
-            </div>
+          @case ('plan') { <app-settings-plan (compare)="compare()"></app-settings-plan> }
+          @case ('preferences') { <app-settings-preferences></app-settings-preferences> }
+          @case ('security') { <app-settings-security (busyChange)="busy = $event"></app-settings-security> }
+          @case ('privacy') {
+            <app-settings-privacy (busyChange)="busy = $event" (manage)="select('manage')"></app-settings-privacy>
           }
           @case ('support') {
-            <h2>Estamos por aqui.</h2>
-            <p>Precisa de ajuda com sua conta, plano ou cardápio?</p>
-            <a class="button primary" href="mailto:pingochefcardapio@gmail.com">pingochefcardapio&#64;gmail.com</a>
-            <p>Nunca envie sua senha ou dados de acesso ao suporte.</p>
-            <section class="security-action" aria-labelledby="suggestion-title">
-              <h3 id="suggestion-title">Tem uma ideia para o PingoChef?</h3>
-              <p id="suggestion-help">Sua sugestão é anônima. Evite incluir dados pessoais no texto.</p>
-              <form (ngSubmit)="sendSuggestion()">
-                <label for="suggestion-message">Sua sugestão</label>
-                <textarea id="suggestion-message" name="suggestion" [(ngModel)]="suggestion"
-                  rows="4" maxlength="1000" required [readOnly]="sendingSuggestion"
-                  aria-describedby="suggestion-help suggestion-length"
-                  placeholder="O que podemos melhorar?"></textarea>
-                <div class="suggestion-actions">
-                  <span id="suggestion-length">{{ suggestion.length }} / 1.000</span>
-                  <button type="submit" class="button primary" [disabled]="sendingSuggestion || !suggestion.trim()">
-                    {{ sendingSuggestion ? 'Enviando…' : 'Enviar sugestão' }}
-                  </button>
-                </div>
-                @if (suggestionSent) {
-                  <p role="status">Sugestão enviada. Obrigado pela ideia!</p>
-                }
-                @if (suggestionError) {
-                  <p class="error" role="alert">{{ suggestionError }}</p>
-                }
-              </form>
-            </section>
+            <app-settings-support (busyChange)="busy = $event" (tutorial)="tutorialOpen.emit()"></app-settings-support>
           }
           @case ('manage') {
-            <h2>Gerenciar conta</h2>
-            <button class="button" [disabled]="busy" (click)="logout()">Sair desta conta</button>
-            <div class="danger-zone">
-              <h3>Excluir conta</h3>
-              <p>
-                Seu cardápio será retirado do ar imediatamente e suas sessões serão encerradas. A
-                exclusão dos dados e mídias será agendada para daqui a 30 dias, pelo processo de
-                limpeza do sistema.
-              </p>
-              <p>
-                Para dúvidas ou cancelamento durante a retenção, fale com
-                <a href="mailto:pingochefcardapio@gmail.com">pingochefcardapio&#64;gmail.com</a>.
-              </p>
-              <form (ngSubmit)="deleteAccount()" #deleteForm="ngForm">
-                <label
-                  >Sua senha atual<input
-                    name="deletePassword"
-                    type="password"
-                    [(ngModel)]="deletePassword"
-                    required
-                    maxlength="128"
-                    autocomplete="current-password" /></label
-                ><label
-                  >Digite EXCLUIR para confirmar<input
-                    name="deleteConfirmation"
-                    [(ngModel)]="deleteConfirmation"
-                    required
-                    autocomplete="off" /></label
-                ><label class="check-label"
-                  ><input
-                    name="confirmDelete"
-                    type="checkbox"
-                    [(ngModel)]="confirmDelete"
-                    required
-                  />Entendo que o cardápio sairá do ar e a exclusão será agendada.</label
-                ><button
-                  class="button danger"
-                  [disabled]="
-                    busy || deleteForm.invalid || deleteConfirmation !== 'EXCLUIR' || !confirmDelete
-                  "
-                >
-                  {{ busy ? 'Agendando…' : 'Agendar exclusão da conta' }}
-                </button>
-              </form>
-            </div>
+            <app-settings-manage (busyChange)="busy = $event" (exportMenu)="select('privacy')"></app-settings-manage>
           }
         }
-      </main>
+      </div>
     </div>
   </section>
 </div>

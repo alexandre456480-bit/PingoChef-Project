@@ -35,7 +35,7 @@ test('public cards keep highlights and likes working with clean photos and categ
     await page.goto('/m/clean-cards');
     await page.getByRole('button', { name: 'Ver o Cardápio' }).click();
     await expect(page.getByRole('heading', { name: 'Promoções & Ofertas', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Pratos do Chef & Especialidades', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pratos Do Chefe', exact: true })).toBeVisible();
     await expect(page.locator('.block-title > .block-title-icon')).toHaveCount(5);
     await expect(page.locator('.promo-block .block-title-icon')).toHaveText('🔥');
     await expect(page.locator('.featured-chef-block .block-title-icon')).toHaveAttribute('src', '/icons_chef_hat.webp');

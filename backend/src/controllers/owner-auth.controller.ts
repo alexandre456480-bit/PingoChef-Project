@@ -6,8 +6,11 @@ import { localDb, isDemoMode } from '../config/localDb';
 import { businessEligibility } from '../services/business-eligibility.service';
 import { entitlements } from '../services/entitlement.service';
 import { hashInvitationCode } from '../services/invitation-hash.service';
+import { enforceSharedRequest } from '../middleware/shared-rate-limit.middleware';
+import { demoHasUnpublishedChanges, demoPublishedSlug } from '../services/published-menu.service';
 import { checkOwnerOrigin, createOwnerSession, enforceOwnerAttempts, ownerCookieName, ownerCookieOptions,
-  ownerCsrf, ownerError, ownerOrigins, resolveOwnerSession, revokeOwnerSession, type OwnerSession } from '../services/owner-session.service';
+  ownerCsrf, ownerError, ownerOrigins, resolveOwnerSession, revokeOwnerSession, listOwnerDevices,
+  revokeOwnerDevice, demoOwnerDeletionDays, type OwnerSession } from '../services/owner-session.service';
 
 const emailSchema = z.string().trim().email().max(254).transform(value => value.toLowerCase());
 const passwordSchema = z.string().min(8).max(128);
@@ -67,21 +70,26 @@ async function meData(user: OwnerSession['user']) {
     if (error) throw ownerError(503, 'AUTH_SERVICE_UNAVAILABLE');
     business = data;
   }
-  const [snapshot, accountActive, { data: lifecycle, error: lifecycleError },
+  const [snapshot, accountActive, { data: lifecycle, error: lifecycleError }, { data: publication, error: publicationError },
     { data: milestones, error: milestonesError }, { data: profile, error: profileError }] = await Promise.all([
     business ? entitlements.getEntitlements(business.id) : null,
     business ? businessEligibility.isAccountActive(business.id) : false,
-    business && !isDemoMode() ? supabaseAdmin.from('business_account_state').select('is_published').eq('business_id', business.id).maybeSingle() : { data: null, error: null },
+    business && !isDemoMode() ? supabaseAdmin.from('business_account_state').select('is_published,menu_draft_revision,menu_published_revision').eq('business_id', business.id).maybeSingle() : { data: null, error: null },
+    business && !isDemoMode() ? supabaseAdmin.from('published_menus').select('slug').eq('business_id', business.id).maybeSingle() : { data: null, error: null },
     business && !isDemoMode() ? supabaseAdmin.from('platform_events').select('event_name').eq('business_id', business.id).in('event_name', ['DESIGN_CONFIGURED', 'MENU_PUBLISHED']) : { data: [], error: null },
-    !isDemoMode() ? supabaseAdmin.from('profiles').select('full_name').eq('id', user.id).maybeSingle() : { data: null, error: null }
+    !isDemoMode() ? supabaseAdmin.from('profiles').select('full_name,created_at').eq('id', user.id).maybeSingle()
+      : { data: { full_name: localDb.users.find(row => row.id === user.id)?.fullName, created_at: null }, error: null }
   ]);
-  if (lifecycleError || milestonesError || profileError) throw ownerError(503, 'AUTH_SERVICE_UNAVAILABLE');
-  return { user: { id: user.id, email: user.email, name: profile?.full_name || null }, business,
+  if (lifecycleError || publicationError || milestonesError || profileError) throw ownerError(503, 'AUTH_SERVICE_UNAVAILABLE');
+  return { user: { id: user.id, email: user.email, name: profile?.full_name || null, createdAt: profile?.created_at || null }, business,
     accountActive, provisioningRequired: !business,
     isPublished: isDemoMode() ? business?.status === 'ACTIVE' && business.is_published !== false : lifecycle?.is_published === true,
+    publishedSlug: business && isDemoMode() ? demoPublishedSlug(business.id) : publication?.slug ?? null,
+    hasUnpublishedChanges: Boolean(business && (isDemoMode() ? demoHasUnpublishedChanges(business.id)
+      : lifecycle?.menu_draft_revision !== lifecycle?.menu_published_revision)),
     onboarding:{designConfigured:Array.isArray(milestones)&&milestones.some((e:any)=>e.event_name==='DESIGN_CONFIGURED')},
     plan: snapshot?.plan || null, subscription: snapshot?.subscription || null,
-    entitlements: snapshot?.entitlements || {}, usage: snapshot?.usage || { products: 0, categories: 0, videos: 0 } };
+    entitlements: snapshot?.entitlements || {}, usage: snapshot?.usage || {} };
 }
 export const ownerLogin = handler(async (req, res) => {
   const { email, password } = loginSchema.parse(req.body);
@@ -116,6 +124,42 @@ export const ownerLogin = handler(async (req, res) => {
 export const ownerMe = handler(async (req, res) => {
   const session = await resolveOwnerSession(req);
   return res.json({ success: true, data: { ...await meData(session.user), csrfToken: ownerCsrf(session.token) } });
+});
+export const ownerUpdateProfile = handler(async (req, res) => {
+  const { user } = await resolveOwnerSession(req);
+  await enforceSharedRequest('owner-settings-write', `owner:${user.id}`, 20);
+  const { fullName } = z.object({
+    fullName: z.string().trim().min(2).max(120).regex(/^[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}]+$/u)
+  }).strict().parse(req.body);
+  if (isDemoMode()) {
+    const local = localDb.users.find(row => row.id === user.id);
+    if (!local) throw ownerError(404, 'PROFILE_NOT_FOUND');
+    local.fullName = fullName;
+  } else {
+    const { data, error } = await supabaseAdmin.from('profiles')
+      .update({ full_name: fullName, updated_at: new Date().toISOString() }).eq('id', user.id)
+      .select('id').maybeSingle();
+    if (error) throw ownerError(503, 'PROFILE_UPDATE_UNAVAILABLE');
+    if (!data) throw ownerError(404, 'PROFILE_NOT_FOUND');
+  }
+  return res.json({ success: true, data: { name: fullName } });
+});
+export const ownerDevices = handler(async (req, res) => {
+  const session = await resolveOwnerSession(req);
+  return res.json({ success: true, data: await listOwnerDevices(session) });
+});
+export const ownerEndDevice = handler(async (req, res) => {
+  const session = await resolveOwnerSession(req);
+  await enforceSharedRequest('owner-settings-write', `owner:${session.user.id}`, 20);
+  await revokeOwnerDevice(session, z.string().uuid().parse(req.params.id));
+  return res.status(204).send();
+});
+export const ownerDeletionPolicy = handler(async (req, res) => {
+  await resolveOwnerSession(req);
+  if (isDemoMode()) return res.json({ success: true, data: { retentionDays: demoOwnerDeletionDays } });
+  const { data, error } = await supabaseAdmin.rpc('owner_deletion_retention_days');
+  if (error || !Number.isInteger(data) || data <= 0) throw ownerError(503, 'DELETION_POLICY_UNAVAILABLE');
+  return res.json({ success: true, data: { retentionDays: data } });
 });
 export const ownerLogout = (all = false) => handler(async (req, res) => {
   const session = await resolveOwnerSession(req);
