@@ -1,0 +1,99 @@
+<header class="help-header">
+  <div class="wrap header-inner">
+    <a class="brand" routerLink="/inicio">
+      <img src="/pingo-chef-logo-principal.webp" alt="PingoChef" width="44" height="44">
+    </a>
+    <a class="panel-link" routerLink="/dashboard">Ir ao painel <svg [lucideIcon]="icons.next" [size]="15" aria-hidden="true"></svg></a>
+  </div>
+</header>
+<main class="wrap">
+  @if (id()) {
+    <nav class="breadcrumb" aria-label="Localização">
+      <a routerLink="/ajuda"><svg [lucideIcon]="icons.back" [size]="16" aria-hidden="true"></svg> Todos os guias</a>
+      @if (entry(); as current) { <span>{{ current.section.title }}</span> }
+    </nav>
+    @if (entry(); as current) {
+      <div class="reading-layout">
+        <article class="article">
+          <h1 tabindex="-1">{{ current.article.title }}</h1>
+          <div class="location"><strong>Onde fica</strong><span>{{ current.article.location }}</span></div>
+          <h2>Passo a passo</h2>
+          <ol class="steps">
+            @for (step of current.article.steps; track $index) { <li>{{ step }}</li> }
+          </ol>
+          <h2>O que deve acontecer</h2>
+          <p>{{ current.article.result }}</p>
+          @if (current.article.note; as note) { <p class="note">{{ note }}</p> }
+        </article>
+        @if (current.section.articles.length > 1) {
+          <nav class="related" aria-label="Outros guias da seção">
+            <h2>Nesta seção</h2>
+            @for (article of current.section.articles; track article.id) {
+              @if (article.id === current.article.id) {
+                <span aria-current="page">{{ article.title }}</span>
+              } @else {
+                <a [routerLink]="['/ajuda', article.id]">{{ article.title }}</a>
+              }
+            }
+          </nav>
+        }
+      </div>
+    } @else {
+      <section class="empty">
+        <h1 tabindex="-1">Guia não encontrado</h1>
+        <p>Volte aos guias para buscar pelo assunto que você precisa.</p>
+        <a routerLink="/ajuda">Ver todos os guias</a>
+      </section>
+    }
+  } @else {
+    <section class="hero">
+      <span class="hero-icon"><svg [lucideIcon]="icons.book" [size]="25" aria-hidden="true"></svg></span>
+      <h1 tabindex="-1">Guias do PingoChef</h1>
+      <p>Aprenda a montar, publicar e cuidar do seu cardápio.</p>
+      <div class="search">
+        <svg [lucideIcon]="icons.search" [size]="20" aria-hidden="true"></svg>
+        <input #searchInput type="search" aria-label="Buscar nos guias" placeholder="Busque por um assunto, como publicar ou QR Code"
+               [value]="query()" (input)="query.set(searchInput.value)">
+      </div>
+    </section>
+    @if (searching()) {
+      <section class="search-results" aria-labelledby="results-title">
+        <h2 id="results-title">Resultados da busca</h2>
+        <p role="status">{{ results().length ? results().length + (results().length === 1 ? ' guia encontrado' : ' guias encontrados') : 'Nenhum guia encontrado. Tente outro termo, como foto, capa ou senha.' }}</p>
+        <ul class="links">
+          @for (item of results(); track item.article.id) {
+            <li><a [routerLink]="['/ajuda', item.article.id]"><span>{{ item.article.title }}<small>{{ item.section.title }}</small></span><svg [lucideIcon]="icons.next" [size]="16" aria-hidden="true"></svg></a></li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <section class="popular" aria-labelledby="popular-title">
+        <h2 id="popular-title">Comece por aqui</h2>
+        <ul>
+          @for (item of popular; track item.article.id) {
+            <li><a [routerLink]="['/ajuda', item.article.id]">{{ item.article.title }} <svg [lucideIcon]="icons.next" [size]="16" aria-hidden="true"></svg></a></li>
+          }
+        </ul>
+      </section>
+      <section aria-labelledby="sections-title" class="subjects">
+        <h2 id="sections-title">Explore por seção</h2>
+        <div class="subject-grid">
+          @for (section of sections; track section.id) {
+            <details class="subject">
+              <summary>
+                <span class="subject-icon"><svg [lucideIcon]="sectionIcons[section.id]" [size]="20" aria-hidden="true"></svg></span>
+                <span class="subject-label"><strong>{{ section.title }}</strong><small>{{ section.summary }}</small></span>
+                <span class="expand-icon" aria-hidden="true"></span>
+              </summary>
+              <ul class="links">
+                @for (article of section.articles; track article.id) {
+                  <li><a [routerLink]="['/ajuda', article.id]">{{ article.title }} <svg [lucideIcon]="icons.next" [size]="15" aria-hidden="true"></svg></a></li>
+                }
+              </ul>
+            </details>
+          }
+        </div>
+      </section>
+    }
+  }
+</main>

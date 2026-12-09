@@ -12,8 +12,9 @@ export const ownerOrigins = () => (process.env.FRONTEND_ORIGINS ||
   (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:4200,http://127.0.0.1:4200'))
   .split(',').map(value => value.trim()).filter(value => value && value !== '*');
 export const ownerCookieName = () => process.env.NODE_ENV === 'production' ? '__Host-pc_owner_session' : 'pc_owner_session';
-export const ownerCookieOptions = (maxAge = 8 * 60 * 60 * 1000) => ({
-  httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/', maxAge
+export const ownerCookieOptions = (maxAge?: number) => ({
+  httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/',
+  ...(maxAge === undefined ? {} : { maxAge })
 });
 export const sessionHash = (value: string) => createHash('sha256').update(value).digest('hex');
 const demoKey = randomBytes(32);
@@ -37,8 +38,9 @@ export function encryptOwnerTokens(tokens: Tokens, hash: string): string {
 export function decryptOwnerTokens(value: string, hash: string): Tokens {
   const [version, nonce, tag, body, extra] = value.split('.');
   if (version !== 'v1' || !nonce || !tag || !body || extra) throw ownerError(401, 'SESSION_INVALID');
+  const key = encryptionKey();
   try {
-    const cipher = createDecipheriv('aes-256-gcm', encryptionKey(), Buffer.from(nonce, 'base64url'));
+    const cipher = createDecipheriv('aes-256-gcm', key, Buffer.from(nonce, 'base64url'));
     cipher.setAAD(Buffer.from(hash));
     cipher.setAuthTag(Buffer.from(tag, 'base64url'));
     const result = JSON.parse(Buffer.concat([cipher.update(Buffer.from(body, 'base64url')), cipher.final()]).toString('utf8'));
@@ -72,12 +74,20 @@ export function checkOwnerCsrf(req: Request, token: string): void {
 interface SessionRow {
   session_hash: string; user_id: string; scope: 'owner' | 'recovery'; encrypted_tokens: string;
   token_expires_at: string; expires_at: string; last_seen_at: string; created_at: string; revoked_at: string | null;
+  idle_expires_at: string;
+  remember_device: boolean;
   device_id?: string;
   device_type?: string | null;
   browser_family?: string | null;
   os_family?: string | null;
 }
-const idleTimeoutMs = 30 * 60 * 1000;
+const demoIdleMs = (remember: boolean) => (remember ? 168 * 60 : 30) * 60_000;
+const rejectedIdentity = new Set(['session_not_found', 'session_expired', 'user_not_found', 'user_banned', 'identity_not_found']);
+const rejectedRefresh = new Set([...rejectedIdentity, 'refresh_token_not_found', 'refresh_token_already_used']);
+function rejectedByProvider(error: { code?: string; status?: number }, codes: Set<string>): boolean {
+  return error.status !== undefined && error.status >= 400 && error.status < 500 &&
+    ![408, 429].includes(error.status) && codes.has(error.code ?? '');
+}
 export const demoOwnerDeletionDays = 30;
 
 function sessionDevice(userAgent = '') {
@@ -101,33 +111,36 @@ const demoSessions = new Map<string, SessionRow>();
 async function readRow(hash: string): Promise<SessionRow | null> {
   if (isDemoMode()) return demoSessions.get(hash) || null;
   const { data, error } = await supabaseAdmin.from('owner_sessions')
-    .select('session_hash,user_id,scope,encrypted_tokens,token_expires_at,expires_at,last_seen_at,created_at,revoked_at')
+    .select('session_hash,user_id,scope,encrypted_tokens,token_expires_at,expires_at,idle_expires_at,remember_device,last_seen_at,created_at,revoked_at')
     .eq('session_hash', hash).maybeSingle();
   if (error) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
   return data;
 }
 function assertLive(row: SessionRow | null): asserts row is SessionRow {
   const now = Date.now();
-  if (!row || row.revoked_at || Date.parse(row.expires_at) <= now || Date.parse(row.last_seen_at) + idleTimeoutMs <= now) {
+  if (!row || row.revoked_at || !(Date.parse(row.expires_at) > now && Date.parse(row.idle_expires_at) > now)) {
     throw ownerError(401, 'SESSION_EXPIRED', 'Sessão encerrada. Entre novamente.');
   }
 }
 export async function createOwnerSession(req: Request, res: Response, userId: string, session: Session,
-  scope: 'owner' | 'recovery' = 'owner', maxLifetime?: number): Promise<string> {
+  scope: 'owner' | 'recovery' = 'owner', maxLifetime?: number, rememberDevice = false): Promise<string> {
   const token = randomBytes(32).toString('hex');
   const hash = sessionHash(token);
-  const lifetime = Math.min(scope === 'recovery' ? 15 * 60 * 1000 : 8 * 60 * 60 * 1000, maxLifetime ?? Infinity);
+  const remember = scope === 'owner' && rememberDevice;
   const now = Date.now();
   const previous = ownerCookie(req);
   const row: SessionRow = {
     session_hash: hash, user_id: userId, scope,
     encrypted_tokens: encryptOwnerTokens({ accessToken: session.access_token, refreshToken: session.refresh_token }, hash),
     token_expires_at: new Date((session.expires_at || Math.floor(now / 1000) + 300) * 1000).toISOString(),
-    expires_at: new Date(now + lifetime - 1000).toISOString(), created_at: new Date(now).toISOString(),
+    expires_at: '', idle_expires_at: '', remember_device: remember, created_at: new Date(now).toISOString(),
     last_seen_at: new Date(now).toISOString(), revoked_at: null
   };
   if (scope === 'owner') Object.assign(row, sessionDevice(req.get('user-agent')));
   if (isDemoMode()) {
+    const lifetime = Math.min((scope === 'recovery' ? 15 : remember ? 720 * 60 : 8 * 60) * 60_000, maxLifetime ?? Infinity);
+    row.expires_at = new Date(now + lifetime).toISOString();
+    row.idle_expires_at = new Date(now + demoIdleMs(remember)).toISOString();
     row.device_id = randomUUID();
     if (previous) {
       const old = demoSessions.get(sessionHash(previous));
@@ -140,32 +153,34 @@ export async function createOwnerSession(req: Request, res: Response, userId: st
       const claims = JSON.parse(Buffer.from(session.access_token.split('.')[1], 'base64url').toString('utf8'));
       if (Number.isSafeInteger(claims.iat)) issuedAt = claims.iat;
     } catch { /* The database fails closed if a revocation cutoff exists. */ }
-    const { data, error } = await supabaseAdmin.rpc(scope === 'owner' ? 'create_owner_session_with_device' : 'create_owner_session', {
+    const { data, error } = await supabaseAdmin.rpc('create_owner_session_v2', {
       p_hash: hash, p_user_id: userId, p_scope: scope, p_tokens: row.encrypted_tokens,
-      p_token_expires_at: row.token_expires_at, p_expires_at: row.expires_at,
+      p_token_expires_at: row.token_expires_at, p_expires_cap: maxLifetime === undefined ? null : new Date(now + maxLifetime).toISOString(),
       p_previous_hash: previous ? sessionHash(previous) : null, p_auth_issued_at: issuedAt,
-      ...(scope === 'owner' ? { p_device_type: row.device_type, p_browser_family: row.browser_family, p_os_family: row.os_family } : {})
+      p_remember_device: remember, p_device_type: row.device_type ?? null,
+      p_browser_family: row.browser_family ?? null, p_os_family: row.os_family ?? null
     });
-    if (error || data !== true) throw ownerError(503, 'SESSION_CREATION_FAILED');
+    if (error || typeof data !== 'string' || !Number.isFinite(Date.parse(data))) throw ownerError(503, 'SESSION_CREATION_FAILED');
+    row.expires_at = data;
   }
-  res.cookie(ownerCookieName(), token, ownerCookieOptions(lifetime));
+  const persistentLifetime = remember || scope === 'recovery' ? Math.max(0, Date.parse(row.expires_at) - Date.now()) : undefined;
+  res.cookie(ownerCookieName(), token, ownerCookieOptions(persistentLifetime));
   res.setHeader('Cache-Control', 'no-store');
   return ownerCsrf(token);
 }
 export async function listOwnerDevices(session: OwnerSession) {
   const now = new Date().toISOString();
-  const activeSince = new Date(Date.now() - idleTimeoutMs).toISOString();
   const project = (row: Pick<SessionRow, 'session_hash' | 'created_at' | 'last_seen_at' | 'device_id' | 'device_type' | 'browser_family' | 'os_family'>) => ({
     id: row.device_id, current: row.session_hash === session.hash, createdAt: row.created_at,
     lastActiveAt: row.last_seen_at, deviceType: row.device_type ?? null, browser: row.browser_family ?? null,
     operatingSystem: row.os_family ?? null
   });
   if (isDemoMode()) return [...demoSessions.values()].filter(row => row.user_id === session.user.id
-    && row.scope === 'owner' && !row.revoked_at && row.expires_at > now && row.last_seen_at > activeSince).map(project);
+    && row.scope === 'owner' && !row.revoked_at && row.expires_at > now && row.idle_expires_at > now).map(project);
   const { data, error } = await supabaseAdmin.from('owner_sessions')
     .select('device_id,session_hash,device_type,browser_family,os_family,created_at,last_seen_at')
     .eq('user_id', session.user.id).eq('scope', 'owner').is('revoked_at', null)
-    .gt('expires_at', now).gt('last_seen_at', activeSince).order('last_seen_at', { ascending: false });
+    .gt('expires_at', now).gt('idle_expires_at', now).order('last_seen_at', { ascending: false });
   if (error) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
   return data.map(project);
 }
@@ -214,10 +229,25 @@ async function resolveSession(req: Request, expectedScope: 'owner' | 'recovery')
     const { data: lease, error } = await supabaseAdmin.rpc('claim_owner_session_refresh', { p_hash: hash });
     if (error) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
     if (lease) {
-      const { data, error: refreshError } = await createPasswordAuthClient().auth.refreshSession({ refresh_token: tokens.refreshToken });
-      if (refreshError || !data.session || data.user?.id !== row.user_id) {
-        await revokeOwnerSession(row.user_id, hash);
-        throw ownerError(401, 'SESSION_EXPIRED');
+      const leaseArgs = { p_hash: hash, p_lease: lease };
+      const refresh = await Promise.resolve().then(() =>
+        createPasswordAuthClient(AbortSignal.timeout(10_000)).auth.refreshSession({ refresh_token: tokens.refreshToken })
+      ).catch(() => null);
+      const data = refresh?.data;
+      const refreshError = refresh?.error;
+      if ((refreshError && rejectedByProvider(refreshError, rejectedRefresh)) ||
+          (!refreshError && data?.user && data.user.id !== row.user_id)) {
+        const rejected = await supabaseAdmin.rpc('reject_owner_session_refresh', leaseArgs);
+        if (rejected.error) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
+        if (rejected.data) throw ownerError(401, 'SESSION_EXPIRED');
+        assertLive(await readRow(hash));
+        throw ownerError(503, 'SESSION_BUSY');
+      }
+      if (refreshError || !data?.session || !data.user || !Number.isFinite(data.session.expires_at)) {
+        // Allow an ambiguous transport failure to settle before another instance retries.
+        if (refreshError?.status === 429 || (refreshError?.status && refreshError.status < 500 &&
+            refreshError.status !== 408)) await supabaseAdmin.rpc('defer_owner_session_refresh', leaseArgs);
+        throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
       }
       tokens = { accessToken: data.session.access_token, refreshToken: data.session.refresh_token };
       const { data: completed, error: updateError } = await supabaseAdmin.rpc('complete_owner_session_refresh', {
@@ -225,15 +255,21 @@ async function resolveSession(req: Request, expectedScope: 'owner' | 'recovery')
         p_token_expires_at: new Date(data.session.expires_at! * 1000).toISOString()
       });
       if (updateError) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
-      if (!completed) throw ownerError(401, 'SESSION_REVOKED');
+      if (!completed) {
+        assertLive(await readRow(hash));
+        throw ownerError(503, 'SESSION_BUSY');
+      }
     } else {
       // Other instances share the refresh lease. Never reuse a refresh token concurrently.
-      for (let attempt = 0; attempt < 15; attempt++) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+      const previousTokens = row.encrypted_tokens;
+      for (const delay of [100, 200, 400, 800]) {
+        await new Promise(resolve => setTimeout(resolve, delay));
         row = await readRow(hash); assertLive(row);
-        if (Date.parse(row.token_expires_at) > Date.now() + 60_000) break;
+        if (row.encrypted_tokens !== previousTokens) break;
       }
-      if (Date.parse(row.token_expires_at) <= Date.now() + 60_000) throw ownerError(503, 'SESSION_BUSY', 'Tente novamente em instantes.');
+      if (row.encrypted_tokens === previousTokens || Date.parse(row.token_expires_at) <= Date.now()) {
+        throw ownerError(503, 'SESSION_BUSY', 'Tente novamente em instantes.');
+      }
       tokens = decryptOwnerTokens(row.encrypted_tokens, hash);
     }
   }
@@ -243,21 +279,24 @@ async function resolveSession(req: Request, expectedScope: 'owner' | 'recovery')
     if (!local) throw ownerError(401, 'SESSION_INVALID');
     user = { id: local.id, email: local.email };
     row.last_seen_at = new Date().toISOString();
+    row.idle_expires_at = new Date(Date.now() + demoIdleMs(row.remember_device)).toISOString();
   } else {
     // Independent identity reads. Both must pass before the existing final
     // conditional touch/revocation check; no session decision is cached.
     const [{ data, error }, { data: admin, error: identityError }] = await Promise.all([
-      supabaseAdmin.auth.getUser(tokens.accessToken),
+      supabaseAdmin.auth.getUser(tokens.accessToken).catch(() => { throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE'); }),
       supabaseAdmin.from('admin_identities').select('user_id').eq('user_id', row.user_id).maybeSingle()
     ]);
-    if (error || data.user?.id !== row.user_id) throw ownerError(401, 'SESSION_INVALID');
+    if (error) {
+      if (rejectedByProvider(error, rejectedIdentity)) throw ownerError(401, 'SESSION_INVALID');
+      throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
+    }
+    if (data.user?.id !== row.user_id) throw ownerError(401, 'SESSION_INVALID');
     if (identityError) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
     if (admin) throw ownerError(403, 'WRONG_LOGIN_AREA');
     user = data.user;
     // Conditional update is also a final revocation check after a refresh or identity lookup.
-    const { data: touched, error: touchError } = await supabaseAdmin.from('owner_sessions')
-      .update({ last_seen_at: new Date().toISOString() }).eq('session_hash', hash).is('revoked_at', null)
-      .gt('expires_at', new Date().toISOString()).select('session_hash').maybeSingle();
+    const { data: touched, error: touchError } = await supabaseAdmin.rpc('touch_owner_session', { p_hash: hash });
     if (touchError) throw ownerError(503, 'SESSION_SERVICE_UNAVAILABLE');
     if (!touched) throw ownerError(401, 'SESSION_REVOKED');
   }

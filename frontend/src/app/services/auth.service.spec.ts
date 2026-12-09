@@ -39,6 +39,22 @@ describe('Owner cookie session', () => {
     expect(me.request.withCredentials).toBe(true);
     me.flush({success:true,data:{user:{id:'owner'},csrfToken:'csrf'}});expect(state.csrfToken()).toBe('csrf');
   });
+  it('keeps owner state on an outage and ignores an old 401 after reconnection', () => {
+    state.accept({ user: { id: 'owner' }, csrfToken: 'csrf' });
+    const client = TestBed.inject(HttpClient);
+    client.get('/api/v1/items').subscribe({ error: () => undefined });
+    const delayed = http.expectOne('/api/v1/items');
+    auth.getBusiness().subscribe({ error: () => undefined });
+    http.expectOne('/api/v1/business').error(new ProgressEvent('error'));
+    expect(state.reconnecting()).toBe(true);
+    expect(state.currentUser()?.id).toBe('owner');
+    auth.restore().subscribe();
+    http.expectOne('/api/v1/auth/me').flush({ data: { user: { id: 'owner' }, csrfToken: 'csrf' } });
+    delayed.flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(state.reconnecting()).toBe(false);
+    expect(state.sessionExpired()).toBe(false);
+    expect(state.currentUser()?.id).toBe('owner');
+  });
   it('legacy import is attempted once and removes old tokens even when migration is closed',()=>{
     localStorage.setItem('access_token','legacy-access');localStorage.setItem('refresh_token','legacy-refresh');
     let failureStatus = 0;

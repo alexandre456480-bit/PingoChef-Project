@@ -9,6 +9,8 @@ export const routes: Routes = [
     ? 'admin/login' : 'inicio', pathMatch: 'full' },
   { path: 'inicio', title: 'PingoChef | Cardápio digital para restaurantes', loadComponent: () => import('./pages/landing/landing.component').then(m => m.LandingComponent) },
   { path: 'login', loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent) },
+  { path: 'ajuda', title: 'Guias de ajuda | PingoChef', loadComponent: () => import('./pages/help/help.component').then(m => m.HelpComponent) },
+  { path: 'ajuda/:artigo', loadComponent: () => import('./pages/help/help.component').then(m => m.HelpComponent) },
   { path: 'plans', loadComponent: () => import('./pages/plans/plans.component').then(m=>m.PlansComponent) },
   { path: 'terms', loadComponent:()=>import('./pages/plans/legal-information.component').then(m=>m.LegalInformationComponent) },
   { path: 'privacy', loadComponent:()=>import('./pages/plans/legal-information.component').then(m=>m.LegalInformationComponent),data:{privacy:true} },

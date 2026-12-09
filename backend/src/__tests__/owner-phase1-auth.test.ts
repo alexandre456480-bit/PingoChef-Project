@@ -80,11 +80,24 @@ beforeEach(() => {
     return chain;
   });
   (supabaseAdmin.rpc as jest.Mock).mockImplementation(async(name:string,args:any)=>{
-    if(name==='create_owner_session' || name==='create_owner_session_with_device'){
+    if(name==='create_owner_session_v2'){
       if(args.p_previous_hash){const old=rows.get(args.p_previous_hash);if(old?.user_id===args.p_user_id)old.revoked_at=new Date().toISOString();}
+      const minutes = args.p_scope === 'recovery' ? 15 : args.p_remember_device ? 43200 : 480;
+      const expires = new Date(Math.min(Date.now() + minutes * 60_000, args.p_expires_cap ? Date.parse(args.p_expires_cap) : Infinity)).toISOString();
       rows.set(args.p_hash,{session_hash:args.p_hash,user_id:args.p_user_id,scope:args.p_scope,encrypted_tokens:args.p_tokens,
-        token_expires_at:args.p_token_expires_at,expires_at:args.p_expires_at,created_at:new Date().toISOString(),last_seen_at:new Date().toISOString(),revoked_at:null,
+        token_expires_at:args.p_token_expires_at,expires_at:expires,created_at:new Date().toISOString(),last_seen_at:new Date().toISOString(),revoked_at:null,
+        idle_expires_at:new Date(Date.now() + (args.p_remember_device ? 10080 : 30) * 60_000).toISOString(),
+        remember_device:args.p_remember_device,
         device_id:randomUUID(),device_type:args.p_device_type,browser_family:args.p_browser_family,os_family:args.p_os_family});
+      return {data:expires,error:null};
+    }
+    if(name==='touch_owner_session') return {data:!rows.get(args.p_hash)?.revoked_at,error:null};
+    if(name==='claim_owner_session_refresh') return {data:randomUUID(),error:null};
+    if(name==='defer_owner_session_refresh') return {data:null,error:null};
+    if(name==='complete_owner_session_refresh'){
+      const row=rows.get(args.p_hash);
+      if(row.revoked_at)return {data:false,error:null};
+      Object.assign(row,{encrypted_tokens:args.p_tokens,token_expires_at:args.p_token_expires_at});
       return {data:true,error:null};
     }
     if(name==='revoke_owner_sessions' || name==='revoke_owner_device'){
@@ -109,10 +122,10 @@ beforeEach(() => {
     return {data:null,error:null};
   });
 });
-async function login(api:express.Express) {
+async function login(api:express.Express, rememberDevice = false) {
   const result=await request(api).post('/api/v1/auth/login').set('Origin',origin)
     .set('User-Agent','Mozilla/5.0 (Windows NT 10.0) Chrome/135.0.0.0 Safari/537.36')
-    .send({email:user.email,password:'StrongPassword123!'});
+    .send({email:user.email,password:'StrongPassword123!',rememberDevice});
   return {result,cookie:result.headers['set-cookie']?.[0]?.split(';')[0],csrf:result.body.data?.csrfToken};
 }
 describe('Owner BFF session and authentication boundaries',()=>{
@@ -227,7 +240,7 @@ describe('Owner BFF session and authentication boundaries',()=>{
   it.each(['expiry','idle','revocation'])('rejects %s',async(kind)=>{
     const api=app();const {cookie}=await login(api);const row=[...rows.values()][0];
     if(kind==='expiry')row.expires_at=new Date(Date.now()-1000).toISOString();
-    if(kind==='idle')row.last_seen_at=new Date(Date.now()-31*60_000).toISOString();
+    if(kind==='idle')row.idle_expires_at=new Date(Date.now()-60_000).toISOString();
     if(kind==='revocation')row.revoked_at=new Date().toISOString();
     expect((await request(api).get('/api/v1/auth/me').set('Cookie',cookie)).status).toBe(401);
   });
@@ -236,6 +249,25 @@ describe('Owner BFF session and authentication boundaries',()=>{
     const fresh=await request(api).post('/api/v1/auth/login').set('Origin',origin).set('Cookie',old.cookie).send({email:user.email,password:'StrongPassword123!'});
     expect(fresh.headers['set-cookie'][0].split(';')[0]).not.toBe(old.cookie);
     expect((await request(api).get('/api/v1/auth/me').set('Cookie',old.cookie)).status).toBe(401);
+  });
+  it('persists only remembered cookies and recovers from temporary provider errors', async () => {
+    const api = app();
+    const normal = await login(api);
+    expect(normal.result.headers['set-cookie'][0]).not.toMatch(/Max-Age|Expires=/i);
+    const remembered = await login(api, true);
+    const maxAge = Number(/Max-Age=(\d+)/i.exec(remembered.result.headers['set-cookie'][0])?.[1]);
+    expect(maxAge).toBeGreaterThanOrEqual(2_591_998);
+    expect(maxAge).toBeLessThanOrEqual(2_592_000);
+    const row = [...rows.values()].find(value => value.remember_device);
+    const me = () => request(api).get('/api/v1/auth/me').set('Cookie', remembered.cookie);
+    row.token_expires_at = new Date(0).toISOString();
+    provider.refreshSession.mockResolvedValueOnce({data:{session:null,user:null},error:{status:429,code:'over_request_rate_limit'}});
+    expect((await me()).status).toBe(503);
+    expect(row.revoked_at).toBeNull();
+    provider.refreshSession.mockResolvedValueOnce({data:{session:secrets,user},error:null});
+    (supabaseAdmin.auth.getUser as jest.Mock).mockResolvedValueOnce({data:{user:null},error:{status:503}});
+    expect((await me()).status).toBe(503);
+    expect((await me()).status).toBe(200);
   });
   it('Secure host-only cookie in production and encryption resists substitution',()=>{
     process.env.NODE_ENV='production';expect(ownerCookieOptions()).toMatchObject({httpOnly:true,secure:true,path:'/',sameSite:'lax'});

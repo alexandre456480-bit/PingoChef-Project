@@ -298,5 +298,9 @@
   {
     "file": "20261201010000_published_menu_snapshots.sql",
     "sha256": "fc551843706269a3c9bf289308006ac6792fb7a410115fef7d24f7685cc7118f"
+  },
+  {
+    "file": "20261201020000_owner_session_policy.sql",
+    "sha256": "e44353fc44b4af34155ac6b233d4f16a94365061ec590970865b827dbedc8516"
   }
 ]

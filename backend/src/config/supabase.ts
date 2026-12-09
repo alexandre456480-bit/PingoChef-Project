@@ -51,10 +51,13 @@ export const createAuditedAdminClient = (req: Request, res: Response) => createC
 
 // Password sign-in must use an isolated client. Signing in on the shared
 // service-role client could replace its Authorization identity in memory.
-export const createPasswordAuthClient = () => {
+export const createPasswordAuthClient = (deadline?: AbortSignal) => {
   if (!isSupabaseConfigured || !supabaseAnonKey) throw new Error('Auth client unavailable');
+  const fetch = measuredFetch('supabase');
   return createClient(supabaseUrl, supabaseAnonKey, {
-    global: { fetch: measuredFetch('supabase') },
+    global: { fetch: (input, init) => fetch(input, {
+      ...init, signal: deadline && init?.signal ? AbortSignal.any([deadline, init.signal]) : deadline ?? init?.signal
+    }) },
     auth: { autoRefreshToken: false, persistSession: false }
   });
 };

@@ -56,6 +56,36 @@ export async function verifyOwnerDatabase(pool) {
     await query('DELETE FROM owner_sessions WHERE session_hash IN ($1,$2)',[legacy,target]);
     await query('DELETE FROM auth.sessions WHERE id=$1',[otherProvider]);
   });
+  await check('owner session deadlines and serverless refresh lease', async () => {
+    const normal = randomBytes(32).toString('hex');
+    const remembered = randomBytes(32).toString('hex');
+    const recovery = randomBytes(32).toString('hex');
+    const create = "SELECT create_owner_session_v2($1,$2,$3,'test',now(),NULL,NULL,$4,NULL,NULL,NULL,NULL) value";
+    await assert.rejects(asOwner(user, create, [normal,user,'owner',false]), /permission denied/);
+    assert.ok(await value(create, [normal,user,'owner',false]));
+    assert.ok(await value(create, [remembered,user,'owner',true]));
+    assert.ok(await value(create, [recovery,user,'recovery',false]));
+    assert.equal(await value(create, [randomBytes(32).toString('hex'),admin,'owner',true]), null);
+    assert.equal(await value(create, [randomBytes(32).toString('hex'),user,'recovery',true]), null);
+    const durations = "SELECT ARRAY[extract(epoch FROM expires_at-created_at)::int, extract(epoch FROM idle_expires_at-last_seen_at)::int] value FROM owner_sessions WHERE session_hash=$1";
+    assert.deepEqual(await value(durations, [normal]), [28800,1800]);
+    assert.deepEqual(await value(durations, [remembered]), [2592000,604800]);
+    assert.deepEqual(await value(durations, [recovery]), [900,1800]);
+    await query("UPDATE owner_sessions SET last_seen_at=now()-interval '31 minutes' WHERE session_hash IN ($1,$2)", [normal,remembered]);
+    assert.equal(await value('SELECT touch_owner_session($1) value', [normal]), false);
+    assert.equal(await value('SELECT touch_owner_session($1) value', [remembered]), true);
+    await query("UPDATE owner_sessions SET last_seen_at=now()-interval '168 hours' WHERE session_hash=$1", [remembered]);
+    assert.equal(await value('SELECT claim_owner_session_refresh($1) value', [remembered]), null);
+    await query('UPDATE owner_sessions SET last_seen_at=now() WHERE session_hash=$1', [remembered]);
+    await query("UPDATE owner_sessions SET created_at=now()-interval '16 minutes', expires_at=now()-interval '1 minute' WHERE session_hash=$1", [recovery]);
+    assert.equal(await value('SELECT touch_owner_session($1) value', [recovery]), false);
+    const leases = await Promise.all([1,2].map(() => value('SELECT claim_owner_session_refresh($1) value', [remembered])));
+    assert.equal(leases.filter(Boolean).length, 1);
+    await query('SELECT revoke_owner_device($1,$2,NULL)', [user,remembered]);
+    assert.equal(await value("SELECT complete_owner_session_refresh($1,$2,'rejected',now()+interval '1 hour') value", [remembered,leases.find(Boolean)]), false);
+    assert.equal(await value('SELECT touch_owner_session($1) value', [remembered]), false);
+    await query('DELETE FROM owner_sessions WHERE session_hash IN ($1,$2,$3)', [normal,remembered,recovery]);
+  });
   await check('exact plan matrix',async()=>{
     const expected={FREE:[10,4,0,false,false,false,false,false],BASIC:[30,10,5,true,false,false,false,false],MEDIUM:[85,25,15,true,true,false,true,true],PRO:[150,40,30,true,true,true,true,true]};
     for(const [code,values] of Object.entries(expected)){

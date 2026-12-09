@@ -10,7 +10,7 @@ export interface RegisterRequest {
   invitationCode?: string; phone?: string; planCode?: 'FREE' | 'BASIC' | 'MEDIUM' | 'PRO';
   intentId?: string; termsAccepted?: true;
 }
-export interface LoginRequest { email: string; password: string }
+export interface LoginRequest { email: string; password: string; rememberDevice?: boolean }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -34,20 +34,24 @@ export class AuthService {
   }
   restore(): Observable<any> {
     if (!this.restoreRequest) {
+      const generation = this.state.generation;
       this.restoreRequest = defer(() => {
         // Read once for an optional, bounded server-authorized transition. Never store a new token.
         let oldToken: string | null = null;
         try { oldToken = localStorage.getItem('access_token'); } catch { /* Storage may be unavailable. */ }
         this.removeLegacyStorage();
-        return this.http.get(`${this.apiUrl}/me`).pipe(catchError(error => {
+        return this.http.get(`${this.apiUrl}/me`, { timeout: 12_000 }).pipe(catchError(error => {
           if (error.status === 401 && oldToken) return this.http.post(`${this.apiUrl}/migrate-session`, {}, {
+            timeout: 12_000,
             headers: new HttpHeaders({ Authorization: `Bearer ${oldToken}` })
           }).pipe(catchError(migrationError => throwError(() =>
             [401, 410].includes(migrationError.status) ? error : migrationError
           )));
           return throwError(() => error);
         }));
-      }).pipe(tap((res: any) => this.state.accept(res.data)), finalize(() => { this.restoreRequest = undefined; }),
+      }).pipe(tap((res: any) => {
+        if (this.state.generation === generation) this.state.accept(res.data);
+      }), finalize(() => { this.restoreRequest = undefined; }),
         shareReplay({ bufferSize: 1, refCount: false }));
     }
     return this.restoreRequest;

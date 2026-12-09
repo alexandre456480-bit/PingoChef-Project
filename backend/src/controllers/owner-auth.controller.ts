@@ -14,7 +14,7 @@ import { checkOwnerOrigin, createOwnerSession, enforceOwnerAttempts, ownerCookie
 
 const emailSchema = z.string().trim().email().max(254).transform(value => value.toLowerCase());
 const passwordSchema = z.string().min(8).max(128);
-const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) }).strict();
+const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128), rememberDevice: z.boolean().default(false) }).strict();
 const registerSchema = z.object({ email: emailSchema, password: passwordSchema,
   fullName: z.string().trim().min(2).max(120), businessName: z.string().trim().min(2).max(120),
   slug: z.string().regex(/^[a-z0-9-]{3,50}$/), phone: z.string().trim().max(30).optional(),
@@ -92,7 +92,7 @@ async function meData(user: OwnerSession['user']) {
     entitlements: snapshot?.entitlements || {}, usage: snapshot?.usage || {} };
 }
 export const ownerLogin = handler(async (req, res) => {
-  const { email, password } = loginSchema.parse(req.body);
+  const { email, password, rememberDevice } = loginSchema.parse(req.body);
   await enforceOwnerAttempts(req, 'login', email);
   let session: Session;
   let user: OwnerSession['user'];
@@ -118,10 +118,11 @@ export const ownerLogin = handler(async (req, res) => {
       // Authenticated owner may repair a pending registration without deleting the identity.
     }
   }
-  const csrfToken = await createOwnerSession(req, res, user.id, session);
+  const csrfToken = await createOwnerSession(req, res, user.id, session, 'owner', undefined, rememberDevice);
   return res.json({ success: true, data: { ...await meData(user), csrfToken } });
 });
 export const ownerMe = handler(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const session = await resolveOwnerSession(req);
   return res.json({ success: true, data: { ...await meData(session.user), csrfToken: ownerCsrf(session.token) } });
 });

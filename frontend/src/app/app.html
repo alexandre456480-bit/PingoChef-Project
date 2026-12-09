@@ -1,1 +1,8 @@
 <router-outlet></router-outlet>
+@if (session.reconnecting()) {
+  <aside class="owner-reconnect" aria-label="Conexão do painel">
+    <span class="owner-reconnect-dot" aria-hidden="true"></span>
+    <span role="status">{{ checkingConnection() ? 'Reconectando…' : 'Conexão interrompida. Suas alterações locais continuam abertas.' }}</span>
+    <button type="button" (click)="retryConnection()" [disabled]="checkingConnection()">Tentar novamente</button>
+  </aside>
+}

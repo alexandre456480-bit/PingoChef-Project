@@ -19,6 +19,7 @@ export class LoginComponent implements OnInit {
   email = '';
   password = '';
   showPassword = false;
+  rememberDevice = false;
   isLoading = false;
   errorMessage = '';
   notice = '';
@@ -47,7 +48,7 @@ export class LoginComponent implements OnInit {
     this.errorMessage = '';
     this.isLoading = true;
 
-    this.authService.login({ email: this.email, password: this.password }).pipe(finalize(()=>this.cdr.markForCheck())).subscribe({
+    this.authService.login({ email: this.email, password: this.password, rememberDevice: this.rememberDevice }).pipe(finalize(()=>this.cdr.markForCheck())).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success) {

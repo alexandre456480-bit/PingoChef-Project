@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, Output, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { API_BASE_URL } from '../../../../constants/api';
 import { settingsSupportEmail, settingsSupportLink } from './settings-contact';
 
 @Component({
   selector: 'app-settings-support',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <section class="settings-card settings-help">
       <div>
@@ -24,8 +25,9 @@ import { settingsSupportEmail, settingsSupportLink } from './settings-contact';
       <button type="button" class="settings-button primary" data-tour="restart-tutorial" [disabled]="sending" (click)="tutorial.emit()">Reiniciar tutorial</button>
     </section>
     <section class="settings-card settings-guides">
-      <div class="settings-meter-label"><h3>Guias rápidos</h3><span class="settings-badge">Em breve</span></div>
+      <h3>Guias rápidos</h3>
       <p>Publicação, personalização, QR Code e primeiros passos.</p>
+      <a class="settings-button" routerLink="/ajuda" target="_blank" rel="noopener" aria-label="Abrir guias em nova aba">Abrir guias</a>
     </section>
     <section class="settings-card">
       <h3>Falar com suporte</h3>

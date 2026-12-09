@@ -1,0 +1,19 @@
+.owner-reconnect {
+  position: fixed;
+  z-index: 1000;
+  inset: calc(.75rem + env(safe-area-inset-top)) .75rem auto auto;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-width: min(28rem, calc(100% - 1.5rem));
+  padding: .65rem .8rem;
+  border: 1px solid rgba(245, 122, 31, .4);
+  border-radius: .85rem;
+  background: #261c18;
+  color: #fff4ea;
+  box-shadow: 0 4px 20px #0003;
+  font-size: .82rem;
+}
+.owner-reconnect-dot { flex: 0 0 .45rem; height: .45rem; border-radius: 50%; background: #ff9f57; }
+.owner-reconnect button { flex-shrink: 0; min-height: 36px; cursor: pointer; color: #ffb681; background: transparent; border: 0; text-decoration: underline; font: inherit; }
+.owner-reconnect button:disabled { opacity: .55; cursor: wait; }
