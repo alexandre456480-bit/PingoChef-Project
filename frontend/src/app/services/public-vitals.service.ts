@@ -1,15 +1,19 @@
 import { AVAILABLE_TEMPLATES } from '../constants/menu-templates';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { PublicPrivacyService } from './public-privacy.service';
 import { API_BASE_URL } from '../constants/api';
 import type { Metric } from 'web-vitals';
 
 @Injectable({ providedIn: 'root' })
 export class PublicVitalsService {
+  private readonly privacy = inject(PublicPrivacyService);
+  private transport?: AbortController;
   private active?: { slug: string; templateCode: string };
   private measurements = new Map<string, number>();
   private sent = false;
   private initialized = false;
   async start(slug: string, templateCode: string): Promise<void> {
+    if (!this.privacy.allows(slug)) return;
     if (
       navigator.doNotTrack === '1' ||
       (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
@@ -23,12 +27,15 @@ export class PublicVitalsService {
     // Document Web Vitals are not invented SPA-navigation metrics. Only the first
     // eligible menu in this document owns them; local stages use performance marks.
     if (this.active || this.initialized) return;
-    this.active = { slug, templateCode };
+    const page = { slug, templateCode };
+    this.active = page;
+    this.transport = new AbortController();
     this.initialized = true;
     try {
       const { onCLS, onFCP, onINP, onLCP, onTTFB } = await import('web-vitals');
+      if (this.active !== page || !this.privacy.allows(slug)) return;
       const record = (metric: Metric) => {
-        if (this.active && Number.isFinite(metric.value))
+        if (this.active === page && this.privacy.allows(slug) && Number.isFinite(metric.value))
           this.measurements.set(metric.name, metric.value);
       };
       onCLS(record);
@@ -46,7 +53,7 @@ export class PublicVitalsService {
     }
   }
   private flush(): void {
-    if (!this.active || this.sent || !this.measurements.size) return;
+    if (!this.active || !this.privacy.allows(this.active.slug) || this.sent || !this.measurements.size) return;
     this.sent = true;
     const { slug, templateCode } = this.active;
     const body = JSON.stringify({
@@ -60,12 +67,14 @@ export class PublicVitalsService {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body,
-      credentials: 'omit',
+      credentials: 'same-origin',
       keepalive: true,
+      signal: this.transport?.signal,
     }).catch(() => {});
   }
   end(): void {
-    this.flush();
+    this.transport?.abort();
     this.active = undefined;
+    this.measurements.clear();
   }
 }

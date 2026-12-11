@@ -1,4 +1,4 @@
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -22,6 +22,10 @@ export class SelectedRegisterComponent implements OnInit {
   showPassword = false;
   confirmation = '';
   invitationCode = '';
+  privateBeta = true;
+  enteringInvitation = false;
+  inviteAccepted = false;
+  checkingInvite = false;
   data = { fullName: '', businessName: '', slug: '', email: '', password: '' };
   constructor(
     private commercial: CommercialService,
@@ -36,12 +40,12 @@ export class SelectedRegisterComponent implements OnInit {
       this.router.navigate(['/plans'], { replaceUrl: true });
       return;
     }
-    this.commercial
-      .intent(id)
+    forkJoin({ plan: this.commercial.intent(id), status: this.auth.registrationStatus() })
       .pipe(finalize(() => this.cdr.markForCheck()))
       .subscribe({
         next: (r) => {
-          this.intent = r.data;
+          this.privateBeta = r.status.data.privateBeta;
+          this.intent = r.plan.data;
           this.loading = false;
         },
         error: (e) => {
@@ -52,6 +56,31 @@ export class SelectedRegisterComponent implements OnInit {
               : 'Não foi possível verificar seu plano. Confira sua conexão e tente novamente.';
         },
       });
+  }
+  setCode(value: string) {
+    this.invitationCode = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  }
+  cancelInvitation() {
+    this.enteringInvitation = false;
+    this.inviteAccepted = false;
+    this.invitationCode = '';
+    this.error = '';
+  }
+  checkCode() {
+    if (this.checkingInvite || !/^[A-Z]{3}[0-9]{3}$/.test(this.invitationCode)) return;
+    this.error = '';
+    this.checkingInvite = true;
+    this.auth.validateInvitation(this.invitationCode).pipe(finalize(() => {
+      this.checkingInvite = false;
+      this.cdr.markForCheck();
+    })).subscribe({
+      next: response => { this.inviteAccepted = response.data.valid === true; },
+      error: e => {
+        this.error = e.status === 429 ? 'Aguarde alguns minutos antes de tentar novamente.'
+          : e.status === 0 || e.status >= 500 ? 'Não foi possível validar agora. Confira sua conexão e tente novamente.'
+          : 'Convite inválido ou indisponível.';
+      }
+    });
   }
   slug() {
     this.data.slug = this.data.businessName
@@ -64,7 +93,7 @@ export class SelectedRegisterComponent implements OnInit {
       .slice(0, 50);
   }
   submit() {
-    if (!this.intent || !this.terms || this.saving) return;
+    if (!this.intent || !this.terms || this.saving || (this.privateBeta && !this.inviteAccepted)) return;
     this.error = '';
     if (this.data.password !== this.confirmation) {
       this.error = 'As senhas não coincidem.';
@@ -72,7 +101,7 @@ export class SelectedRegisterComponent implements OnInit {
     }
     this.saving = true;
     this.auth
-      .register({ ...this.data, invitationCode: this.invitationCode, intentId: this.intent.id, termsAccepted: true })
+      .register({ ...this.data, invitationCode: this.inviteAccepted ? this.invitationCode : undefined, intentId: this.intent.id, termsAccepted: true })
       .pipe(finalize(() => this.cdr.markForCheck()))
       .subscribe({
         next: (response) => {
@@ -88,6 +117,12 @@ export class SelectedRegisterComponent implements OnInit {
         },
         error: (e) => {
           this.saving = false;
+          if (e.error?.error?.code === 'INVALID_INVITATION') {
+            this.enteringInvitation = true;
+            this.inviteAccepted = false;
+            this.error = 'Convite inválido ou indisponível. Confira o código e o e-mail autorizado.';
+            return;
+          }
           this.error =
             e.status === 410
               ? 'Esta escolha expirou. Volte aos planos e tente novamente.'

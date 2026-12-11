@@ -167,8 +167,30 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
         <p class="selection-summary">Paleta atual: <strong>{{ designService.draft().palette.name }}</strong></p>
 
         <!-- Grade de Paletas Curadas -->
+        @let palettesOptions = filteredPalettes;
         <div class="palettes-grid">
-          @for (pal of filteredPalettes; track pal.key; let i = $index) {
+          <!-- Card de Paleta Personalizada -->
+          <button type="button"
+            class="palette-card custom-card"
+            aria-label="Personalizar paleta"
+            [class.selected]="designService.draft().palette.isCustom"
+              [attr.aria-pressed]="designService.draft().palette.isCustom"
+            (click)="enableCustomPalette()">
+            <div class="palette-swatches-7">
+              <span [style.background]="designService.draft().palette.colors.primary"></span>
+              <span [style.background]="designService.draft().palette.colors.secondary"></span>
+              <span [style.background]="designService.draft().palette.colors.accent"></span>
+              <span [style.background]="designService.draft().palette.colors.background"></span>
+              <span [style.background]="designService.draft().palette.colors.surface"></span>
+              <span [style.background]="designService.draft().palette.colors.textPrimary"></span>
+              <span [style.background]="designService.draft().palette.colors.textSecondary"></span>
+            </div>
+            <div class="pal-info-row">
+              <span class="palette-name">Personalizar</span>
+              <span class="theme-chip custom-chip">7 Cores</span>
+            </div>
+          </button>
+          @for (pal of (expandedOptions.palettes ? palettesOptions : palettesOptions.slice(0, 5)); track pal.key; let i = $index) {
             <button type="button"
               class="palette-card"
               [attr.aria-label]="pal.name"
@@ -198,28 +220,13 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
             </button>
           }
 
-          <!-- Card de Paleta Personalizada -->
-          <button type="button"
-            class="palette-card custom-card"
-            aria-label="Paleta personalizada"
-            [class.selected]="designService.draft().palette.isCustom"
-              [attr.aria-pressed]="designService.draft().palette.isCustom"
-            (click)="enableCustomPalette()">
-            <div class="palette-swatches-7">
-              <span [style.background]="designService.draft().palette.colors.primary"></span>
-              <span [style.background]="designService.draft().palette.colors.secondary"></span>
-              <span [style.background]="designService.draft().palette.colors.accent"></span>
-              <span [style.background]="designService.draft().palette.colors.background"></span>
-              <span [style.background]="designService.draft().palette.colors.surface"></span>
-              <span [style.background]="designService.draft().palette.colors.textPrimary"></span>
-              <span [style.background]="designService.draft().palette.colors.textSecondary"></span>
-            </div>
-            <div class="pal-info-row">
-              <span class="palette-name">Personalizada</span>
-              <span class="theme-chip custom-chip">7 Cores</span>
-            </div>
-          </button>
         </div>
+          @if (palettesOptions.length > 5) {
+            <button type="button" class="filter-chip options-toggle"
+              [attr.aria-expanded]="expandedOptions.palettes" (click)="expandedOptions.palettes = !expandedOptions.palettes">
+              {{ expandedOptions.palettes ? 'Ver menos paletas' : 'Ver mais paletas' }}
+            </button>
+          }
 
         <!-- Painel Interativo de Personalização das 7 Cores -->
         @if (designService.draft().palette.isCustom) {
@@ -296,8 +303,9 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
                 [attr.aria-pressed]="pairFilter === filter.key" (click)="pairFilter = filter.key">{{ filter.label }}</button>
             }
           </div>
+          @let pairsOptions = filteredFontPairs;
           <div class="presets-scroll">
-            @for (pair of filteredFontPairs; track pair.key) {
+            @for (pair of (expandedOptions.pairs ? pairsOptions : pairsOptions.slice(0, 4)); track pair.key) {
               <button
                 type="button"
                 class="btn-preset-pill"
@@ -309,6 +317,12 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
               </button>
             }
           </div>
+          @if (pairsOptions.length > 4) {
+            <button type="button" class="filter-chip options-toggle"
+              [attr.aria-expanded]="expandedOptions.pairs" (click)="expandedOptions.pairs = !expandedOptions.pairs">
+              {{ expandedOptions.pairs ? 'Ver menos combinações' : 'Ver mais combinações' }}
+            </button>
+          }
         </div>
 
         <!-- 3.2 Seletor da Fonte de Títulos -->
@@ -328,8 +342,9 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
                 [attr.aria-pressed]="headingFilter === filter.key" (click)="headingFilter = filter.key">{{ filter.label }}</button>
             }
           </div>
+          @let headingsOptions = filteredHeadingFonts;
           <div class="fonts-selection-grid">
-            @for (f of filteredHeadingFonts; track f.key) {
+            @for (f of (expandedOptions.headings ? headingsOptions : headingsOptions.slice(0, 6)); track f.key) {
               <button type="button"
                 class="font-select-card"
                 [class.selected]="designService.draft().fontHeading === f.family"
@@ -352,6 +367,12 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
               </button>
             }
           </div>
+          @if (headingsOptions.length > 6) {
+            <button type="button" class="filter-chip options-toggle"
+              [attr.aria-expanded]="expandedOptions.headings" (click)="expandedOptions.headings = !expandedOptions.headings">
+              {{ expandedOptions.headings ? 'Ver menos fontes de título' : 'Ver mais fontes de título' }}
+            </button>
+          }
         </div>
 
         <!-- 3.3 Seletor da Fonte de Corpo -->
@@ -371,8 +392,9 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
                 [attr.aria-pressed]="bodyFilter === filter.key" (click)="bodyFilter = filter.key">{{ filter.label }}</button>
             }
           </div>
+          @let bodyOptions = filteredBodyFonts;
           <div class="fonts-selection-grid">
-            @for (f of filteredBodyFonts; track f.key) {
+            @for (f of (expandedOptions.body ? bodyOptions : bodyOptions.slice(0, 6)); track f.key) {
               <button type="button"
                 class="font-select-card"
                 [class.selected]="designService.draft().fontBody === f.family"
@@ -395,6 +417,12 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
               </button>
             }
           </div>
+          @if (bodyOptions.length > 6) {
+            <button type="button" class="filter-chip options-toggle"
+              [attr.aria-expanded]="expandedOptions.body" (click)="expandedOptions.body = !expandedOptions.body">
+              {{ expandedOptions.body ? 'Ver menos fontes de leitura' : 'Ver mais fontes de leitura' }}
+            </button>
+          }
         </div>
         </div>
       </details>
@@ -1069,6 +1097,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     }
     .filter-chip:hover { border-color: var(--panel-accent, #F47B20); }
     .filter-chip.active { color: var(--panel-text, #FFF); border-color: var(--panel-accent, #F47B20); background: var(--panel-fill, #3F3F46); box-shadow: inset 0 -2px var(--panel-accent, #F47B20); }
+    .options-toggle { display: block; width: fit-content; max-width: 100%; min-height: 44px; margin: 12px auto 0; white-space: normal; }
     .selection-summary { color: var(--panel-text-muted, #A1A1AA); font-size: 0.82rem; margin: 0 0 16px; }
     @media (prefers-reduced-motion: reduce) { .section-chevron { transition: none; } }
 
@@ -2638,6 +2667,7 @@ export class DesignEditorComponent {
   headingFonts = AVAILABLE_HEADING_FONTS;
   bodyFonts = AVAILABLE_BODY_FONTS;
   fontPairs = AVAILABLE_FONT_PAIRS;
+  readonly expandedOptions = { palettes: false, pairs: false, headings: false, body: false };
   paletteFilter: 'all' | 'light' | 'dark' = 'all';
   headingFilter: FontFilter = 'all';
   bodyFilter: FontFilter = 'all';

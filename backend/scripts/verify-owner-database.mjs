@@ -231,12 +231,15 @@ export async function verifyOwnerDatabase(pool) {
     const email='invited@local.test',hash=randomBytes(32).toString('hex');
     await query('INSERT INTO customer_invitations(email,code_hash,created_by,expires_at) VALUES($1,$2,$3,now()+interval \'1 day\')',[email,hash,admin]);
     const args=[email,'Invited Owner','Invited Business','invited-local',null,'FREE',hash];
-    const ids=await Promise.all([value('SELECT start_owner_registration($1,$2,$3,$4,$5,$6,$7) value',args),value('SELECT start_owner_registration($1,$2,$3,$4,$5,$6,$7) value',args)]);
-    assert.equal(ids.filter(Boolean).length,1);const uid=randomUUID();
+    const attempts=await Promise.allSettled([value('SELECT start_owner_registration($1,$2,$3,$4,$5,$6,$7) value',args),value('SELECT start_owner_registration($1,$2,$3,$4,$5,$6,$7) value',args)]);
+    const reservation=attempts.find(result=>result.status==='fulfilled');
+    assert.ok(reservation?.value);
+    assert.equal(attempts.find(result=>result.status==='rejected')?.reason.message,'INVALID_INVITATION');
+    const uid=randomUUID();
     await query('INSERT INTO auth.users(id,email) VALUES($1,$2)',[uid,email]);
-    await query('SELECT bind_owner_registration($1,$2)',[ids.find(Boolean),uid]);
+    await query('SELECT bind_owner_registration($1,$2)',[reservation.value,uid]);
     await query('UPDATE auth.users SET email_confirmed_at=now() WHERE id=$1',[uid]);
-    const bid=await value('SELECT provision_owner_account($1,$2) value',[uid,ids.find(Boolean)]);assert.ok(bid);
+    const bid=await value('SELECT provision_owner_account($1,$2) value',[uid,reservation.value]);assert.ok(bid);
     assert.equal(await value('SELECT status value FROM customer_invitations WHERE code_hash=$1',[hash]),'CONSUMED');
   });
   await check('bound registration provisions immediately and interrupted binding can be resumed',async()=>{

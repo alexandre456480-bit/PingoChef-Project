@@ -1,8 +1,13 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, effect, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
+
+const DAY_MS = 86_400_000;
+
 @Component({
   selector: 'app-plan-usage',
   standalone: true,
+  imports: [DatePipe],
   template: ` <section
     class="usage-card"
     [class.usage-card--compact]="compact"
@@ -86,6 +91,17 @@ import { AuthService } from '../../services/auth.service';
         </div>
       }
     }
+    @if (invitationDays(); as days) {
+      <div class="plan-access-notice">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+        </svg>
+        <div>
+          <strong>Você tem mais {{ days }} {{ days === 1 ? 'dia' : 'dias' }} com o plano {{ auth.account()?.plan?.name }}.</strong>
+          <p>Seu acesso pelo convite vai até {{ auth.account()?.subscription?.invitationPlanEndsAt | date:'dd/MM/yyyy, HH:mm' }}. Depois, sua conta volta ao Free.</p>
+        </div>
+      </div>
+    }
   </section>`,
   styles: [
     `
@@ -109,6 +125,19 @@ import { AuthService } from '../../services/auth.service';
         flex-wrap: wrap;
         margin-bottom: 20px;
       }
+      .plan-access-notice {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid var(--pc-border, #ddcccf);
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--pc-link, #691525) 8%, transparent);
+      }
+      .plan-access-notice svg { flex: none; color: var(--pc-link, #691525); }
+      .plan-access-notice p { margin: 4px 0 0; font-size: .875rem; }
       h2 {
         font:
           600 19px Outfit,
@@ -314,12 +343,25 @@ export class PlanUsageComponent {
   @Input() compact = false;
   @Output() compare = new EventEmitter<void>();
   max = Math.max;
+  readonly invitationDays = signal(0);
   rows = [
     { resource: 'products', label: 'Produtos', key: 'MAX_PRODUCTS' },
     { resource: 'categories', label: 'Categorias', key: 'MAX_CATEGORIES' },
-    { resource: 'videos', label: 'Vídeos', key: 'MAX_VIDEOS' },
   ];
-  constructor(public auth: AuthService) {}
+  constructor(public auth: AuthService) {
+    effect(onCleanup => {
+      const end = Date.parse(this.auth.account()?.subscription?.invitationPlanEndsAt ?? '');
+      let timeout: ReturnType<typeof setTimeout>;
+      const update = () => {
+        const remaining = end - Date.now();
+        const days = remaining > 0 ? Math.ceil(remaining / DAY_MS) : 0;
+        this.invitationDays.set(days);
+        if (days) timeout = setTimeout(update, remaining - (days - 1) * DAY_MS);
+      };
+      update();
+      onCleanup(() => clearTimeout(timeout));
+    });
+  }
   used(resource: string) {
     const value = this.auth.account()?.usage?.[resource];
     return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;

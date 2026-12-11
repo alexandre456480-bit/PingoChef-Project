@@ -61,7 +61,7 @@ test('soft showcase preserves branding, responsive geometry, gallery and orderin
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('.soft-detail-logo')).toHaveAttribute('src', /logo_img/);
   await expect(page.locator('.soft-detail-logo')).toHaveAttribute('alt', businessName);
-  await page.getByRole('tab', { name: 'Foto 2', exact: true }).click();
+  await expect(page.locator('.media-stage .media-image')).toBeVisible();
   await page.screenshot({ path: info.outputPath('soft-detail.png') });
   await page.locator('.btn-sheet-add-cart').click();
   await page.locator('.cart-capsule-btn').click();

@@ -7,7 +7,7 @@ import { MenuService } from '../../services/menu.service';
 import { DesignService } from '../../services/design.service';
 import { publishMenu, publicationErrorMessage, publicationNeedsTemplateUpgrade } from '../../services/menu-publication';
 import { TemplateUpgradeDialogComponent } from './components/template-upgrade-dialog.component';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { ProductPlaybackService } from '../../services/product-playback.service';
 import { PingoLoaderComponent } from '../../components/pingo-loader/pingo-loader.component';
 import { DialogFocusDirective } from '../../components/dialog-focus.directive';
@@ -32,6 +32,7 @@ import { QrComponent } from './sections/qr/qr.component';
 import { TutorialService } from './tutorial/tutorial.service';
 import type { TutorialStep } from './tutorial/tutorial.steps';
 import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component';
+import { OwnerSetupComponent } from '../owner-setup/owner-setup.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -50,7 +51,7 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
     DesignEditorComponent,
     PreviewSectionComponent,
     LikesSectionComponent,
-    PingoLoaderComponent, SettingsComponent, FeaturePreviewComponent, AnalyticsComponent, QrComponent, TutorialOverlayComponent, TemplateUpgradeDialogComponent
+    PingoLoaderComponent, SettingsComponent, FeaturePreviewComponent, AnalyticsComponent, QrComponent, TutorialOverlayComponent, TemplateUpgradeDialogComponent, OwnerSetupComponent
   ],
   template: `
     <div class="dashboard-shell" [attr.data-panel-theme]="panelTheme">
@@ -62,7 +63,7 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
 
       <!-- 1. Sidebar -->
       <app-sidebar
-        [attr.inert]="settingsVisible || templateUpgradeVisible || tutorial.active() || mobilePreviewOpen ? '' : null"
+        [attr.inert]="settingsVisible || setupMode || templateUpgradeVisible || tutorial.active() || mobilePreviewOpen ? '' : null"
         [analyticsEnabled]="commercial.analytics()"
         [qrEnabled]="commercial.qr()"
         (settingsOpen)="settingsVisible = true"
@@ -74,7 +75,7 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
       </app-sidebar>
 
       <!-- 2. Main Content Area -->
-      <div class="main-viewport" [attr.inert]="settingsVisible || templateUpgradeVisible || tutorial.active() || mobilePreviewOpen ? '' : null">
+      <div class="main-viewport" [attr.inert]="settingsVisible || setupMode || templateUpgradeVisible || tutorial.active() || mobilePreviewOpen ? '' : null">
         <!-- Topbar -->
         <app-topbar
           [businessName]="businessName"
@@ -147,7 +148,7 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
       </div>
 
       <!-- 3. Right Panel: Phone Preview (Desktop Column) -->
-      <aside class="preview-panel" data-tour="preview-desktop" [class.preview-hidden]="!showDesktopPreview" [attr.inert]="settingsVisible || templateUpgradeVisible || tutorial.active() || mobilePreviewOpen ? '' : null">
+      <aside class="preview-panel" data-tour="preview-desktop" [class.preview-hidden]="!showDesktopPreview" [attr.inert]="settingsVisible || setupMode || templateUpgradeVisible || tutorial.active() || mobilePreviewOpen ? '' : null">
         <div class="preview-panel-header">
           <div class="header-badge">
             <span class="pulse-dot"></span>
@@ -204,7 +205,9 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
               </button>
               <button type="button" [disabled]="isUnpublishing" (click)="confirmUnpublish = false">Cancelar</button>
             } @else {
-              <span class="publication-status">Publicado</span>
+              <span class="publication-status" [class.publication-blocked]="authService.account()?.publicationBlockedByPlan">
+                {{ authService.account()?.publicationBlockedByPlan ? 'Fora do ar por limite do plano' : 'Publicado' }}
+              </span>
               <button type="button" class="unpublish-button" [disabled]="isPublishing" (click)="confirmUnpublish = true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9m5.7-6.6a8 8 0 1 1-11.4 0"/></svg>
                 Desligar cardápio
@@ -218,7 +221,15 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
         <app-template-upgrade-dialog [templateName]="designService.currentTemplate().name" (close)="templateUpgradeVisible=false" />
       }
       <!-- 5. Floating Toast Notification -->
-      @if(settingsVisible){<app-owner-settings (close)="settingsVisible=false" (tutorialOpen)="restartTutorial()" (companyOpen)="openCompanyFromSettings()"></app-owner-settings>}
+      @if (settingsVisible) {
+        <app-owner-settings (close)="settingsVisible=false"
+          (tutorialOpen)="restartTutorial()" (companyOpen)="openCompanyFromSettings()" />
+      }
+      @defer (when setupMode) {
+        @if (setupMode) {
+          <app-owner-setup (closed)="closeSetup()" />
+        }
+      }
       @defer (when tutorial.active()) {
         @if (tutorial.active()) { <app-tutorial-overlay /> }
       } @error {
@@ -467,6 +478,7 @@ import { TutorialOverlayComponent } from './tutorial/tutorial-overlay.component'
     .preview-publication { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 16px; color: var(--panel-text); background: var(--panel-surface); border-bottom: 1px solid var(--panel-border); }
     .preview-publication p { flex-basis: 100%; font-size: .82rem; }
     .publication-status { font-size: .82rem; font-weight: 700; color: var(--panel-success); }
+    .publication-status.publication-blocked { color: var(--panel-text); }
     .preview-publication button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--panel-border); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; }
     .preview-publication .unpublish-button { color: var(--panel-danger); }
     .preview-publication button:disabled { opacity: .6; cursor: wait; }
@@ -596,8 +608,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   @ViewChild(MenuEditorComponent) private menuEditor?: MenuEditorComponent;
   @ViewChild(CdkScrollable) private contentCanvas?: CdkScrollable;
   private tutorialSnapshot?: { section: ActiveSection; sidebar: boolean; preview: boolean; mobilePreview: boolean };
-  private resourcesWasOpen?: boolean;
+  private resourcesOpenedByTutorial?: HTMLDetailsElement;
   settingsVisible=false;
+  setupMode = false;
   private refreshTimer?:ReturnType<typeof setTimeout>;
   activeSection: ActiveSection = 'dashboard';
   toastMessage: string | null = null;
@@ -630,6 +643,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
     state:OwnerSessionState
   ) {
     const hasUnpublishedChanges = computed(() => this.authService.account()?.hasUnpublishedChanges === true);
+    const invitationEnd = computed(() => Date.parse(this.authService.account()?.subscription?.invitationPlanEndsAt ?? ''));
+    effect(onCleanup => {
+      const end = invitationEnd();
+      if (!Number.isFinite(end)) return;
+      let timer: ReturnType<typeof setTimeout>;
+      const refreshAtExpiry = () => {
+        const remaining = end - Date.now();
+        if (remaining > 0) timer = setTimeout(refreshAtExpiry, Math.min(remaining, 86_400_000));
+        else this.authService.restore().subscribe({ error: () => this.showToast('Não foi possível atualizar seu plano. Recarregue o painel.') });
+      };
+      refreshAtExpiry();
+      onCleanup(() => clearTimeout(timer));
+    });
     effect(onCleanup => {
       if (!hasUnpublishedChanges()) {
         this.showPublicationReminder.set(false);
@@ -659,6 +685,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy(){clearTimeout(this.refreshTimer);}
 
   ngOnInit(): void {
+    this.setupMode = (this.authService.account()?.onboarding?.setupStep ?? 6) < 6;
     this.tutorial.connect({ prepare: step => this.prepareTutorial(step), restore: () => this.restoreTutorial() });
     // Carrega dados iniciais essenciais para alimentar os componentes e o phone-preview em tempo real
     this.menuService.loadCategories()
@@ -679,13 +706,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  closeSetup(): void {
+    this.setupMode = false;
+    forkJoin([this.menuService.loadCategories(), this.menuService.loadItems()]).pipe(
+      finalize(() => {
+        if (!this.isInitialLoading && !this.homeDataError) void this.tutorial.autoStart();
+      }),
+    ).subscribe({ error: () => this.showToast('Não foi possível atualizar o cardápio.') });
+  }
+
   private async prepareTutorial(step: TutorialStep): Promise<void> {
     this.tutorialSnapshot ??= { section: this.activeSection, sidebar: this.mobileSidebarOpen,
       preview: this.showDesktopPreview, mobilePreview: this.mobilePreviewOpen };
     this.settingsVisible = false;
     this.mobilePreviewOpen = false;
-    this.activeSection = step.section;
-    this.mobileSidebarOpen = step.prepare === 'navigation' && window.innerWidth <= 1024;
+    if (step.prepare !== 'resources') this.restoreTutorialResources();
+    if (this.activeSection !== step.section) this.setSection(step.section);
+    this.mobileSidebarOpen = false;
     if (step.prepare === 'preview') this.showDesktopPreview = true;
     // Section changes in this dashboard are local state, not separate URL routes.
     this.cdr.detectChanges();
@@ -693,14 +730,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (!this.tutorial.active()) return;
     if (step.prepare === 'subcategory' && this.menuEditor && this.menuService.categories().length)
       this.menuEditor.filterBy(this.menuService.categories()[0].id);
-    const resources = document.querySelector<HTMLDetailsElement>('[data-tour="resources-panel"]');
-    if (resources) {
-      if (step.prepare === 'resources') {
-        this.resourcesWasOpen ??= resources.open;
+    if (step.prepare === 'resources') {
+      const resources = document.querySelector<HTMLDetailsElement>('[data-tour="resources-panel"]');
+      if (resources && !resources.open) {
+        this.resourcesOpenedByTutorial = resources;
         resources.open = true;
-      } else if (this.resourcesWasOpen !== undefined) {
-        resources.open = this.resourcesWasOpen;
-        this.resourcesWasOpen = undefined;
       }
     }
     this.cdr.detectChanges();
@@ -711,10 +745,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (!snapshot) return;
     this.activeSection = snapshot.section; this.mobileSidebarOpen = snapshot.sidebar;
     this.showDesktopPreview = snapshot.preview; this.mobilePreviewOpen = snapshot.mobilePreview;
-    this.tutorialSnapshot = undefined; this.resourcesWasOpen = undefined;
+    this.tutorialSnapshot = undefined;
+    this.restoreTutorialResources();
     this.cdr.markForCheck();
     // The settings launch button can disappear while touring. Return to a visible, safe control.
     setTimeout(() => document.querySelector<HTMLElement>('[data-tour="publish-menu"]')?.focus({ preventScroll: true }));
+  }
+
+  private restoreTutorialResources(): void {
+    if (this.resourcesOpenedByTutorial) this.resourcesOpenedByTutorial.open = false;
+    this.resourcesOpenedByTutorial = undefined;
   }
 
   get businessName(): string {
@@ -832,6 +872,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.pendingInitialRequests = Math.max(0, this.pendingInitialRequests - 1);
     this.isInitialLoading = this.pendingInitialRequests > 0;
     this.cdr.markForCheck();
-    if (!this.isInitialLoading && !this.homeDataError) void this.tutorial.autoStart();
+    if (!this.isInitialLoading && !this.homeDataError && !this.setupMode) void this.tutorial.autoStart();
   }
 }

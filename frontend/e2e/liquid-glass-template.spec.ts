@@ -62,7 +62,7 @@ test('liquid glass preserves branding, responsive geometry, gallery and ordering
   await expect(page.locator('.product-item-card').first()).toHaveCSS('backdrop-filter', /blur/);
   await page.locator('.btn-view-item').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('tab', { name: 'Foto 2', exact: true }).click();
+  await expect(page.locator('.media-stage .media-image')).toBeVisible();
   await page.screenshot({ path: info.outputPath('glass-detail.png') });
   await page.locator('.btn-sheet-add-cart').click();
   await page.locator('.cart-capsule-btn').click();

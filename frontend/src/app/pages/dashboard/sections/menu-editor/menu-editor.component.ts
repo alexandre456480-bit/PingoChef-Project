@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MenuService, Category, MenuItem, Subcategory } from '../../../../services/menu.service';
 import { ICON_CATALOG, ICON_GROUPS, CatalogIcon, findCatalogIcon } from '../../../../constants/icon-catalog';
-import { ProductVideoUploaderComponent } from '../../../../features/product-video/product-video-uploader.component';
 import { AuthService } from '../../../../services/auth.service';
 import { ProductRecommendationsEditorComponent } from './product-recommendations-editor.component';
 import { DialogFocusDirective } from '../../../../components/dialog-focus.directive';
@@ -16,7 +15,7 @@ import { ProductFlavor } from '../../../../models/product-flavors';
 @Component({
   selector: 'app-menu-editor',
   standalone: true,
-  imports: [CdkDrag, CdkDragHandle, CdkDropList, CommonModule, FormsModule, ProductVideoUploaderComponent, ProductRecommendationsEditorComponent, ProductFlavorsEditorComponent, DialogFocusDirective],
+  imports: [CdkDrag, CdkDragHandle, CdkDropList, CommonModule, FormsModule, ProductRecommendationsEditorComponent, ProductFlavorsEditorComponent, DialogFocusDirective],
   styleUrls: ['./product-item-editor.css', './category-order.css', './product-order.css'],
   template: `
     <div class="menu-container" #productPreviewHost>
@@ -625,12 +624,6 @@ import { ProductFlavor } from '../../../../models/product-flavors';
             </div>
 
                   </details>
-            <details class="item-editor-section"><summary class="item-section-heading"><div><h4>Vídeo do produto</h4><p>Clique para expandir ou recolher.</p></div></summary><app-product-video-uploader
-              [itemId]="editingItemId"
-              [canUpload]="videoUploadAllowed"
-              (busyChange)="videoUploadBlocksSave = $event"
-              (onToast)="onToast.emit($event)">
-            </app-product-video-uploader></details>
                 </div>
                 <div class="item-editor-complements">
             @if (editingItemId) {
@@ -643,9 +636,9 @@ import { ProductFlavor } from '../../../../models/product-flavors';
             <div class="modal-footer item-editor-footer">
               <span class="item-save-hint">Revise os detalhes antes de salvar.</span>
               <button type="button" class="btn-ghost" (click)="closeItemModal()">Cancelar</button>
-              <button type="submit" class="btn-cta primary" [disabled]="videoUploadBlocksSave || recommendationsBusy">
+              <button type="submit" class="btn-cta primary" [disabled]="recommendationsBusy">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-                {{ videoUploadBlocksSave ? 'Finalize o vídeo' : 'Salvar Produto' }}
+                Salvar Produto
               </button>
             </div>
           </form>
@@ -2343,10 +2336,6 @@ export class MenuEditorComponent implements OnInit {
 
   showItemModal = false;
   editingItemId: string | null = null;
-  videoUploadBlocksSave = false;
-  get videoUploadAllowed(): boolean {
-    return this.auth.account()?.entitlements?.VIDEO_UPLOAD === true && Number(this.auth.account()?.entitlements?.MAX_VIDEOS ?? 0) > 0;
-  }
   recommendationsBusy = false;
   itemForm = {
     categoryId: '',
@@ -2595,7 +2584,6 @@ export class MenuEditorComponent implements OnInit {
 
   openItemModal(item?: MenuItem): void {
     if(!item && this.auth.account()?.usage?.products >= this.auth.account()?.entitlements?.MAX_PRODUCTS){this.onToast.emit('Limite de produtos atingido. Compare os planos acima ou edite um produto existente.');return;}
-    this.videoUploadBlocksSave = false;
     if (item) {
       this.editingItemId = item.id;
       this.itemImageMode = item.imageUrl && item.imageUrl.startsWith('data:') ? 'upload' : (item.imageUrl ? 'url' : 'upload');
@@ -2634,10 +2622,6 @@ export class MenuEditorComponent implements OnInit {
 
   closeItemModal(): void {
     if (this.recommendationsBusy) { this.onToast.emit('Aguarde o salvamento das sugestões.'); return; }
-    if (this.videoUploadBlocksSave) {
-      this.onToast.emit('Conclua ou cancele o envio do vídeo antes de fechar.');
-      return;
-    }
     this.showItemModal = false;
   }
 
@@ -2654,10 +2638,6 @@ export class MenuEditorComponent implements OnInit {
     }
     this.itemForm.flavors = flavors;
     if (this.recommendationsBusy) { this.onToast.emit('Aguarde o salvamento das sugestões.'); return; }
-    if (this.videoUploadBlocksSave) {
-      this.onToast.emit('Conclua ou cancele o envio do vídeo antes de salvar.');
-      return;
-    }
     if (!this.itemForm.name || !this.itemForm.categoryId || (this.itemForm.showPrice && this.itemForm.price <= 0)) {
       this.onToast.emit('Preencha nome, categoria e preço válido.');
       return;

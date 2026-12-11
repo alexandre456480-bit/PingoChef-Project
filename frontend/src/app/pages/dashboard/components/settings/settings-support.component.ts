@@ -81,7 +81,7 @@ export class SettingsSupportComponent {
   private readonly cdr = inject(ChangeDetectorRef);
   readonly email = settingsSupportEmail;
   readonly contact = settingsSupportLink('PingoChef – Atendimento');
-  readonly issueTypes = ['Acesso à conta', 'Cadastro de produtos', 'Personalização', 'Imagens e vídeos',
+  readonly issueTypes = ['Acesso à conta', 'Cadastro de produtos', 'Personalização', 'Imagens',
     'Publicação', 'Analytics', 'Outros'];
   @Output() tutorial = new EventEmitter<void>();
   @Output() busyChange = new EventEmitter<boolean>();

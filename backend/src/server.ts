@@ -124,6 +124,7 @@ app.use(globalLimiter);
 
 app.use('/api/v1/public/menu/:slug/events', requireAnalyticsJson, express.json({ limit: '16kb' }));
 app.use('/api/v1/public/menu/:slug/vitals', requireAnalyticsJson, express.json({ limit: '2kb' }));
+app.use('/api/v1/public/menu/:slug/privacy', requireAnalyticsJson, express.json({ limit: '1kb' }));
 app.use('/api/v1/auth', (req, _res, next) => {
   if (['POST', 'PUT', 'PATCH'].includes(req.method) && !req.is('application/json')) throw ownerError(415, 'AUTH_JSON_REQUIRED');
   next();
@@ -132,7 +133,6 @@ app.use('/api/v1/qr', (req, _res, next) => {
   if (['POST', 'PUT'].includes(req.method) && !req.is('application/json')) throw ownerError(415, 'QR_JSON_REQUIRED');
   next();
 }, express.json({ limit: '256kb' }));
-app.use('/api/v1/items/:itemId/media/video/upload-intent', express.json({ limit: '2kb' }));
 app.use('/api/v1/items/:id/recommendations', express.json({ limit: '2kb' }));
 app.use('/api/v1/items/bulk-delete', express.json({ limit: '16kb' }));
 app.use('/api/v1/menu-transfer', express.json({ limit: '3mb' }));

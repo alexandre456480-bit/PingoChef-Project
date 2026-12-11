@@ -66,7 +66,7 @@ test('double showcase preserves branding, responsive geometry, gallery and order
   await expect(page.locator('.double-detail-logo')).toHaveAttribute('src', /logo_img/);
   await expect(page.locator('.double-detail-logo')).toHaveAttribute('alt', businessName);
   await expect(page.locator('.double-detail-close')).toBeVisible();
-  await page.getByRole('tab', { name: 'Foto 2', exact: true }).click();
+  await expect(page.locator('.media-stage .media-image')).toBeVisible();
   await page.screenshot({ path: info.outputPath('double-detail.png') });
   await page.locator('.double-detail-close').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

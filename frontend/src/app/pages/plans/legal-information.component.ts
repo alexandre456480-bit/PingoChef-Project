@@ -21,13 +21,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
         <h2>Dados usados pelo serviço</h2>
         <p>
           O cadastro utiliza nome, e-mail, senha e dados do estabelecimento. O cardápio pode incluir
-          textos, imagens, vídeos e informações comerciais que você decidir publicar.
+          textos, imagens e informações comerciais que você decidir publicar.
         </p>
         <h2>Autenticação e infraestrutura</h2>
         <p>
           A autenticação e o banco utilizam Supabase. As senhas são tratadas pelo serviço de
           autenticação. O navegador recebe um cookie de sessão protegido; os tokens de acesso e
-          atualização ficam no backend. O Mux processa os vídeos enviados. Registros técnicos e
+          atualização ficam no backend. Registros técnicos e
           limites de tentativas ajudam a proteger as contas.
         </p>
         <h2>Conteúdo público e exclusão</h2>
@@ -38,8 +38,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
         </p>
         <h2>Estatísticas do cardápio</h2>
         <p>
-          O cardápio registra acessos, abertura de categorias e produtos, curtidas confirmadas e
-          reprodução de vídeos. Uma identificação aleatória é mantida na sessão do navegador;
+          O cardápio registra acessos, abertura de categorias e produtos e curtidas confirmadas. Uma identificação aleatória é mantida na sessão do navegador;
           não usamos fingerprinting. O servidor transforma essa identificação em hash próprio
           do estabelecimento e usa hash temporário do IP para limitar abuso. URLs de referência,
           IP bruto, e-mail e dados de conta do consumidor não integram esses eventos.
@@ -59,8 +58,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
       } @else {
         <h2>Etapa atual</h2>
         <p>
-          O cadastro público está disponível apenas no Free, com até 10 produtos, 4 categorias e 1
-          vídeo. Os preços exibidos para Basic, Medium e Pro são provisórios; não há contratação ou
+          O cadastro público está disponível apenas no Free, com até 10 produtos e 4 categorias. Os preços exibidos para Basic, Medium e Pro são provisórios; não há contratação ou
           cobrança nesta etapa.
         </p>
         <h2>Sua conta e seu conteúdo</h2>

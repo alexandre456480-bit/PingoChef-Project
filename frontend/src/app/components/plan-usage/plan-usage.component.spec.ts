@@ -6,7 +6,7 @@ import { AuthService } from '../../services/auth.service';
 describe('PlanUsageComponent Home variant', () => {
   const account = signal<any>(null);
   beforeEach(() => {
-    account.set({ plan: { name: 'Free' }, usage: { videos: 0 }, entitlements: { MAX_VIDEOS: 0 } });
+    account.set({ plan: { name: 'Free' }, usage: { products: 0 }, entitlements: { MAX_PRODUCTS: 0 } });
     TestBed.configureTestingModule({
       imports: [PlanUsageComponent],
       providers: [{ provide: AuthService, useValue: { account } }],
@@ -31,6 +31,20 @@ describe('PlanUsageComponent Home variant', () => {
     expect(el.textContent).toContain('Limite indisponível');
     expect(el.textContent).not.toContain('0 / 0');
     expect(el.innerHTML).not.toContain('NaN');
-    expect(fixture.componentInstance.ratio('videos', 'MAX_VIDEOS')).toBe(0);
+    expect(fixture.componentInstance.ratio('categories', 'MAX_CATEGORIES')).toBe(0);
+  });
+  it('displays remaining invitation days only while the benefit is active', () => {
+    const fixture = TestBed.createComponent(PlanUsageComponent);
+    const setEnd = (end: number) => account.set({
+      plan: { name: 'Medium' },
+      subscription: { invitationPlanEndsAt: new Date(end).toISOString() },
+    });
+    setEnd(Date.now() + 2.5 * 86_400_000);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.plan-access-notice')?.textContent).toContain('mais 3 dias com o plano Medium');
+    setEnd(Date.now() - 1);
+    fixture.detectChanges();
+    expect(el.querySelector('.plan-access-notice')).toBeNull();
   });
 });

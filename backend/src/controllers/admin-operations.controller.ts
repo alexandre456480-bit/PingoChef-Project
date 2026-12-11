@@ -1,14 +1,21 @@
-import { randomBytes } from 'node:crypto';
 import type { Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { createAuditedAdminClient } from '../config/supabase';
 import { hashInvitationCode } from '../services/invitation-hash.service';
+import { generateBetaCode, readPrivateBeta } from '../services/private-beta.service';
+import { ownerError } from '../services/owner-session.service';
 import type { AdminRequest } from '../middleware/admin.middleware';
 
 const inviteSchema = z.object({
-  email: z.string().trim().email().max(254),
-  expiresInDays: z.number().int().min(1).max(30).default(7)
-}).strict();
+  email: z.string().trim().email().max(254).optional(),
+  recipientName: z.string().trim().min(1).max(120).optional(),
+  notes: z.string().trim().min(1).max(500).optional(),
+  expiresInDays: z.number().int().min(1).max(90).default(30),
+  planCode: z.enum(['FREE', 'BASIC', 'MEDIUM', 'PRO']).default('FREE'),
+  planDays: z.number().int().min(1).max(365).optional(),
+}).strict().refine(body => (body.planCode === 'FREE') === (body.planDays === undefined), {
+  path: ['planDays'], message: 'Informe a duração para um plano pago.',
+});
 const lifecycleSchema = z.object({
   status: z.enum(['ACTIVE', 'SUSPENDED', 'PENDING_DELETION']),
   reason: z.string().trim().max(500).optional(),
@@ -36,16 +43,37 @@ export async function assignBusinessPlan(req: AdminRequest, res: Response, next:
 
 export async function createInvitation(req: AdminRequest, res: Response, next: NextFunction) {
   try {
-    const { email, expiresInDays } = inviteSchema.parse(req.body);
-    const code = `PC-${randomBytes(32).toString('base64url')}`;
+    const { email, expiresInDays, recipientName, notes, planCode, planDays } = inviteSchema.parse(req.body);
     const expiresAt = new Date(Date.now() + expiresInDays * 86400000).toISOString();
-    const { data: id, error } = await createAuditedAdminClient(req, res).rpc('create_customer_invitation', {
-      p_actor: req.adminUserId!, p_email: email.toLowerCase(),
-      p_code_hash: hashInvitationCode(code), p_expires_at: expiresAt
-    });
-    if (error || !id) throw error || new Error('Invitation creation failed');
+    const client = createAuditedAdminClient(req, res);
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const code = generateBetaCode();
+      const { data: id, error } = await client.rpc('create_beta_invitation', {
+        p_actor: req.adminUserId!, p_email: email?.toLowerCase() ?? null,
+        p_code_hash: hashInvitationCode(code), p_expires_at: expiresAt,
+        p_code_hint: code[0] + '••••' + code[5], p_recipient_name: recipientName ?? null, p_notes: notes ?? null,
+        p_plan_code: planCode, p_plan_days: planDays ?? null,
+      });
+      if (error) throw ownerError(503, 'INVITATION_UNAVAILABLE');
+      if (id) {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(201).json({ success: true, data: { id, email: email?.toLowerCase() ?? null, code, expiresAt, planCode, planDays: planDays ?? null } });
+      }
+    }
+    throw ownerError(503, 'INVITATION_UNAVAILABLE');
+  } catch (error) { next(error); }
+}
+
+export async function registrationSettings(req: AdminRequest, res: Response, next: NextFunction) {
+  try {
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(201).json({ success: true, data: { id, email: email.toLowerCase(), code, expiresAt } });
+    if (req.method === 'GET') return res.json({ success: true, data: { privateBeta: await readPrivateBeta() } });
+    const { privateBeta } = z.object({ privateBeta: z.boolean() }).strict().parse(req.body);
+    const { data, error } = await createAuditedAdminClient(req, res).rpc('admin_set_private_beta', {
+      p_actor: req.adminUserId!, p_enabled: privateBeta
+    });
+    if (error || typeof data !== 'boolean') throw ownerError(503, 'REGISTRATION_UNAVAILABLE');
+    return res.json({ success: true, data: { privateBeta: data } });
   } catch (error) { next(error); }
 }
 

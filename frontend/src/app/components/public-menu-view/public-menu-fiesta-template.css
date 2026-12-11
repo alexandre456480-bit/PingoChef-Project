@@ -1,5 +1,5 @@
 /* Papel picado, carved signs and floral borders use the customer's palette. */
-.menu-viewport[data-template="mexican-fiesta"] {
+.menu-viewport[data-menu-theme="mexican-fiesta"] {
   --fiesta-edge: color-mix(in srgb, var(--secondary-color) 45%, var(--surface-color));
   --fiesta-shadow: 0 5px 14px color-mix(in srgb, var(--primary-color) 14%, transparent);
   --fiesta-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cg fill='none' stroke='black' stroke-opacity='.12'%3E%3Cpath d='M-10 15Q90 2 200 14T410 12M-10 35Q100 22 220 34T410 28M-10 58Q90 44 200 55T410 50M-10 83Q140 69 260 81T410 73'/%3E%3Cellipse cx='282' cy='47' rx='24' ry='3'/%3E%3C/g%3E%3C/svg%3E");
@@ -20,7 +20,7 @@
 .menu-viewport[data-template="mexican-fiesta"]:not([data-menu-layout]) .showcase-hero-banner { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 320px; aspect-ratio: auto; margin-inline: -12px; padding: 0; border: 0; border-radius: 0; box-shadow: none; isolation: isolate; }
 .menu-viewport[data-template="mexican-fiesta"]:not([data-menu-layout]) .hero-carousel-track { position: relative; grid-area: 1 / 1; inset: auto; width: 100%; height: 100%; min-height: 320px; aspect-ratio: 16 / 9; border-radius: 0; overflow: hidden; }
 .menu-viewport[data-template="mexican-fiesta"] .showcase-hero-banner::before,
-.menu-viewport[data-template="mexican-fiesta"] .product-modal-sheet:not(.video-expanded)::before {
+.menu-viewport[data-menu-theme="mexican-fiesta"] .product-modal-sheet:not(.video-expanded)::before {
   content: ''; background: repeating-linear-gradient(90deg, var(--primary-color) 0 92px, var(--accent-color) 92px 184px, var(--secondary-color) 184px 276px);
   mask: var(--fiesta-papel) left top / 92px 54px repeat-x; pointer-events: none;
 }
@@ -36,8 +36,6 @@
 .menu-viewport[data-template="mexican-fiesta"] .floating-controls-capsule { top: 9px; right: 14px; padding: 4px; gap: 4px; border: 1px solid var(--fiesta-edge); border-radius: 999px; background: var(--surface-color); box-shadow: var(--fiesta-shadow); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .menu-viewport[data-template="mexican-fiesta"] .capsule-divider { display: none; }
 .menu-viewport[data-template="mexican-fiesta"] .capsule-btn { color: var(--text-primary); }
-.menu-viewport[data-template="mexican-fiesta"]:not([data-menu-layout]) .search-drawer { padding-top: 124px; }
-.menu-viewport[data-template="mexican-fiesta"]:not([data-menu-layout]) .menu-main-shell:has(> .search-drawer) .showcase-scrollable { padding-top: 16px; }
 .menu-viewport[data-template="mexican-fiesta"] .no-hero-header { border: 2px double var(--fiesta-edge); background-image: var(--fiesta-paper); }
 .menu-viewport[data-template="mexican-fiesta"] .categories-nav-section { position: relative; z-index: 5; padding: 4px; border: 1px solid var(--fiesta-edge); border-radius: 18px; background: var(--surface-color); box-shadow: var(--fiesta-shadow); }
 /* Overlap only adjacent blocks, preserving the customer's home block order. */
@@ -85,23 +83,23 @@
 .menu-viewport[data-template="mexican-fiesta"] .btn-view-item:hover { background: var(--primary-color); border-color: var(--fiesta-edge); }
 .menu-viewport[data-template="mexican-fiesta"] .btn-view-item svg { color: var(--on-primary); transform: rotate(45deg); }
 /* Normal gallery frame only; expanded video and every carousel control remain shared. */
-.menu-viewport[data-template="mexican-fiesta"] .product-modal-sheet { border: 3px solid var(--fiesta-edge); border-radius: 22px; background-image: var(--fiesta-paper); box-shadow: var(--fiesta-shadow); }
-.menu-viewport[data-template="mexican-fiesta"] .product-modal-sheet:not(.video-expanded)::before { display: block; flex-shrink: 0; height: 38px; mask-size: 80px 38px; }
-.menu-viewport[data-template="mexican-fiesta"] .product-modal-sheet:not(.video-expanded) > app-product-media-gallery:not(:empty) { margin: 4px; padding: 6px; border-radius: 45% 45% 22px 22px / 12% 12% 22px 22px; background: linear-gradient(110deg, var(--secondary-color), var(--accent-color)); box-shadow: inset 0 0 0 2px var(--surface-color); }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-close-btn { top: 58px; right: 24px; width: 44px; height: 44px; border: 3px double var(--fiesta-edge); border-radius: 50%; background: var(--surface-color); color: var(--text-primary); box-shadow: var(--fiesta-shadow); }
-.menu-viewport[data-template="mexican-fiesta"] .modal-sheet-content { position: relative; padding: 22px 18px 32px; gap: 18px; }
-.menu-viewport[data-template="mexican-fiesta"] .modal-sheet-content::after { content: ''; position: absolute; inset: auto 0 0; height: 20px; background: linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--secondary-color)); mask: var(--fiesta-flower) center / 32px 20px repeat-x; opacity: .4; pointer-events: none; }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-header { flex-wrap: wrap; gap: 12px; align-items: center; }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-product-title { position: relative; flex: 1 1 145px; min-width: 0; padding-bottom: 8px; line-height: 1.2; overflow-wrap: anywhere; }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-product-title::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 3px; border-block: 1px solid var(--accent-color); pointer-events: none; }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-like-action { color: var(--text-primary); padding: 10px 14px; border: 1px solid var(--fiesta-edge); border-radius: 999px; background: color-mix(in srgb, var(--primary-color) 5%, var(--surface-color)); }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-like-action:is(.liked, :hover) { color: var(--text-primary); background: var(--surface-color); border-color: var(--fiesta-edge); }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-desc { line-height: 1.55; }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-price-row { position: relative; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--fiesta-edge); padding-top: 22px; }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-price-row::before { content: ''; position: absolute; top: -9px; left: calc(50% - 9px); width: 18px; height: 18px; background: var(--secondary-color); mask: var(--fiesta-flower) center / contain no-repeat; pointer-events: none; }
-.menu-viewport[data-template="mexican-fiesta"] .sheet-modal-actions { flex-wrap: wrap; gap: 12px; }
-.menu-viewport[data-template="mexican-fiesta"] .modal-qty-selector { border: 3px double var(--fiesta-edge); border-radius: 18px; }
-.menu-viewport[data-template="mexican-fiesta"] :is(.menu-action-button, .btn-sheet-close-action) { flex: 1 1 170px; min-width: 0; min-height: 52px; border: 3px double var(--secondary-color); border-radius: 18px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--surface-color) 30%, transparent), var(--fiesta-shadow); }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .product-modal-sheet { border: 3px solid var(--fiesta-edge); border-radius: 22px; background-image: var(--fiesta-paper); box-shadow: var(--fiesta-shadow); }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .product-modal-sheet:not(.video-expanded)::before { display: block; flex-shrink: 0; height: 38px; mask-size: 80px 38px; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .product-modal-sheet:not(.video-expanded) > app-product-media-gallery:not(:empty) { margin: 4px; padding: 6px; border-radius: 45% 45% 22px 22px / 12% 12% 22px 22px; background: linear-gradient(110deg, var(--secondary-color), var(--accent-color)); box-shadow: inset 0 0 0 2px var(--surface-color); }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-close-btn { top: 58px; right: 24px; width: 44px; height: 44px; border: 3px double var(--fiesta-edge); border-radius: 50%; background: var(--surface-color); color: var(--text-primary); box-shadow: var(--fiesta-shadow); }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .modal-sheet-content { position: relative; padding: 22px 18px 32px; gap: 18px; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .modal-sheet-content::after { content: ''; position: absolute; inset: auto 0 0; height: 20px; background: linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--secondary-color)); mask: var(--fiesta-flower) center / 32px 20px repeat-x; opacity: .4; pointer-events: none; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-header { flex-wrap: wrap; gap: 12px; align-items: center; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-product-title { position: relative; flex: 1 1 145px; min-width: 0; padding-bottom: 8px; line-height: 1.2; overflow-wrap: anywhere; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-product-title::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 3px; border-block: 1px solid var(--accent-color); pointer-events: none; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-like-action { color: var(--text-primary); padding: 10px 14px; border: 1px solid var(--fiesta-edge); border-radius: 999px; background: color-mix(in srgb, var(--primary-color) 5%, var(--surface-color)); }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-like-action:is(.liked, :hover) { color: var(--text-primary); background: var(--surface-color); border-color: var(--fiesta-edge); }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-desc { line-height: 1.55; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-price-row { position: relative; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--fiesta-edge); padding-top: 22px; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-price-row::before { content: ''; position: absolute; top: -9px; left: calc(50% - 9px); width: 18px; height: 18px; background: var(--secondary-color); mask: var(--fiesta-flower) center / contain no-repeat; pointer-events: none; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .sheet-modal-actions { flex-wrap: wrap; gap: 12px; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] .modal-qty-selector { border: 3px double var(--fiesta-edge); border-radius: 18px; }
+.menu-viewport[data-menu-theme="mexican-fiesta"] :is(.menu-action-button, .btn-sheet-close-action) { flex: 1 1 170px; min-width: 0; min-height: 52px; border: 3px double var(--secondary-color); border-radius: 18px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--surface-color) 30%, transparent), var(--fiesta-shadow); }
 .menu-viewport[data-template="mexican-fiesta"] .showcase-block .block-header { padding-bottom: 8px; }
 .menu-viewport[data-template="mexican-fiesta"] :is(.promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card) { position: relative; border: 3px double var(--fiesta-edge); border-radius: 18px; background-image: var(--fiesta-paper); box-shadow: var(--fiesta-shadow); }
 .menu-viewport[data-template="mexican-fiesta"] :is(.promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card)::after { content: ''; position: absolute; bottom: 4px; right: 5px; width: 18px; height: 20px; background: var(--secondary-color); mask: var(--fiesta-sprig) center / contain no-repeat; opacity: .5; pointer-events: none; }
@@ -109,17 +107,3 @@
 .menu-viewport[data-template="mexican-fiesta"] :is(.btn-chef-view, .btn-combo-view, .btn-best-seller-view) { border: 2px double var(--fiesta-edge); border-radius: 14px; }
 .menu-viewport[data-template="mexican-fiesta"] .public-menu-footer { position: relative; padding-top: 52px; }
 .menu-viewport[data-template="mexican-fiesta"] .public-menu-footer::before { content: ''; position: absolute; inset: 0 0 auto; height: 30px; background: repeating-linear-gradient(90deg, var(--primary-color) 0 40px, var(--accent-color) 40px 80px, var(--secondary-color) 80px 120px); mask: var(--fiesta-flower) center / 40px 30px repeat-x; opacity: .65; pointer-events: none; }
-
-/* The selected layout places the sign; Fiesta supplies its materials and ornament. */
-.menu-viewport[data-template="mexican-fiesta"][data-menu-layout] .template-brand-header {
-  color: var(--on-primary);
-  background: var(--fiesta-wood);
-  border: 3px double var(--fiesta-edge);
-  border-radius: 12px 8px 14px 10px;
-  box-shadow: var(--fiesta-shadow);
-}
-.menu-viewport[data-template="mexican-fiesta"][data-menu-layout] .template-brand-copy :is(h2,p) { color: inherit; }
-.menu-viewport[data-template="mexican-fiesta"][data-menu-layout] .showcase-hero-banner { border: 2px double var(--fiesta-edge); border-radius: 14px; isolation: isolate; }
-.menu-viewport[data-template="mexican-fiesta"][data-menu-layout] .showcase-hero-banner::before { height: 34px; mask-size: 66px 34px; }
-.menu-viewport[data-template="mexican-fiesta"][data-menu-layout] .showcase-hero-banner::after { height: 45px; mask-size: 20px 43px, 20px 43px, 28px 9px; }
-.menu-viewport[data-template="mexican-fiesta"][data-menu-layout] app-social-menu { --social-edge: var(--fiesta-edge); --social-trigger-shadow: var(--fiesta-shadow); }

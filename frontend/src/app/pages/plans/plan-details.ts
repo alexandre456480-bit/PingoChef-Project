@@ -18,10 +18,10 @@ export const PLAN_DETAILS: Record<string, PlanDetail> = {
   },
   BASIC: {
     tagline: 'Mais presença para sua marca', title: 'Mostre o que torna seu menu especial.',
-    description: 'Combine todos os templates com vídeos de produtos e acompanhe os primeiros indicadores do seu cardápio.', art: 'video', label: 'Produtos com mais movimento',
+    description: 'Use todos os templates e acompanhe os primeiros indicadores do seu cardápio.', art: 'palette', label: 'Cardápio sem marca PingoChef',
     highlights: [
       { icon: 'palette', title: 'Todos os templates', description: 'Publique templates simples e temáticos, preservando as cores, fontes e imagens da sua marca.' },
-      { icon: 'video', title: 'Vídeos nos produtos', description: 'Apresente textura, preparo e detalhes dos seus produtos em vídeo, dentro do limite do plano.' },
+      { icon: 'BASIC', title: 'Sua marca em primeiro plano', description: 'Publique o cardápio sem a marca PingoChef e destaque a identidade do seu negócio.' },
       { icon: 'analytics', title: 'Analytics essencial', description: 'Acompanhe os indicadores essenciais de acesso e interação com seu cardápio.' }
     ]
   },
@@ -31,7 +31,7 @@ export const PLAN_DETAILS: Record<string, PlanDetail> = {
     highlights: [
       { icon: 'qr', title: 'QR com a sua identidade', description: 'Personalize a aparência do QR Code, incluindo a logo, e use o material no seu estabelecimento.' },
       { icon: 'analytics', title: 'Uma visão mais completa', description: 'Compare períodos e explore origens dos acessos, categorias e tendências de produtos.' },
-      { icon: 'video', title: 'Mais espaço para apresentar', description: 'Amplie seu catálogo e use mais vídeos. Todos os templates também estão incluídos.' }
+      { icon: 'MEDIUM', title: 'Mais espaço para o catálogo', description: 'Organize até 85 produtos em 25 categorias, com acesso a todos os templates.' }
     ]
   },
   PRO: {
@@ -40,7 +40,7 @@ export const PLAN_DETAILS: Record<string, PlanDetail> = {
     highlights: [
       { icon: 'analytics', title: 'Detalhes por QR Code', description: 'Explore os resultados dos seus QR Codes para entender como cada ponto de acesso participa do cardápio.' },
       { icon: 'export', title: 'Dados que acompanham você', description: 'Exporte relatórios em CSV para continuar suas análises fora do painel.' },
-      { icon: 'PRO', title: 'A maior capacidade', description: 'Mais produtos, categorias e vídeos, com todos os templates e QR Code personalizado incluídos.' }
+      { icon: 'PRO', title: 'A maior capacidade', description: 'Mais produtos e categorias, com todos os templates e QR Code personalizado incluídos.' }
     ]
   }
 };

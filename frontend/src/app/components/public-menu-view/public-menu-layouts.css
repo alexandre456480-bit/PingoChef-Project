@@ -9,8 +9,6 @@
   gap: var(--layout-gap);
   padding-top: calc(66px + env(safe-area-inset-top, 0px));
 }
-.menu-viewport[data-template][data-menu-layout]:not(:where([data-menu-layout="compact-menu"])) .menu-main-shell:has(> .search-drawer) .showcase-scrollable { padding-top: 12px; }
-.menu-viewport[data-template][data-menu-layout]:not(:where([data-menu-layout="compact-menu"])) .search-drawer { padding-top: calc(65px + env(safe-area-inset-top, 0px)); }
 .menu-viewport[data-template][data-menu-layout]:not(:where([data-menu-layout="compact-menu"])) :is(.floating-controls-capsule, app-social-menu) {
   top: calc(10px + env(safe-area-inset-top, 0px));
 }
@@ -95,18 +93,6 @@
 .menu-viewport[data-template][data-menu-layout]:not(:where([data-menu-layout="compact-menu"])) .pricing-box { white-space: normal; overflow: visible; }
 .menu-viewport[data-template][data-menu-layout]:not(:where([data-menu-layout="compact-menu"])) .btn-view-item { min-width: 44px; min-height: 44px; }
 
-/* Keep the frames and ornaments sized to the available space in a selected layout. */
-.menu-viewport[data-template="japanese-izakaya"][data-menu-layout] {
-  --layout-hero-inset: 8px;
-  --layout-brand-padding: 25px;
-}
-.menu-viewport[data-template="japanese-izakaya"][data-menu-layout] .template-brand-header::after {
-  height: 100%;
-  background: linear-gradient(var(--izakaya-ink), var(--accent-color));
-  mask-size: 18px 100px, 18px 100px;
-}
-.menu-viewport[data-template="japanese-izakaya"][data-menu-layout] .template-logo-wrap::before { inset: -3px; }
-
 /* Keep the geometry of the simple templates while the theme supplies its finishes. */
 @container (max-width: 480px) {
   .menu-viewport[data-template][data-menu-layout="default"] .showcase-hero-banner { aspect-ratio: 16 / 9; }
@@ -116,6 +102,9 @@
 }
 .menu-viewport[data-template][data-menu-layout="default"] .product-card-photo {
   aspect-ratio: 4 / 5;
+}
+.menu-viewport[data-template][data-menu-layout="arched-cover"] .product-card-photo {
+  align-self: center;
 }
 .menu-viewport[data-template][data-menu-layout="default"] .card-item-desc {
   flex: 0 0 auto;
@@ -169,12 +158,6 @@
   justify-content: center;
   align-items: flex-start;
   gap: 10px;
-}
-.menu-viewport[data-template][data-menu-layout="brand-hero"] .template-brand-copy :is(h2, p) {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
 .menu-viewport[data-template][data-menu-layout="brand-hero"] .product-item-card { min-height: 144px; gap: 0; align-items: stretch; }
 .menu-viewport[data-template][data-menu-layout="brand-hero"] .product-card-photo { height: 100%; aspect-ratio: auto; align-self: stretch; }
@@ -276,16 +259,3 @@
 }
 .menu-viewport[data-template][data-menu-layout="signature-cover"] .category-nav-pill { min-height: 56px; }
 .menu-viewport[data-template][data-menu-layout="signature-cover"] .product-item-card { min-height: 148px; }
-
-/* Put the Fiesta sign below the overlapping logo so the two cover cuts stay visible. */
-.menu-viewport[data-template="mexican-fiesta"]:is([data-menu-layout="arched-cover"], [data-menu-layout="signature-cover"]) .template-brand-header {
-  background: none; border: 0; box-shadow: none;
-}
-.menu-viewport[data-template="mexican-fiesta"]:is([data-menu-layout="arched-cover"], [data-menu-layout="signature-cover"]) .template-brand-copy {
-  max-width: min(100%, 320px);
-  padding: 8px 14px;
-  background: var(--fiesta-wood);
-  border: 3px double var(--fiesta-edge);
-  border-radius: 12px 8px 14px 10px;
-  box-shadow: var(--fiesta-shadow);
-}

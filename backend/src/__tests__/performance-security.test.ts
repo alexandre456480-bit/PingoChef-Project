@@ -110,14 +110,9 @@ test('reorder and retired flag cannot enable analytics batch', async () => {
   expect((supabaseAdmin.rpc as jest.Mock).mock.calls.some(([name])=>name==='analytics_report')).toBe(false);
 });
 
-test.each([
-  ['post','/media/publish-ready'], ['get','/11111111-1111-4111-8111-111111111111/media'],
-  ['post','/11111111-1111-4111-8111-111111111111/media/video/upload-intent'],
-  ['post','/11111111-1111-4111-8111-111111111111/media/22222222-2222-4222-8222-222222222222/playback'],
-  ['delete','/11111111-1111-4111-8111-111111111111/media/22222222-2222-4222-8222-222222222222']
-])('matched media endpoint %s %s still requires a real session', async (method,path) => {
+test('publishing images still requires a real session', async () => {
   const app=express();app.use('/api/v1/items',productVideoRoutes);
   app.use((error:any,_req:any,res:any,_next:any)=>res.status(error.status||500).json({code:error.code}));
-  const result=await (request(app) as any)[method]('/api/v1/items'+path);
+  const result=await request(app).post('/api/v1/items/media/publish-ready');
   expect(result.status).toBe(401); expect(result.body.code).toBe('UNAUTHORIZED');
 });

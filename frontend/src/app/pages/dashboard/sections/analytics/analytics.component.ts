@@ -16,7 +16,7 @@ import {
 import { AnalyticsChartComponent } from './analytics-chart.component';
 import { AnalyticsIcon, AnalyticsIconComponent } from './analytics-icon.component';
 
-type AnalyticsFocus = 'all' | AnalyticsMetric | 'likes' | 'categories' | 'sources' | 'qr';
+type AnalyticsFocus = 'all' | AnalyticsMetric | 'likes' | 'categories' | 'sources' | 'qr' | 'suggestions' | 'orders';
 interface Kpi {
   key: AnalyticsMetric | 'likes';
   name: string;
@@ -67,7 +67,7 @@ export class AnalyticsComponent implements OnInit {
   focus = signal<AnalyticsFocus>('all');
   metric = computed<AnalyticsMetric>(() => {
     const focus = this.focus();
-    return focus === 'visitors' || focus === 'productViews' || focus === 'videoPlays'
+    return focus === 'visitors' || focus === 'productViews'
       ? focus
       : 'menuViews';
   });
@@ -77,7 +77,8 @@ export class AnalyticsComponent implements OnInit {
     { value: 'visitors', label: 'Visitantes' },
     { value: 'productViews', label: 'Produtos visualizados' },
     { value: 'likes', label: 'Produtos curtidos' },
-    { value: 'videoPlays', label: 'Vídeos' },
+    { value: 'suggestions', label: 'Sugestões no carrinho' },
+    { value: 'orders', label: 'Cliques em pedido' },
     { value: 'categories', label: 'Categorias', advanced: true },
     { value: 'sources', label: 'Origens dos acessos', advanced: true },
     { value: 'qr', label: 'Tráfego por QR', advanced: true },
@@ -105,13 +106,6 @@ export class AnalyticsComponent implements OnInit {
       definition:
         'Aberturas do detalhe de um produto. Cada produto conta uma vez por navegação, mesmo quando reaberto.',
     },
-    {
-      key: 'videoPlays',
-      icon: 'video',
-      name: 'Reproduções de vídeo',
-      definition:
-        'Reproduções que realmente começaram no player. Pausar e continuar conta uma vez; uma nova reprodução iniciada conta novamente.',
-    },
   ];
   visibleKpis = computed<Kpi[]>(() =>
     this.focus() === 'all'
@@ -138,7 +132,7 @@ export class AnalyticsComponent implements OnInit {
       { metric: 'likes', title: 'Produtos mais curtidos', focus: 'likes', icon: 'heart' as const },
     ].filter((p) => this.shown(p.focus as AnalyticsFocus)),
   );
-  showTimeline = computed(() => this.shown('menuViews', 'visitors', 'productViews', 'videoPlays'));
+  showTimeline = computed(() => this.shown('menuViews', 'visitors', 'productViews'));
   sourcePoints = computed(() =>
     (this.report()?.sources || []).map((r) => ({ label: this.sourceName(r.name), value: r.value })),
   );
@@ -198,25 +192,6 @@ export class AnalyticsComponent implements OnInit {
           },
         ];
       }
-      if (focus === 'videoPlays')
-        return [
-          {
-            icon: 'video',
-            title: 'Reproduções iniciadas',
-            value: number(data.summary.videoPlays),
-            detail: 'Reproduções que realmente começaram no player.',
-          },
-          ...(this.options()?.advanced
-            ? [
-                {
-                  icon: 'chart' as const,
-                  title: 'Vídeos assistidos até o fim',
-                  value: number(data.summary.video100 || 0),
-                  detail: 'Conclusões registradas, sem contar avanços na posição do vídeo.',
-                },
-              ]
-            : []),
-        ];
       if (focus === 'categories') {
         const top = data.categories?.rows[0];
         return [

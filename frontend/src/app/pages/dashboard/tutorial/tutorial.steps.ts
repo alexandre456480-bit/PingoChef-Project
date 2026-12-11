@@ -1,6 +1,6 @@
 import type { ActiveSection } from '../components/sidebar/sidebar.component';
 
-export interface TutorialContext { qr: boolean; analytics: boolean; video: boolean; categories: boolean; mobile: boolean }
+export interface TutorialContext { qr: boolean; analytics: boolean; categories: boolean; mobile: boolean }
 export interface TutorialStep {
   id: string;
   section: ActiveSection;
@@ -10,57 +10,51 @@ export interface TutorialStep {
   note?: string;
   mascot: 1 | 2 | 3 | 4;
   placement?: 'bottom' | 'top' | 'right' | 'left';
-  prepare?: 'navigation' | 'subcategory' | 'preview' | 'resources';
+  prepare?: 'subcategory' | 'preview' | 'resources';
   condition?: (context: TutorialContext) => boolean;
 }
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
-  { id: 'welcome', section: 'dashboard', title: 'Bem-vindo ao PingoChef! 👋', mascot: 1,
-    description: 'Vou te mostrar como criar, personalizar e publicar seu cardápio. Um passo de cada vez, do seu jeito.',
-    note: 'Você pode pular agora e rever o guia em Configurações → Conta → Tutorial.' },
+  { id: 'welcome', section: 'dashboard', title: 'Bem-vindo ao PingoChef!', mascot: 1,
+    description: 'Veja onde editar seus produtos, personalizar o visual e publicar seu cardápio. Se você acabou de passar pelos Primeiros passos, pode continuar com o que já montou.',
+    note: 'Você pode rever o guia em Configurações → Central de ajuda → Reiniciar tutorial.' },
   { id: 'home', section: 'dashboard', target: 'home', title: 'Tudo começa por aqui', mascot: 2,
-    description: 'No Início você acompanha o estado do cardápio, uso do plano, saúde, desempenho disponível e próximos passos. Os atalhos Criar produto e Criar categoria levam à seção Menu.' },
-  { id: 'company-nav', section: 'dashboard', target: 'nav-empresa', prepare: 'navigation', placement: 'right',
-    title: 'Primeiro, a sua marca', mascot: 2, description: 'Empresa reúne a identidade do estabelecimento. No próximo passo, vamos conhecer essa área.' },
+    description: 'No Início, confira se seu cardápio está online, o uso do plano e o que falta para concluir a configuração. Use as Ações rápidas para acessar as principais áreas.' },
   { id: 'company', section: 'empresa', target: 'company', title: 'Apresente seu estabelecimento', mascot: 2,
-    description: 'Configure logo, nome, endereço público, descrição do negócio e o fundo da página de entrada. Um endereço fácil de lembrar ajuda a compartilhar seu cardápio.' },
+    description: 'Abra os grupos de Empresa para editar logo, dados, redes sociais e a tela de boas-vindas. Em Pedidos, configure o WhatsApp ou outro destino disponível para receber pedidos.' },
   { id: 'company-save', section: 'empresa', target: 'company-save', title: 'Salve os dados da empresa', mascot: 3,
-    description: 'Depois de editar, use Salvar e Sincronizar. A descrição do negócio fica nesta área; a mensagem de apresentação do início é configurada separadamente em Design.',
-    note: 'Durante o guia, vamos apenas conhecer os controles. Nenhum dado será salvo automaticamente.' },
+    description: 'Use Salvar e Sincronizar para guardar os dados da empresa. Quando quiser mostrar essas mudanças aos clientes, clique em Publicar Cardápio.' },
   { id: 'categories', section: 'menu', target: 'new-category', title: 'Organize por categorias', mascot: 2,
-    description: 'Comece em Nova Categoria. Escolha um nome, ícone do catálogo ou imagem e o formato de exibição. Depois salve para organizar seus produtos em grupos.' },
+    description: 'Em Nova Categoria, escolha nome, ícone ou imagem e formato de exibição. Use Organizar para mudar a ordem e o ícone de olho para ocultar ou mostrar uma categoria junto com seus produtos.' },
   { id: 'subcategories', section: 'menu', prepare: 'subcategory', target: ctx => ctx.categories ? 'subcategories' : undefined,
     title: 'Um pouco mais de organização', mascot: 2,
-    description: 'Depois de criar e selecionar uma categoria, você pode adicionar subcategorias como Tradicionais, Especiais ou Combos. Também pode renomear e ordenar esses grupos.' },
+    description: 'Selecione uma categoria para criar grupos menores. Por exemplo, em Bebidas você pode separar Cervejas e Sem álcool.' },
   { id: 'products', section: 'menu', target: 'new-product', title: 'Dê vida ao seu cardápio', mascot: 2,
-    description: 'Em Novo Produto, cadastre nome, descrição, preço, foto, categoria e subcategoria. Há preço promocional e destaques: Padrão, Promoção, +Curtidos, Prato Chefe, Combo e Mais Vendido. Após salvar, você também pode pausar a disponibilidade.',
-    note: 'Os destaques são classificações escolhidas por você. +Curtidos não é o contador real de curtidas dos clientes.' },
-  { id: 'videos', section: 'menu', condition: ctx => ctx.video, title: 'Seu produto em movimento', mascot: 3,
-    description: 'Crie e salve o produto primeiro. Depois, abra Editar para adicionar um vídeo MP4, MOV ou WebM de até 15 segundos e 50 MB. Escolha horizontal 16:9 ou vertical 9:16.',
-    note: 'Aguarde o processamento terminar antes de publicar. Vídeos são opcionais e seguem os limites do plano.' },
-  { id: 'design-nav', section: 'menu', target: 'nav-design', prepare: 'navigation', placement: 'right', title: 'Agora, o visual', mascot: 2,
-    description: 'Design reúne as opções para deixar o cardápio com a identidade da sua marca. Vamos conhecer os principais grupos.' },
+    description: 'Em Novo Produto, abra os grupos para preencher dados, preços, foto e destaque. Use Sabores e opções para oferecer variações com preço próprio, se precisar.',
+    note: 'Na lista, arraste pelos seis pontos para reorganizar os produtos ou use Excluir vários para selecionar itens.' },
   { id: 'design', section: 'design', target: 'design', title: 'Personalize cada detalhe', mascot: 2,
-    description: 'Explore Temas, Estilos, Paleta de Cores, Tipografia, Blocos da Página, Ícones da Página Inicial, Recursos, Descrição de Apresentação e Banners. Abra cada grupo para configurar e acompanhe o resultado na prévia.' },
+    description: 'Abra Template. O tema define o visual e o estilo organiza a posição e o formato dos elementos. Confira as combinações na prévia. A publicação de templates temáticos depende do plano.',
+    note: 'Para montar o Início, ajuste os Blocos da Página, a descrição de apresentação e os Banners da Hero Section.' },
   { id: 'design-save', section: 'design', target: 'design-save', title: 'Guarde suas escolhas', mascot: 3,
-    description: 'As mudanças de Design ficam em edição até você salvá-las. Salvar Alterações grava a configuração; Descartar volta ao último estado salvo.' },
+    description: 'Use Salvar Alterações (Salvar e Sincronizar no celular) para guardar o Design. O público continua vendo a última versão publicada.' },
   { id: 'preview', section: 'design', prepare: 'preview', target: ctx => ctx.mobile ? 'preview-mobile' : 'preview-desktop', placement: 'left',
     title: 'Veja com os olhos do cliente', mascot: 2,
-    description: 'Use o Preview ao Vivo para conferir como o cardápio ficará para seus clientes. Em telas menores, o botão com ícone de celular abre a prévia.' },
+    description: 'Confira o rascunho na prévia. Em telas menores, abra pelo ícone de celular. Se o cardápio já está online, use Desligar cardápio na prévia para suspender o acesso até publicar de novo.' },
   { id: 'resources', section: 'design', target: 'resources', prepare: 'resources', title: 'Escolha a experiência', mascot: 3,
-    description: 'Curtidas permitem a interação real dos consumidores. O carrinho ajuda a selecionar produtos, quantidades e consultar o total.',
-    note: 'O carrinho funciona como uma lista de intenção: ele não envia pedidos ao estabelecimento.' },
+    description: 'Em Recursos, configure Curtidas, Carrinho e Sugestões no carrinho. Para indicar complementos, edite um produto salvo e abra Sugestões para acompanhar.',
+    note: 'Com o WhatsApp configurado em Empresa → Pedidos, o cliente pode enviar o pedido a partir do carrinho.' },
   { id: 'publish', section: 'design', target: 'publish-menu', title: 'Pronto para publicar?', mascot: 3,
-    description: 'Publicar salva o design atual, publica as mídias prontas e coloca o cardápio online. É a conclusão da configuração inicial.',
-    note: 'Empresa, categorias e produtos têm salvamentos próprios. Em um cardápio já publicado, alterações salvas podem refletir no público. Este guia não executa a publicação.' },
-  { id: 'link', section: 'dashboard', target: 'menu-link', title: 'Compartilhe seu endereço', mascot: 2,
-    description: 'Depois de publicar, compartilhe o endereço com seus clientes. Copiar link leva o endereço para a área de transferência; Abrir cardápio permite conferir a versão pública.' },
+    description: 'Clique em Publicar Cardápio para colocar a versão atual no ar. Depois de editar Empresa, Menu ou Design, publique novamente para que seus clientes vejam as mudanças.',
+    note: 'Se ficarem alterações pendentes, o painel lembra você de publicar.' },
+  { id: 'link', section: 'dashboard', target: 'menu-link', title: 'Compartilhe seu cardápio', mascot: 2,
+    description: 'Depois de publicar, vá a Início → Ações rápidas para copiar o link ou abrir o cardápio e conferir a versão que seus clientes veem.' },
   { id: 'qr', section: 'qr', target: 'qr', condition: ctx => ctx.qr, title: 'Seu cardápio em cada mesa', mascot: 2,
     description: 'Crie um QR Code, personalize conforme o plano, salve, baixe em PNG ou SVG e teste a leitura no celular antes de imprimir.',
     note: 'A prévia e os downloads representam a versão salva. Atualize as mudanças antes de baixar. O cardápio precisa estar publicado para o QR funcionar publicamente.' },
   { id: 'analytics', section: 'analytics', target: 'analytics', condition: ctx => ctx.analytics,
     title: 'Aprenda com seus clientes', mascot: 3,
-    description: 'Acompanhe acessos, visitantes, produtos, curtidas, vídeos e as métricas disponíveis no seu plano. Escolha um período e aplique filtros para entender o interesse pelo cardápio.' },
-  { id: 'finish', section: 'dashboard', title: 'Seu PingoChef está pronto! 🎉', mascot: 4,
-    description: 'Agora você já sabe criar, personalizar, publicar e acompanhar seu cardápio. Vamos colocar essas ideias em prática?',
-    note: 'Você pode rever este guia a qualquer momento em Configurações → Conta → Tutorial.' },
+    description: 'Escolha um período e use os filtros para acompanhar as métricas do seu plano, como acessos e produtos mais vistos. As estatísticas de navegação dependem da autorização dos visitantes.',
+    note: 'Se você oferece sugestões ou pedidos, confira também os cliques nesses recursos quando as métricas estiverem disponíveis.' },
+  { id: 'finish', section: 'dashboard', title: 'Tudo pronto para começar!', mascot: 4,
+    description: 'Confira como ficou na prévia, publique quando estiver pronto e compartilhe o link com seus clientes.',
+    note: 'Para rever o guia, vá a Configurações → Central de ajuda → Reiniciar tutorial.' },
 ];

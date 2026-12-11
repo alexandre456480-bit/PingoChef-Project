@@ -1,4 +1,5 @@
-import { Component, ElementRef, HostListener, Input, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { SocialLink, safeSocialLinks, socialLabel } from '../../models/social-links';
 import { SocialIconComponent } from '../social-icon/social-icon.component';
 
@@ -6,15 +7,15 @@ let menuId = 0;
 @Component({
   selector: 'app-social-menu',
   standalone: true,
-  imports: [SocialIconComponent],
+  imports: [SocialIconComponent, RouterLink],
   host: { '[class.pixel]': 'pixel' },
   template: `
-    @if (safeLinks.length) {
+    @if (safeLinks.length || privacySlug) {
       <button
         #trigger
         type="button"
         class="trigger"
-        aria-label="Redes sociais e canais de pedido"
+        [attr.aria-label]="privacySlug ? 'Informações do cardápio' : 'Redes sociais e canais de pedido'"
         [attr.aria-expanded]="open"
         [attr.aria-controls]="id"
         (click)="open = !open"
@@ -33,8 +34,8 @@ let menuId = 0;
         </svg>
       </button>
       @if (open) {
-        <nav [id]="id" aria-label="Redes sociais e canais de pedido">
-          <span class="title">Encontre-nos também</span>
+        <nav [id]="id" aria-label="Informações do cardápio">
+          @if (safeLinks.length) { <span class="title">Encontre-nos também</span> }
           @for (link of safeLinks; track $index) {
             <a
               [href]="link.url"
@@ -57,6 +58,14 @@ let menuId = 0;
               </svg>
             </a>
           }
+          @if (privacySlug) {
+            <details class="privacy-links">
+              <summary>Privacidades</summary>
+              <button class="privacy-action" type="button" (click)="openPrivacy()">Privacidade e cookies</button>
+              <a [routerLink]="['/m', privacySlug, 'privacidade']">Política de privacidade</a>
+              <a href="mailto:pingochefcardapio@gmail.com">Contato de privacidade</a>
+            </details>
+          }
         </nav>
       }
     }
@@ -78,10 +87,10 @@ let menuId = 0;
         height: 44px;
         padding: 0;
         box-sizing: border-box;
-        border: 1px solid var(--social-edge, color-mix(in srgb, var(--text-primary) 24%, transparent));
+        border: var(--social-trigger-border, 1px solid var(--social-edge, color-mix(in srgb, var(--text-primary) 24%, transparent)));
         border-radius: var(--social-trigger-radius, 50%);
-        background: var(--social-surface, var(--surface-color));
-        color: inherit;
+        background: var(--social-trigger-background, var(--social-surface, var(--surface-color)));
+        color: var(--social-trigger-color, inherit);
         box-shadow: var(--social-trigger-shadow, 0 4px 18px #0002);
         backdrop-filter: blur(16px);
         cursor: pointer;
@@ -108,7 +117,7 @@ let menuId = 0;
         font-size: 12px;
         padding: 5px 10px 9px;
       }
-      a {
+      a, .privacy-action {
         display: flex;
         align-items: center;
         gap: 10px;
@@ -121,6 +130,22 @@ let menuId = 0;
         font-size: 14px;
         line-height: 1.4;
       }
+      .privacy-action { width: 100%; border: 0; background: transparent; text-align: start; font: inherit; cursor: pointer; }
+      .privacy-links summary {
+        padding: 12px 9px;
+        min-height: 44px;
+        box-sizing: border-box;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .privacy-links summary:hover {
+        background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+      }
+      .privacy-links[open] > :not(summary) {
+        padding-inline-start: 22px;
+      }
       a span {
         flex: 1;
         overflow-wrap: anywhere;
@@ -129,7 +154,7 @@ let menuId = 0;
         flex-shrink: 0;
         opacity: 0.85;
       }
-      a:hover {
+      a:hover, .privacy-action:hover {
         background: color-mix(in srgb, var(--primary-color) 12%, transparent);
       }
       .trigger:hover,
@@ -137,6 +162,7 @@ let menuId = 0;
         border-color: var(--primary-color);
       }
       button:focus-visible,
+      summary:focus-visible,
       a:focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: 3px;
@@ -169,6 +195,8 @@ let menuId = 0;
   ],
 })
 export class SocialMenuComponent {
+  @Input() privacySlug: string | null = null;
+  @Output() readonly privacySettings = new EventEmitter<HTMLElement>();
   @Input() links: SocialLink[] = [];
   @Input() pixel = false;
   @ViewChild('trigger') trigger?: ElementRef<HTMLButtonElement>;
@@ -179,6 +207,10 @@ export class SocialMenuComponent {
     return safeSocialLinks(this.links);
   }
   constructor(private element: ElementRef<HTMLElement>) {}
+  openPrivacy(): void {
+    this.open = false;
+    if (this.trigger) this.privacySettings.emit(this.trigger.nativeElement);
+  }
   @HostListener('document:click', ['$event']) closeOutside(event: Event): void {
     if (this.open && !this.element.nativeElement.contains(event.target as Node)) this.open = false;
   }

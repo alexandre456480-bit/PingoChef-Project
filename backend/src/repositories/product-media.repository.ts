@@ -299,6 +299,7 @@ export class SupabaseProductMediaRepository implements ProductMediaRepository {
       .from('product_media')
       .update({ is_published: true, updated_at: new Date().toISOString() })
       .eq('business_id', businessId)
+      .eq('media_type', 'image')
       .eq('status', 'ready')
       .eq('is_published', false)
       .select('id');

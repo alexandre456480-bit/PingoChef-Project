@@ -28,6 +28,12 @@ export class AuthService {
     const { invitationCode, ...body } = data;
     return this.http.post(`${this.apiUrl}/register`, { ...body, ...(invitationCode?.trim() ? { invitationCode: invitationCode.trim() } : {}) });
   }
+  registrationStatus() {
+    return this.http.get<{ data: { privateBeta: boolean } }>(`${this.apiUrl}/registration-status`);
+  }
+  validateInvitation(code: string) {
+    return this.http.post<{ data: { valid: boolean } }>(`${this.apiUrl}/invites/validate`, { code });
+  }
   login(data: LoginRequest): Observable<any> {
     this.removeLegacyStorage();
     return this.http.post(`${this.apiUrl}/login`, data).pipe(tap((res: any) => this.state.accept(res.data)));
@@ -74,7 +80,7 @@ export class AuthService {
           this.account.update(account => account ? {
             ...account,
             isPublished: published,
-            ...(published ? { hasUnpublishedChanges: false } : {}),
+            ...(published ? { hasUnpublishedChanges: false, publicationBlockedByPlan: false } : {}),
           } : account);
         }
       }),

@@ -5,8 +5,13 @@ import { requireOwnerOrigin, ownerLogin, ownerRegister, ownerMe, ownerLogout, ow
 import rateLimit from 'express-rate-limit';
 import { ownerPlans, ownerCreatePlanIntent, ownerReadPlanIntent, ownerChangePassword, ownerDeleteAccount } from '../controllers/owner-commercial.controller';
 import { ownerOrigins } from '../services/owner-session.service';
+import { registrationStatus, validateBetaInvitation } from '../controllers/owner-auth.controller';
+import { sharedRateLimit } from '../middleware/shared-rate-limit.middleware';
 
 const router = Router();
+router.get('/registration-status', sharedRateLimit('beta-status', 45), registrationStatus);
+router.post('/invites/validate', requireOwnerOrigin, sharedRateLimit('beta-invite-check', 5, 900),
+  sharedRateLimit('beta-invite-check-global', 120, 900, () => 'all'), validateBetaInvitation);
 router.get('/plans', ownerPlans);
 router.post('/plan-intents', rateLimit({ windowMs: 30*60*1000, limit: 20, standardHeaders: true, legacyHeaders: false }), requireOwnerOrigin, ownerCreatePlanIntent);
 router.get('/plan-intents/:id', rateLimit({ windowMs: 15*60*1000, limit: 60, standardHeaders: true, legacyHeaders: false }), ownerReadPlanIntent);

@@ -157,18 +157,6 @@ export const helpSections: HelpSection[] = [
         result: "O enquadramento escolhido aparece no cardápio.",
       },
       {
-        id: "videos-produtos",
-        title: "Adicionar ou trocar um vídeo",
-        location: "Painel → Menu → Editar produto",
-        steps: [
-          "Escolha o vídeo nos controles de mídia do produto.",
-          "Aguarde o envio e o processamento.",
-          "Confira a reprodução antes de compartilhar o cardápio.",
-        ],
-        result: "A substituição fica pronta após o processamento.",
-        note: "O envio de vídeo e a quantidade disponível dependem do plano.",
-      },
-      {
         id: "complementos",
         title: "Escolher complementos para o carrinho",
         location: "Painel → Menu → Editar produto → Sugestões para acompanhar",
@@ -452,7 +440,7 @@ export const helpSections: HelpSection[] = [
           "Ao importar, selecione o arquivo e confira o resumo e o tipo de importação.",
           "Revise o resultado antes de publicar.",
         ],
-        result: "A importação completa pode substituir o catálogo. Exporte uma cópia antes se precisar preservar o conteúdo atual. Vídeos ficam fora do arquivo.",
+        result: "A importação completa pode substituir o catálogo. Exporte uma cópia antes se precisar preservar o conteúdo atual.",
       },
       {
         id: "suporte-sugestoes",

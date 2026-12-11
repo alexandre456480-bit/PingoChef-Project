@@ -282,6 +282,7 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   key: 'tropical-bamboo',
   name: 'Tropical',
   category: 'thematic',
+  supportsLayouts: true,
   description: 'Banner de fundo com logo e nome em uma placa pendurada, acabamento de madeira na base e categorias em pequenas placas. Folhas e ondas acompanham sua paleta.',
   idealFor: 'Uma vitrine com clima tropical e a identidade da sua marca.',
   heroRatio: '16 / 9',

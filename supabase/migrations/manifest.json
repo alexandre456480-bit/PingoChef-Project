@@ -302,5 +302,37 @@
   {
     "file": "20261201020000_owner_session_policy.sql",
     "sha256": "e44353fc44b4af34155ac6b233d4f16a94365061ec590970865b827dbedc8516"
+  },
+  {
+    "file": "20261209000000_public_menu_privacy.sql",
+    "sha256": "c013d7dc2ec06c18d4a878fa8faa95fc25085f19089aa652329d1fd164ea9890"
+  },
+  {
+    "file": "20261209010000_analytics_menu_actions.sql",
+    "sha256": "bfd961c9a70d424096761725f96904c5f373d105efff3518a2e904737fb61916"
+  },
+  {
+    "file": "20261209020000_private_beta.sql",
+    "sha256": "c73c03b5eb3c612fe5cd7a5df88008f22cabd43d373bc75eb366a2b7853356ae"
+  },
+  {
+    "file": "20261209030000_uniform_invite_rejection.sql",
+    "sha256": "5128fdbee783f3b73f2443a84ffb6c01015877bee68b556b5d10e40ec86502a6"
+  },
+  {
+    "file": "20261210000000_owner_first_setup.sql",
+    "sha256": "1a5497f73b9bf3316f8e8440c343ceea12014c7d117bf9e23b78564992d817d1"
+  },
+  {
+    "file": "20261210010000_invitation_plan_access.sql",
+    "sha256": "264d6f08af8eacc318273239f306f5fdab57b5dc7e089d0ad950f5fc2beb6c22"
+  },
+  {
+    "file": "20261210020000_enforce_menu_publication_capacity.sql",
+    "sha256": "8e597ccabf3b548ba06810197d1dbf38a87fe04a8a2b58316f847b38db6ef473"
+  },
+  {
+    "file": "20261210030000_allow_skipping_owner_setup_steps.sql",
+    "sha256": "23015b430a83d24424b952cae9eb8cbff6539dd5d238f3848a95eb550c23fdb4"
   }
 ]

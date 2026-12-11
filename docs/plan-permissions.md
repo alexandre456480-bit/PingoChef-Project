@@ -1,15 +1,15 @@
 # Planos e publicação
 
-| Plano | Preço mensal apresentado | Vídeos | Templates publicados |
-|---|---:|---:|---|
-| Free | Gratuito | 0 | Simples |
-| Basic | R$ 34,90 | 5 | Todos |
-| Medium | R$ 49,90 | 15 | Todos |
-| Pro | R$ 84,90 | 30 | Todos |
+| Plano | Preço mensal apresentado | Templates publicados |
+|---|---:|---|
+| Free | Gratuito | Simples |
+| Basic | R$ 34,90 | Todos |
+| Medium | R$ 49,90 | Todos |
+| Pro | R$ 69,90 | Todos |
 
 Os limites de produtos, categorias, analytics e QR permanecem iguais. Os preços apresentados vêm do catálogo da API em `owner-commercial.controller.ts`. A contratação online continua indisponível; os planos pagos oferecem contato com o atendimento, sem criar checkout ou assinatura fictícia.
 
-Aplicar `20261104020000_update_plan_permissions.sql` antes de disponibilizar a API e o frontend atualizados. A migração atualiza as permissões existentes e adiciona `THEMATIC_TEMPLATES`. Reservas de vídeo continuam usando a capacidade transacional do banco. Nenhum vídeo ou personalização existente é apagado ao mudar de plano; o limite impede novos uploads e substituições quando não há capacidade.
+A migração `20261104020000_update_plan_permissions.sql` configura as permissões de templates. Durante o MVP, vídeos de produto ficam fora da oferta de todos os planos. A API não oferece envio ou reprodução, e os arquivos existentes e permissões internas permanecem disponíveis para manutenção. A alteração do catálogo comercial utiliza os valores da API.
 
 O Free pode selecionar, personalizar, salvar, importar e pré-visualizar temas. A publicação exige Basic ou superior e apresenta um aviso com acesso aos planos. A RPC de publicação valida a empresa e a permissão sob o bloqueio de capacidade existente. A API pública também verifica a permissão: salvar ou importar um tema em um Free já publicado não contorna a restrição. Nesse caso, a apresentação pública usa o template Padrão, preservando a seleção para o preview e as cores, fontes, imagens e conteúdo do cliente. Imersão e Vidro Líquido são simples.
 

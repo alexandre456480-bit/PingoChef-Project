@@ -100,7 +100,7 @@ export class DashboardHomeComponent implements OnInit, OnChanges {
   );
   readonly totalItems = computed(() => this.menu.items().length);
   readonly totalCategories = computed(() => this.menu.categories().length);
-  readonly published = computed(() => this.auth.account()?.isPublished === true);
+  readonly published = computed(() => this.auth.account()?.isPublished === true && !this.auth.account()?.publicationBlockedByPlan);
   readonly publicLink = computed(() => {
     const slug = this.auth.account()?.publishedSlug ?? this.auth.currentBusiness()?.slug;
     return slug ? buildPublicMenuUrl(slug) : null;
@@ -116,11 +116,6 @@ export class DashboardHomeComponent implements OnInit, OnChanges {
   );
   readonly descriptionCount = computed(
     () => this.menu.items().filter((item) => !!item.description?.trim()).length,
-  );
-  readonly videoProductCount = computed(
-    () =>
-      this.menu.items().filter((item) => item.media?.some((media) => media.mediaType === 'video'))
-        .length,
   );
   readonly missingPhotos = computed(() => this.totalItems() - this.photoCount());
   readonly productPhotos = computed(() =>
@@ -160,7 +155,6 @@ export class DashboardHomeComponent implements OnInit, OnChanges {
 
   // Eight equally weighted checks: the six onboarding checks above plus photo and
   // description coverage (0..1 each). Empty catalogs receive zero coverage.
-  // Videos are optional enrichment and never penalize plans without video access.
   readonly healthScore = computed(() => {
     const count = this.totalItems();
     const coverage = count > 0 ? (this.photoCount() + this.descriptionCount()) / count : 0;
@@ -178,12 +172,6 @@ export class DashboardHomeComponent implements OnInit, OnChanges {
       value: this.coverageLabel(this.descriptionCount()),
       done: this.totalItems() > 0 && this.descriptionCount() === this.totalItems(),
       optional: false,
-    },
-    {
-      label: 'Produtos com vídeo',
-      value: `${this.videoProductCount()} · opcional`,
-      done: this.videoProductCount() > 0,
-      optional: true,
     },
     {
       label: 'Cardápio publicado',
@@ -267,7 +255,6 @@ export class DashboardHomeComponent implements OnInit, OnChanges {
       typeof summary.qrEntries === 'number'
         ? { label: 'Acessos via QR', value: summary.qrEntries, tone: 'orange' }
         : { label: 'Visitantes', value: summary.visitors, tone: 'orange' },
-      { label: 'Reproduções de vídeo', value: summary.videoPlays, tone: 'video' },
     ];
   });
   readonly performanceBars = computed(() => {

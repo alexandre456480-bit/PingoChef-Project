@@ -36,6 +36,9 @@ import { AdminApiService } from './admin-api.service';
       }
       @case('subscription'){
         <section class="admin-card admin-detail-card"><h3>Assinatura</h3>@if(data().subscription){<dl><dt>Plano</dt><dd>{{data().plan?.name || data().plan?.code || 'Indisponível'}}</dd><dt>Status</dt><dd>{{data().subscription.status}}</dd><dt>Período atual até</dt><dd>{{data().subscription.current_period_end?(data().subscription.current_period_end|date:'dd/MM/yyyy'):'—'}}</dd><dt>Grace até</dt><dd>{{data().subscription.grace_until?(data().subscription.grace_until|date:'dd/MM/yyyy'):'—'}}</dd></dl>
+          @if (data().invitationPlanEndsAt; as end) {
+            <p>Acesso pelo convite até {{ end | date:'dd/MM/yyyy HH:mm' }}.</p>
+          }
           @if(!data().subscription.provider){<button type="button" class="admin-button" (click)="openAction('plan')">Alterar plano</button>}
           @else{<p class="admin-muted">Esta assinatura é gerenciada pelo provedor de cobrança.</p>}
         }@else{<p>Não há assinatura cadastrada.</p>}</section>

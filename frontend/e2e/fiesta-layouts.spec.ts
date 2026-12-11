@@ -17,20 +17,22 @@ const homeBlocks = ['hero', 'categories'].map((type, position) => ({ id: type, t
 const socialLinks = [{ platform: 'instagram', url: 'https://www.instagram.com/pingochef/' }];
 const business = { id: 'tenant', name: 'Restaurante com nome longo e identidade própria', slug: 'fiesta-layouts', description: 'Receitas artesanais e sabores da casa.', logo_url: logo, social_links: socialLinks };
 
-for (const theme of ['mexican-fiesta', 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'japanese-izakaya', 'rounded-showcase', 'liquid-glass', 'sweet-boutique', 'royal-palace', 'nordic-tavern']) {
+for (const theme of ['mexican-fiesta', 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'japanese-izakaya', 'rounded-showcase', 'liquid-glass', 'sweet-boutique', 'royal-palace', 'nordic-tavern', 'tropical-bamboo']) {
 test(`${theme} keeps the same menu and controls across structural styles`, async ({ page }, info) => {
   let key: string | undefined;
+  let templateKey = theme;
   const coverDecorations = new Set<string>();
-  const hasStyledHome = ['pixel', 'rounded-showcase', 'liquid-glass', 'circuit-tech', 'soft-wave', 'sweet-boutique', 'royal-palace', 'retro-diner', 'nordic-tavern'].includes(theme);
+  const hasStyledHome = ['pixel', 'rounded-showcase', 'liquid-glass', 'circuit-tech', 'soft-wave', 'sweet-boutique', 'royal-palace', 'retro-diner', 'nordic-tavern', 'tropical-bamboo', 'mexican-fiesta'].includes(theme);
+  const compareCover = theme === 'tropical-bamboo' || theme === 'mexican-fiesta';
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort());
   await page.route('**/api/v1/public/**', route => route.fulfill({ json: { success: true, data: {
     business: { ...business, logoUrl: logo, socialLinks, welcomeBgType: 'color' },
-    design: { templateKey: theme, homeBlocks: hasStyledHome
+    design: { templateKey, homeBlocks: hasStyledHome
       ? [...homeBlocks, { id: 'promotion', type: 'promotion', label: 'Promoções', enabled: true, position: 2 }]
       : homeBlocks, fontHeading: 'Oswald', fontBody: 'Inter',
       palette: { key: 'custom', colors }, heroBanners: [logo, logo], customConfig: { layout_style: key, enable_cart: Boolean(key), enable_likes: Boolean(key),
-        ...(theme === 'nordic-tavern' && { intro_card: { enabled: true, title: 'Avisos', description: 'Confira o horário da casa.' } }),
+        ...((compareCover || theme === 'nordic-tavern') && { intro_card: { enabled: true, title: 'Avisos', description: 'Confira o horário da casa.' } }),
         ...(hasStyledHome && { first_block_image: { enabled: true, imageUrl: logo } }) } },
     categories, subcategories, items,
   } } }));
@@ -42,19 +44,64 @@ test(`${theme} keeps the same menu and controls across structural styles`, async
   await open();
   await expect(page.locator('[data-menu-layout]')).toHaveCount(0);
   await expect(page.locator('.cart-capsule-btn')).toHaveCount(0);
+  const coverGeometry = () => page.locator('.showcase-hero-banner').evaluate(cover => {
+    const bounds = cover.getBoundingClientRect();
+    const frame = getComputedStyle(cover);
+    const viewport = cover.closest('.menu-viewport')!.getBoundingClientRect();
+    const rect = (element: Element) => {
+      const box = element.getBoundingClientRect();
+      return [box.left - bounds.left, box.top - bounds.top, box.width, box.height];
+    };
+    const brand = cover.parentElement!.querySelector('.template-brand-header')!;
+    const image = cover.querySelector('.hero-slide-image')!;
+    return {
+      width: bounds.width, height: bounds.height, inset: bounds.left - viewport.left,
+      radius: frame.borderRadius, mask: frame.maskImage, clip: frame.clipPath,
+      track: rect(cover.querySelector('.hero-carousel-track')!),
+      dots: rect(cover.querySelector('.carousel-dots-wrap')!),
+      brand: rect(brand), logo: rect(brand.querySelector('.template-logo')!),
+      logoRadius: getComputedStyle(brand.querySelector('.template-logo')!).borderRadius,
+      image: rect(image), fit: getComputedStyle(image).objectFit,
+    };
+  });
   for (const layout of MENU_LAYOUTS) {
     key = layout.key;
     await page.setViewportSize({ width: 390, height: 844 });
+    let phoneBaseline;
+    let desktopBaseline;
+    if (compareCover) {
+      templateKey = 'default';
+      await open();
+      phoneBaseline = await coverGeometry();
+      await page.setViewportSize({ width: 1280, height: 844 });
+      desktopBaseline = await coverGeometry();
+      templateKey = theme;
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
     await open();
     const viewport = page.locator('.menu-viewport');
-    await expect(viewport).toHaveAttribute('data-template', key === 'compact-menu' ? key : theme);
+    await expect(viewport).toHaveAttribute('data-template', key === 'compact-menu' ? key : compareCover ? 'default' : theme);
     await expect(viewport).toHaveAttribute('data-menu-layout', key);
-    if (key === 'immersive-cover' || key === 'product-gallery' || (theme === 'pixel' && key !== 'compact-menu' && key !== 'default')) await expect(viewport.locator('.template-brand-copy')).toHaveCount(0);
+    if (key === 'brand-hero' || key === 'immersive-cover' || key === 'product-gallery' || (theme === 'pixel' && key !== 'compact-menu' && key !== 'default')) await expect(viewport.locator('.template-brand-copy')).toHaveCount(0);
     else await expect(viewport.locator('.template-brand-copy h2')).toHaveCSS('font-family', /Oswald/);
-    if (key === 'brand-hero') await expect(viewport.locator('.template-brand-copy h2')).toBeHidden();
     await expect(viewport).toHaveCSS('--primary-color', colors.primary);
     const hero = viewport.locator('.showcase-hero-banner');
     await expect(hero).toHaveCSS('aspect-ratio', key === 'default' ? '16 / 9' : key === 'compact-menu' ? '2.5 / 1' : layout.heroRatio);
+    if (theme === 'mexican-fiesta') {
+      await expect(viewport).toHaveAttribute('data-menu-theme', theme);
+      await expect(viewport.locator('.home-first-block-image')).toBeVisible();
+      await expect(viewport.locator('.intro-description-card')).toBeVisible();
+      await expect(viewport.locator('.promo-block .block-title')).toHaveCSS('background-image', /svg/);
+      const papel = await hero.evaluate(el => {
+        const flags = getComputedStyle(el, '::before');
+        return { mask: flags.maskImage, pointerEvents: flags.pointerEvents };
+      });
+      expect(papel).toMatchObject({ mask: expect.stringContaining('data:image/svg+xml'), pointerEvents: 'none' });
+      expect(await coverGeometry(), `${key} cover at 390px`).toEqual(phoneBaseline);
+      await page.setViewportSize({ width: 1280, height: 844 });
+      expect(await coverGeometry(), `${key} cover at 1280px`).toEqual(desktopBaseline);
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
     if (theme === 'pixel') {
       await expect(viewport).toHaveAttribute('data-menu-theme', 'pixel');
       await expect(viewport.locator('.home-first-block-image')).toBeVisible();
@@ -193,7 +240,6 @@ test(`${theme} keeps the same menu and controls across structural styles`, async
       } else {
         await categoryGap.toBeGreaterThanOrEqual(8);
       }
-      if (key === 'brand-hero') await expect(viewport.locator('.template-brand-copy')).toHaveCSS('padding-inline-start', '8px');
       const hardware = await hero.locator('.hero-carousel-track').evaluate(el => getComputedStyle(el, '::after').background);
       expect(hardware).toContain('radial-gradient');
       expect(coverDecorations.has(hardware)).toBe(false);
@@ -204,7 +250,46 @@ test(`${theme} keeps the same menu and controls across structural styles`, async
     );
     if (key === 'arched-cover') await expect(hero).toHaveCSS('border-bottom-left-radius', '50% 20%');
     if (key === 'signature-cover') await expect(hero).toHaveCSS('mask-image', /radial-gradient/);
-    const social = viewport.getByRole('button', { name: 'Redes sociais e canais de pedido' });
+    if (theme === 'tropical-bamboo') {
+      await expect(viewport).toHaveAttribute('data-menu-theme', 'tropical-bamboo');
+      const logoFrame = await viewport.locator('.template-logo-wrap').evaluate(logo => {
+        const menu = logo.closest<HTMLElement>('.menu-viewport')!;
+        const palette = { '--accent-color': '#44abdc', '--primary-color': '#075078',
+          '--secondary-color': '#73bc90' };
+        const paint = (pseudo: string) => getComputedStyle(logo, pseudo).backgroundImage;
+        const original = [paint('::before'), paint('::after')];
+        const previous = Object.keys(palette).map(name => [name, menu.style.getPropertyValue(name)] as const);
+        for (const [name, value] of Object.entries(palette)) menu.style.setProperty(name, value);
+        const recolored = [paint('::before'), paint('::after')];
+        for (const [name, value] of previous) menu.style.setProperty(name, value);
+        return {
+          rim: getComputedStyle(logo, '::before').maskComposite,
+          garnish: getComputedStyle(logo, '::after').maskImage,
+          recolored: recolored.every((layer, index) => layer !== original[index]),
+        };
+      });
+      expect(logoFrame).toMatchObject({ rim: expect.stringContaining('exclude'), garnish: expect.stringContaining('data:image/svg+xml'), recolored: true });
+      await expect(viewport.locator('.intro-description-card')).toBeVisible();
+      await expect(viewport.locator('.home-first-block-image')).toBeVisible();
+      await expect(viewport.locator('.promo-block .block-title')).toHaveCSS('background-image', /svg/);
+      await expect(viewport.locator('.category-nav-pill.active')).toHaveCSS('background-color', 'rgb(139, 21, 40)');
+      const finish = await hero.evaluate(el => {
+        const decoration = getComputedStyle(el, '::after');
+        return { paint: decoration.background, rim: decoration.boxShadow, pointerEvents: decoration.pointerEvents, layer: decoration.zIndex };
+      });
+      expect(finish).toMatchObject({ paint: expect.stringContaining('repeating-linear-gradient'), rim: expect.stringContaining('inset'), pointerEvents: 'none', layer: '2' });
+      if (key === 'signature-cover') {
+        const curve = await hero.evaluate(el => getComputedStyle(el, '::before').maskImage);
+        expect(curve).toContain('radial-gradient');
+      }
+      expect(coverDecorations.has(finish.paint)).toBe(false);
+      coverDecorations.add(finish.paint);
+      expect(await coverGeometry(), `${key} cover at 390px`).toEqual(phoneBaseline);
+      await page.setViewportSize({ width: 1280, height: 844 });
+      expect(await coverGeometry(), `${key} cover at 1280px`).toEqual(desktopBaseline);
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    const social = viewport.getByRole('button', { name: 'Informações do cardápio' });
     await social.click();
     await expect(viewport.getByRole('link', { name: /Instagram/ })).toBeVisible();
     await social.click();
@@ -213,6 +298,20 @@ test(`${theme} keeps the same menu and controls across structural styles`, async
     await page.screenshot({ path: info.outputPath(`${key}.png`) });
     await viewport.getByRole('button', { name: 'Pratos da Casa', exact: true }).click();
     await expect(viewport.locator('.product-item-card')).toHaveCount(3);
+    if (theme === 'tropical-bamboo' && key === 'immersive-cover') {
+      const ties = await viewport.locator('.showcase-hero-banner + .categories-nav-section').evaluate(section =>
+        ['::before', '::after'].map(pseudo => {
+          const tie = getComputedStyle(section, pseudo);
+          return { braid: tie.backgroundImage, transform: tie.transform, pointerEvents: tie.pointerEvents };
+        }),
+      );
+      for (const tie of ties) {
+        expect(tie).toMatchObject({ braid: expect.stringContaining('repeating-linear-gradient'), pointerEvents: 'none' });
+        expect(tie.transform).not.toBe('none');
+      }
+      expect(ties[0].transform).not.toBe(ties[1].transform);
+      await page.screenshot({ path: info.outputPath('tropical-immersive-category-ropes.png') });
+    }
     if (theme === 'retro-diner') {
       await expect(viewport.locator('.section-heading')).toHaveCSS('clip-path', /^polygon/);
       await expect(viewport.locator('.category-nav-pill.active')).toHaveCSS('box-shadow', /inset.+inset/);
@@ -221,8 +320,16 @@ test(`${theme} keeps the same menu and controls across structural styles`, async
       await page.screenshot({ path: info.outputPath(`${key}-catalog.png`) });
     }
     if (key === 'compact-menu') {
-      await expect(viewport.locator('.product-card-photo').first()).toHaveCSS('width', '76px');
-      await expect(viewport.locator('.product-card-photo').first()).toHaveCSS('border-radius', theme === 'pixel' ? '0px' : '50%');
+      const photo = viewport.locator('.product-card-photo').first();
+      await expect(photo).toHaveCSS('border-radius', '50%');
+      const geometry = await photo.evaluate(el => {
+        const frame = el.closest('.product-item-card')!;
+        const { width, height } = el.getBoundingClientRect();
+        return { width, height, curve: parseFloat(getComputedStyle(frame).borderTopLeftRadius) };
+      });
+      expect(geometry.width).toBeGreaterThan(76);
+      expect(geometry.height).toBeCloseTo(geometry.width, 0);
+      expect(geometry.curve).toBeCloseTo(geometry.width / 2 + 1, 0);
     }
     for (const width of theme === 'mexican-fiesta' ? [320, 360, 375, 390, 430, 768, 1280] : [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
@@ -350,9 +457,10 @@ test('style selection previews, discards, saves, reloads and publishes independe
   await expect(preview).toHaveAttribute('data-menu-layout', 'brand-hero');
   await expect(editor.locator('.template-card').filter({ has: page.getByRole('heading', { name: 'Padrão', exact: true }) })).toHaveCount(0);
   await editor.locator('.template-card').filter({ has: page.getByRole('heading', { name: 'Tropical', exact: true }) }).click();
-  await expect(preview).toHaveAttribute('data-template', 'tropical-bamboo');
-  await expect(preview).not.toHaveAttribute('data-menu-layout', 'brand-hero');
-  await expect(editor.locator('[data-layout-option]')).toHaveCount(0);
+  await expect(preview).toHaveAttribute('data-template', 'default');
+  await expect(preview).toHaveAttribute('data-menu-theme', 'tropical-bamboo');
+  await expect(preview).toHaveAttribute('data-menu-layout', 'brand-hero');
+  await expect(editor.locator('[data-layout-option]')).toHaveCount(MENU_LAYOUTS.length);
   await editor.locator('.template-card').filter({ has: page.getByRole('heading', { name: 'Fiesta Mexicana', exact: true }) }).click();
   await expect(preview).toHaveAttribute('data-menu-layout', 'brand-hero');
   await expect(editor.locator('[data-layout-option]')).toHaveCount(MENU_LAYOUTS.length);

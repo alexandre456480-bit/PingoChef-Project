@@ -1,11 +1,12 @@
 import { SocialLink } from '../models/social-links';
 import { OrderSettings } from '../models/order-settings';
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, finalize, of } from 'rxjs';
 import { Category, MenuItem, Subcategory, ProductRecommendation } from './menu.service';
 import { DesignSettings } from './design.service';
 import { API_BASE_URL } from '../constants/api';
+import { PublicPrivacyService } from './public-privacy.service';
 
 export interface PublicBusiness {
   socialLinks?: SocialLink[];
@@ -47,6 +48,7 @@ interface LikeApiResponse {
   providedIn: 'root'
 })
 export class PublicMenuService {
+  private readonly privacy = inject(PublicPrivacyService);
   private apiUrl = `${API_BASE_URL}/public`;
 
   loading = signal<boolean>(false);
@@ -105,7 +107,8 @@ export class PublicMenuService {
     this.pendingLikeIds.set(new Set([...this.pendingLikeIds(), itemId]));
     this.setItemLikesCount(itemId, previousCount + 1);
 
-    return this.http.post<LikeApiResponse>(`${this.apiUrl}/menu/${encodeURIComponent(slug)}/like/${encodeURIComponent(itemId)}`, {}).pipe(
+    return this.http.post<LikeApiResponse>(`${this.apiUrl}/menu/${encodeURIComponent(slug)}/like/${encodeURIComponent(itemId)}`, {},
+      { headers: this.privacy.allows(slug) ? {} : { 'X-PC-Essential-Only': '1' } }).pipe(
       tap((response) => this.setItemLikesCount(itemId, response.data.likesCount)),
       catchError((err) => {
         console.warn('Erro ao sincronizar like no servidor:', err);

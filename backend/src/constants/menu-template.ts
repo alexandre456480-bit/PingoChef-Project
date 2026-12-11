@@ -10,7 +10,7 @@ export function normalizeMenuLayoutKey(value: unknown): MenuLayoutKey | undefine
   if (Object.hasOwn(LEGACY_MENU_LAYOUTS, value)) return LEGACY_MENU_LAYOUTS[value as keyof typeof LEGACY_MENU_LAYOUTS];
   return MENU_LAYOUT_KEYS.find(key => key === value);
 }
-export const TEMPLATE_KEYS_WITH_LAYOUTS = [DEFAULT_TEMPLATE_KEY, 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'japanese-izakaya', 'mexican-fiesta', 'rounded-showcase', 'liquid-glass', 'sweet-boutique', 'royal-palace', 'nordic-tavern'] as const;
+export const TEMPLATE_KEYS_WITH_LAYOUTS = [DEFAULT_TEMPLATE_KEY, 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'japanese-izakaya', 'tropical-bamboo', 'mexican-fiesta', 'rounded-showcase', 'liquid-glass', 'sweet-boutique', 'royal-palace', 'nordic-tavern'] as const;
 export const supportsMenuLayouts = (key: unknown): boolean =>
   (TEMPLATE_KEYS_WITH_LAYOUTS as readonly unknown[]).includes(key);
 export const THEMATIC_TEMPLATE_KEYS = ['pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'nordic-tavern',

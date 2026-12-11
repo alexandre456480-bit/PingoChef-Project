@@ -2,9 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PublicAnalyticsService } from './public-analytics.service';
+import { PublicPrivacyService } from './public-privacy.service';
 
 describe('PublicAnalyticsService', () => {
   let tracker: PublicAnalyticsService, http: HttpTestingController;
+  let privacy: PublicPrivacyService;
+  const endpoint = '/api/v1/public/menu/bistro/privacy';
   beforeEach(() => {
     sessionStorage.clear();
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({}));
@@ -13,13 +16,17 @@ describe('PublicAnalyticsService', () => {
     });
     tracker = TestBed.inject(PublicAnalyticsService);
     http = TestBed.inject(HttpTestingController);
+    privacy = TestBed.inject(PublicPrivacyService);
+    privacy.open('bistro');
+    http.expectOne(endpoint).flush({ data: { statistics: true, expiresAt: Date.now() + 60_000 } });
   });
   afterEach(() => {
     tracker.endPage();
+    privacy.close();
     http.verify();
     vi.unstubAllGlobals();
   });
-  it('deduplicates page/resource/play events, carries no PII or credentials, and preserves session across reloads', () => {
+  it('deduplicates events, uses same-origin consent, and preserves the session across reloads', () => {
     const itemId = crypto.randomUUID(),
       playId = crypto.randomUUID(),
       mediaId = crypto.randomUUID();
@@ -33,7 +40,7 @@ describe('PublicAnalyticsService', () => {
     tracker.flush();
     const request = http.expectOne('/api/v1/public/menu/bistro/events');
     expect(request.request.withCredentials).toBe(false);
-    expect(request.request.credentials).toBe('omit');
+    expect(request.request.credentials).toBe('same-origin');
     expect(request.request.headers.has('Authorization')).toBe(false);
     const first = request.request.body;
     expect(first.events.map((e: any) => e.eventName)).toEqual([
@@ -83,5 +90,15 @@ describe('PublicAnalyticsService', () => {
     } finally {
       delete (navigator as any).globalPrivacyControl;
     }
+  });
+  it('does not backfill entry and immediately drops buffered events on revocation', () => {
+    tracker.startPage('bistro', { source: 'qr', qr: crypto.randomUUID() }, '', false);
+    tracker.flush();
+    http.expectNone('/api/v1/public/menu/bistro/events');
+    tracker.record('bistro', 'CATEGORY_VIEW', { categoryId: crypto.randomUUID() });
+    privacy.save(false);
+    tracker.flush();
+    http.expectNone('/api/v1/public/menu/bistro/events');
+    http.expectOne(endpoint).flush({ data: { statistics: false, expiresAt: Date.now() + 60_000 } });
   });
 });

@@ -25,6 +25,15 @@ export interface AnalyticsSummary {
   video100?: number;
   likes: number;
   qrEntries?: number;
+  actions?: {
+    suggestionVisitors: number;
+    orderVisitors: number;
+    ordersEnabled: boolean;
+    shown: number;
+    accepted: number;
+    orderClicks: number;
+    products: { id: string; name: string; shown: number; accepted: number }[];
+  };
 }
 export interface AnalyticsPoint {
   date: string;

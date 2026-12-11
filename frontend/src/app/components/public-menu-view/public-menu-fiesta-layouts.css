@@ -1,0 +1,352 @@
+/* The layout owns dimensions, alignment, and clipping. These layers paint its existing surfaces. */
+.menu-viewport[data-menu-theme="mexican-fiesta"][data-menu-layout] {
+  --fiesta-banner-unit: 62px;
+  --fiesta-banner-height: 33px;
+  --fiesta-banner-mask: var(--fiesta-papel) left top / var(--fiesta-banner-unit) var(--fiesta-banner-height) repeat-x;
+  --fiesta-banner-paint: repeating-linear-gradient(90deg, var(--primary-color) 0 var(--fiesta-banner-unit),
+    var(--accent-color) var(--fiesta-banner-unit) calc(2 * var(--fiesta-banner-unit)),
+    var(--secondary-color) calc(2 * var(--fiesta-banner-unit)) calc(3 * var(--fiesta-banner-unit)));
+  --fiesta-cover-rim: inset 0 0 0 1px var(--fiesta-edge), inset 0 0 0 3px var(--primary-color);
+  --fiesta-card-rim: inset 0 0 0 1px var(--fiesta-edge), inset 0 0 0 3px color-mix(in srgb, var(--accent-color) 18%, transparent);
+  --fiesta-card-corner: var(--fiesta-sprig) right 5px bottom 4px / 17px 17px no-repeat;
+  --fiesta-card-paper: linear-gradient(145deg, var(--surface-color) 45%, color-mix(in srgb, var(--secondary-color) 15%, var(--surface-color)));
+  --fiesta-warm-paper: linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 13%, var(--surface-color)), var(--surface-color) 85%);
+
+  &[data-menu-layout="arched-cover"] {
+    --fiesta-banner-unit: 55px;
+    --fiesta-banner-height: 28px;
+    --fiesta-cover-rim: inset 0 0 0 2px var(--fiesta-edge), inset 0 -5px var(--primary-color);
+    --fiesta-card-corner: var(--fiesta-flower) right 6px bottom 4px / 16px 16px no-repeat;
+  }
+
+  &[data-menu-layout="brand-hero"] {
+    --fiesta-banner-mask: var(--fiesta-papel) right top / 62px 33px no-repeat,
+      var(--fiesta-papel) right 62px top / 62px 33px no-repeat;
+    --fiesta-cover-rim: inset 0 0 0 2px var(--fiesta-edge), inset -5px 0 var(--accent-color);
+    --fiesta-card-paper: var(--fiesta-warm-paper);
+  }
+
+  &[data-menu-layout="immersive-cover"] {
+    --fiesta-banner-unit: 70px;
+    --fiesta-banner-height: 36px;
+    --fiesta-cover-rim: inset 0 0 0 2px var(--fiesta-edge);
+    --fiesta-card-corner: var(--fiesta-sprig) right 8px bottom 5px / 21px 21px no-repeat;
+  }
+
+  &[data-menu-layout="signature-cover"] {
+    --fiesta-banner-unit: 52px;
+    --fiesta-banner-height: 26px;
+    --fiesta-cover-rim: inset 0 0 0 2px var(--fiesta-edge);
+    --fiesta-card-corner: var(--fiesta-flower) right 7px bottom 4px / 17px 17px no-repeat;
+    --fiesta-card-paper: var(--fiesta-warm-paper);
+  }
+
+  &[data-menu-layout="product-gallery"] {
+    --fiesta-banner-unit: 68px;
+    --fiesta-banner-height: 29px;
+    --fiesta-cover-rim: inset 0 -5px var(--primary-color);
+    --fiesta-card-corner: var(--fiesta-flower) right 5px bottom 5px / 16px 16px no-repeat;
+  }
+
+  &[data-menu-layout="compact-menu"] {
+    --fiesta-banner-unit: 42px;
+    --fiesta-banner-height: 21px;
+    --fiesta-banner-mask: var(--fiesta-papel) left top / 42px 21px no-repeat,
+      var(--fiesta-papel) left 42px top / 42px 21px no-repeat;
+    --fiesta-cover-rim: inset 0 0 0 2px var(--fiesta-edge);
+    --fiesta-card-corner: var(--fiesta-sprig) right 5px bottom 4px / 13px 13px no-repeat;
+  }
+
+  .showcase-scrollable {
+    background-image: var(--fiesta-paper), radial-gradient(ellipse at left top,
+      color-mix(in srgb, var(--secondary-color) 17%, transparent), transparent 72%);
+  }
+
+  .showcase-hero-banner::before,
+  .showcase-hero-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .showcase-hero-banner::before {
+    z-index: 3;
+    background: var(--fiesta-banner-paint);
+    mask: var(--fiesta-banner-mask);
+  }
+
+  .showcase-hero-banner::after {
+    z-index: 2;
+    box-shadow: var(--fiesta-cover-rim);
+  }
+
+  &[data-menu-layout="immersive-cover"] .showcase-hero-banner::after {
+    background: linear-gradient(90deg, var(--accent-color), transparent 60%, var(--primary-color));
+    mask: var(--fiesta-cactus) left bottom / 18px 50px no-repeat,
+      var(--fiesta-cactus) right bottom / 18px 50px no-repeat;
+    opacity: .55;
+  }
+
+  &[data-menu-layout="signature-cover"] .showcase-hero-banner::after {
+    background: linear-gradient(90deg, var(--secondary-color), var(--accent-color), var(--primary-color));
+    mask: radial-gradient(ellipse 55% 44px at 50% calc(100% + 10px), #000 calc(100% - 1px), transparent);
+  }
+
+  :is(.template-logo-wrap, .no-hero-logo-wrap) {
+    --fiesta-tile: color-mix(in srgb, white 88%, var(--secondary-color));
+    --fiesta-glaze: color-mix(in srgb, var(--accent-color) 65%, var(--fiesta-tile));
+    box-shadow: 0 0 0 1px var(--primary-color), 0 0 0 2px var(--fiesta-glaze),
+      0 0 0 5px var(--fiesta-tile), 0 0 0 6px var(--fiesta-glaze),
+      0 0 0 7px var(--primary-color), 0 4px 12px color-mix(in srgb, var(--primary-color) 26%, transparent);
+  }
+
+  .template-logo-wrap:has(> .template-logo) {
+    --fiesta-logo-flower: clamp(11px, calc(var(--template-logo-size) * .22), 20px);
+    --fiesta-logo-flag: clamp(12px, calc(var(--template-logo-size) * .25), 22px);
+    position: relative;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    &::before {
+      inset: -9px 0 auto;
+      height: calc(var(--fiesta-logo-flag) * .63);
+      background: linear-gradient(90deg, var(--primary-color) 37%, var(--accent-color) 37% 63%, var(--secondary-color) 63%);
+      mask: var(--fiesta-papel) 18% top / var(--fiesta-logo-flag) 100% no-repeat,
+        var(--fiesta-papel) center top / var(--fiesta-logo-flag) 100% no-repeat,
+        var(--fiesta-papel) 82% top / var(--fiesta-logo-flag) 100% no-repeat;
+      transform: rotate(-4deg);
+    }
+
+    &::after {
+      inset: -7px;
+      background: linear-gradient(145deg, var(--primary-color) 14%, var(--accent-color) 45% 68%, var(--secondary-color));
+      mask: var(--fiesta-flower) left 12% bottom 4% / var(--fiesta-logo-flower) var(--fiesta-logo-flower) no-repeat,
+        var(--fiesta-sprig) right 12% bottom 4% / var(--fiesta-logo-flower) var(--fiesta-logo-flower) no-repeat;
+    }
+  }
+
+  &[data-menu-layout="compact-menu"] .template-logo-wrap {
+    box-shadow: 0 0 0 1px var(--fiesta-glaze), 0 0 0 3px var(--fiesta-tile),
+      0 0 0 4px var(--primary-color), var(--fiesta-shadow);
+  }
+
+  :is(.category-nav-pill, .intro-description-card) {
+    background-image: var(--fiesta-paper);
+    box-shadow: var(--fiesta-card-rim), var(--fiesta-shadow);
+  }
+
+  .category-nav-pill.active {
+    background: var(--fiesta-wood);
+    color: var(--on-primary);
+  }
+
+  .category-nav-pill {
+    position: relative;
+  }
+
+  .category-nav-pill::after {
+    content: '';
+    position: absolute;
+    inset: auto 10px 2px;
+    height: 6px;
+    background: currentColor;
+    mask: var(--fiesta-flower) center / 12px 6px repeat-x;
+    opacity: .3;
+    pointer-events: none;
+  }
+
+  .intro-description-card {
+    background: var(--fiesta-paper), var(--fiesta-warm-paper);
+  }
+
+  .intro-description-card::after {
+    content: '';
+    display: block;
+    height: 11px;
+    margin-top: 8px;
+    background: var(--accent-color);
+    mask: var(--fiesta-flower) left center / 25px 11px repeat-x;
+    opacity: .38;
+    pointer-events: none;
+  }
+
+  :is(.section-heading, .showcase-block .block-title, .subcategory-header-collapsible) {
+    background: var(--fiesta-wood);
+    color: var(--on-primary);
+    box-shadow: var(--fiesta-card-rim), var(--fiesta-shadow);
+  }
+
+  :is(.section-heading, .showcase-block .block-title) {
+    position: relative;
+    padding: .45em 1.35em .45em .75em;
+    line-height: 1.3;
+  }
+
+  :is(.section-heading, .showcase-block .block-title)::after {
+    content: '';
+    position: absolute;
+    inset: auto 4px 3px auto;
+    width: 12px;
+    height: 12px;
+    background: var(--accent-color);
+    mask: var(--fiesta-sprig) center / contain no-repeat;
+    pointer-events: none;
+  }
+
+  :is(.product-item-card, .home-side-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card) {
+    position: relative;
+    isolation: isolate;
+    box-shadow: var(--fiesta-card-rim), var(--fiesta-shadow);
+  }
+
+  :is(.product-item-card, .home-side-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card)::before,
+  :is(.product-item-card, .home-side-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  :is(.product-item-card, .home-side-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card)::before {
+    background: var(--fiesta-paper), var(--fiesta-card-paper);
+    box-shadow: var(--fiesta-card-rim);
+  }
+
+  :is(.product-item-card, .home-side-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card)::after {
+    background: var(--accent-color);
+    mask: var(--fiesta-card-corner);
+    opacity: .45;
+  }
+
+  :is(.product-card-photo, .home-side-photo) {
+    outline: 1px solid var(--fiesta-edge);
+    outline-offset: -1px;
+  }
+
+  :is(.btn-view-item, .btn-chef-view, .btn-combo-view, .btn-best-seller-view) {
+    background: var(--fiesta-warm-paper);
+    box-shadow: var(--fiesta-card-rim);
+  }
+
+  .btn-view-item svg {
+    color: var(--text-primary);
+  }
+
+  .product-item-card {
+    --fiesta-card-trim: color-mix(in srgb, var(--accent-color) 50%, var(--fiesta-edge));
+    outline: 1px solid var(--fiesta-card-trim);
+    outline-offset: -4px;
+  }
+
+  .product-item-card .product-card-photo:has(.product-photo-img) {
+    position: relative;
+  }
+
+  .product-item-card .product-card-photo:has(.product-photo-img)::after {
+    content: '';
+    position: absolute;
+    inset: 5px auto auto 5px;
+    width: 20px;
+    height: 11px;
+    background: color-mix(in srgb, var(--primary-color) 70%, var(--accent-color));
+    mask: var(--fiesta-papel) center / contain no-repeat;
+    filter: drop-shadow(0 1px 1px #0004);
+    pointer-events: none;
+  }
+
+  .product-item-card::before {
+    box-shadow: inset 0 0 0 1px var(--fiesta-card-trim);
+  }
+
+  .product-item-card .btn-view-item {
+    background: var(--primary-color);
+    border-radius: min(14px, var(--template-button-radius));
+    border-color: color-mix(in srgb, var(--on-primary) 40%, var(--primary-color));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-primary) 44%, transparent);
+  }
+
+  .product-item-card .btn-view-item svg {
+    color: var(--on-primary);
+    transform: rotate(45deg);
+  }
+}
+
+.menu-viewport[data-menu-theme="mexican-fiesta"] .home-first-block-image:has(> img) {
+  --fiesta-image-edge: color-mix(in srgb, var(--accent-color) 56%, var(--fiesta-edge));
+  background: transparent;
+
+  > img,
+  &::before,
+  &::after {
+    grid-area: 1 / 1;
+    border-radius: inherit;
+  }
+
+  > img {
+    outline: 1px solid var(--fiesta-image-edge);
+    outline-offset: -1px;
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 9 / 16;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  &::before {
+    box-shadow: inset 0 0 0 1px var(--fiesta-image-edge),
+      inset 0 0 0 3px color-mix(in srgb, var(--surface-color) 72%, transparent);
+  }
+
+  &::after {
+    background: linear-gradient(90deg, var(--primary-color) 34%, var(--accent-color) 34% 66%, var(--secondary-color) 66%);
+    mask: var(--fiesta-papel) center top 4px / 33% auto repeat-x;
+  }
+}
+
+/* Glazed controls are shared by the original theme and all seven styles. */
+.menu-viewport[data-menu-theme="mexican-fiesta"] {
+  --fiesta-control-edge: color-mix(in srgb, var(--accent-color) 62%, var(--surface-color));
+  --fiesta-control-finish:
+    radial-gradient(circle, var(--fiesta-control-edge) 31%, transparent 43%) left 5px top 5px / 5px 5px no-repeat,
+    radial-gradient(circle, var(--fiesta-control-edge) 31%, transparent 43%) right 5px bottom 5px / 5px 5px no-repeat,
+    linear-gradient(145deg, var(--surface-color) 35%, color-mix(in srgb, var(--accent-color) 12%, var(--surface-color)));
+  --fiesta-control-shadow: inset 0 0 0 2px var(--surface-color), inset 0 0 0 3px var(--fiesta-control-edge), var(--fiesta-shadow);
+
+  app-social-menu {
+    --social-trigger-background: var(--fiesta-control-finish);
+    --social-trigger-border: 1px solid var(--fiesta-control-edge);
+    --social-trigger-radius: 13px;
+    --social-trigger-color: var(--text-primary);
+    --social-trigger-shadow: var(--fiesta-control-shadow);
+  }
+
+  .floating-controls-capsule .capsule-btn {
+    border-radius: 13px;
+    background: var(--fiesta-control-finish);
+    color: var(--text-primary);
+    box-shadow: var(--fiesta-control-shadow);
+  }
+
+  .floating-controls-capsule :is(.cart-capsule-btn, .capsule-btn.active) {
+    background: var(--fiesta-wood);
+    color: var(--on-primary);
+    box-shadow: inset 0 0 0 1px var(--fiesta-control-edge),
+      inset 0 0 0 3px color-mix(in srgb, var(--fiesta-control-edge) 52%, transparent),
+      var(--fiesta-shadow);
+  }
+}

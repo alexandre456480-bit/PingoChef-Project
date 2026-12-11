@@ -2,6 +2,7 @@ import { ACCEPTED_TEMPLATE_KEYS, normalizeTemplateKey } from '../constants/menu-
 import { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import { businessEligibility } from "../services/business-eligibility.service";
+import { hasStatisticsConsent } from "./public-privacy.controller";
 
 const thresholds = {
   LCP: [2500, 4000],
@@ -46,6 +47,10 @@ export async function collectPublicVitals(
     const business = await businessEligibility.findPublicBusinessBySlug(slug);
     if (!business) {
       res.sendStatus(404);
+      return;
+    }
+    if (!hasStatisticsConsent(req, slug, business.id)) {
+      res.status(202).json({ success: true });
       return;
     }
     // Bounded, anonymous aggregate records: no visitor/page IDs, slug, URL, IP,

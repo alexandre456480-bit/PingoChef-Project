@@ -20,7 +20,6 @@
       <p class="source-name">{{ preview.name }}</p>
       <dl><div><dt>Produtos</dt><dd>{{ preview.items }}</dd></div><div><dt>Categorias</dt><dd>{{ preview.categories }}</dd></div><div><dt>Subcategorias</dt><dd>{{ preview.subcategories }}</dd></div></dl>
       <p>Template: <strong>{{ templateName(preview.template) }}</strong></p>
-      @if (preview.excludedVideos) { <p class="transfer-warning">O arquivo de origem tem {{ preview.excludedVideos }} vídeo(s) que precisam ser enviados novamente.</p> }
       <fieldset [disabled]="busy">
         <legend>O que deseja importar?</legend>
         <label><input type="radio" name="import-mode" [value]="false" [(ngModel)]="catalog" />Somente personalização e dados públicos da empresa</label>

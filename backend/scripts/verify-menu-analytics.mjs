@@ -135,6 +135,7 @@ export async function verifyMenuAnalytics(pool) {
     "Basic essential only; expanded history and advanced/Pro queries denied",
     async () => {
       assert.deepEqual(Object.keys(await report()).sort(), [
+        "actions",
         "likes",
         "menuViews",
         "productViews",
@@ -299,8 +300,11 @@ export async function verifyMenuAnalytics(pool) {
         randomBytes(32).toString("hex"),
         randomBytes(32).toString("hex"),
       ];
+      const essential = [...args.slice(0, 2), randomBytes(32).toString('hex'), randomBytes(32).toString('hex')];
+      assert.equal((await query("SELECT * FROM register_anonymous_like($1,$2,$3,$4)", essential)).rows[0].created, true);
+      assert.equal((await report()).likes, 0);
       const like = () =>
-        query("SELECT * FROM register_anonymous_like($1,$2,$3,$4)", args);
+        query("SELECT * FROM register_anonymous_like_with_statistics($1,$2,$3,$4,30,3600)", args);
       assert.equal((await like()).rows[0].created, true);
       assert.equal((await like()).rows[0].created, false);
       assert.equal((await report()).likes, 1);
@@ -335,6 +339,29 @@ export async function verifyMenuAnalytics(pool) {
       );
     },
   );
+  await check('cart suggestions and order clicks use published resources and unique sessions', async () => {
+    const actions = [event('SUGGESTION_SHOWN', { itemId: item }), event('SUGGESTION_ACCEPT', { itemId: item }), event('ORDER_CLICK')];
+    assert.equal(await ingest(actions), 0);
+    await query(`INSERT INTO public.published_menus(business_id,slug,payload)
+      VALUES($1,'analytics-a',jsonb_build_object(
+        'business',jsonb_build_object('order_settings','{"enabled":true,"url":"https://wa.me/5511999999999"}'::jsonb),
+        'design','{"custom_config":{"cart_recommendations_enabled":true,"enable_cart":true}}'::jsonb,
+        'items',jsonb_build_array(jsonb_build_object('id',$2::uuid,'category_id',$3::uuid,'price',12)),
+        'recommendations',jsonb_build_array(jsonb_build_object('recommendedProductIds',jsonb_build_array($2::uuid)))
+      ))`, [business,item,category]);
+    assert.equal(await ingest(actions), 3);
+    assert.equal(await ingest(actions), 0);
+    assert.equal(await ingest(actions.map(e => ({...e,id:randomUUID()})), {page:randomUUID()}), 3);
+    assert.equal(await ingest([event('SUGGESTION_ACCEPT', {itemId:otherItem})]), 0);
+    const summary = await report();
+    assert.equal(summary.actions.suggestionVisitors, 1);
+    assert.equal(summary.actions.orderVisitors, 1);
+    assert.equal(summary.actions.orderClicks, 2);
+    assert.equal(summary.actions.products[0].shown, 2);
+    assert.equal(summary.actions.products[0].accepted, 2);
+    assert.equal((await report('summary', {source:'qr'})).actions.orderClicks, 0);
+    await query('DELETE FROM public.published_menus WHERE business_id=$1', [business]);
+  });
   await check(
     "invalid/inverted/future/expired ranges and invalid bucket fail",
     async () => {

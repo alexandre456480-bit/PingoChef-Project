@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, Output, computed, inject } from '@angular/core';
 import { LucideChartNoAxesCombined, LucideCrown, LucideDynamicIcon, LucideLayoutTemplate, LucideList,
-  LucidePackage, LucideQrCode, LucideVideo, LucideTag } from '@lucide/angular';
+  LucidePackage, LucideQrCode, LucideTag } from '@lucide/angular';
 import { AuthService } from '../../../../services/auth.service';
 import { settingsSupportLink } from './settings-contact';
 
@@ -13,10 +13,11 @@ interface PlanSnapshot {
     startedAt?: string;
     currentPeriodStart?: string;
     currentPeriodEnd?: string;
+    invitationPlanEndsAt?: string | null;
   } | null;
   accountActive?: boolean;
   entitlements?: Record<string, boolean | number>;
-  usage?: Partial<Record<'products' | 'categories' | 'videos', number>>;
+  usage?: Partial<Record<'products' | 'categories', number>>;
 }
 
 const subscriptionStatus: Record<string, string> = {
@@ -26,7 +27,6 @@ const subscriptionStatus: Record<string, string> = {
 const resources = [
   { key: 'products', limit: 'MAX_PRODUCTS', label: 'Produtos', icon: LucidePackage },
   { key: 'categories', limit: 'MAX_CATEGORIES', label: 'Categorias', icon: LucideList },
-  { key: 'videos', limit: 'MAX_VIDEOS', label: 'Vídeos', icon: LucideVideo },
 ] as const;
 
 @Component({
@@ -54,6 +54,9 @@ const resources = [
         }
         @if (current?.subscription?.currentPeriodEnd; as end) {
           <div><dt>Fim da vigência</dt><dd>{{ end | date:'dd/MM/yyyy' }}</dd></div>
+        }
+        @if (current?.subscription?.invitationPlanEndsAt; as end) {
+          <div><dt>Acesso pelo convite até</dt><dd>{{ end | date:'dd/MM/yyyy HH:mm' }}</dd></div>
         }
       </dl>
       <div class="settings-actions">
@@ -120,7 +123,6 @@ export class SettingsPlanComponent {
           : e['ANALYTICS_ADVANCED'] === true ? 'Avançado' : e['ANALYTICS_BASIC'] === true ? 'Básico' : availability('ANALYTICS_BASIC') },
       { label: 'QR Code', icon: LucideQrCode,
         detail: e['QR_GENERATOR'] === true && e['QR_CUSTOMIZATION'] === true ? 'Incluído · personalizável' : availability('QR_GENERATOR') },
-      { label: 'Envio de vídeos', icon: LucideVideo, detail: availability('VIDEO_UPLOAD') },
       { label: 'Templates temáticos', icon: LucideLayoutTemplate, detail: availability('THEMATIC_TEMPLATES') },
       { label: 'Remoção da marca PingoChef', icon: LucideTag, detail: availability('REMOVE_PINGOCHEF_BRANDING') },
     ];

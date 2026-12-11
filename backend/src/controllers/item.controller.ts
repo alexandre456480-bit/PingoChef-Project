@@ -131,6 +131,7 @@ export const getItemsController = async (req: AuthenticatedRequest, res: Respons
       )]);
       const mediaByItem = new Map<string, any[]>();
       for (const media of mediaRows) {
+        if (media.media_type !== 'image') continue;
         const list = mediaByItem.get(media.menu_item_id) ?? [];
         list.push({
           id: media.id,

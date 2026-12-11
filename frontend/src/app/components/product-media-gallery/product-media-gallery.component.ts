@@ -126,6 +126,10 @@ type GallerySlide =
               </div>
               <mux-player
                 #player
+                disable-tracking
+                disable-cookies
+                no-volume-pref
+                no-muted-pref
                 class="mux-player expanded-player"
                 [attr.playback-id]="session.playbackId"
                 [attr.playback-token]="session.playbackToken"

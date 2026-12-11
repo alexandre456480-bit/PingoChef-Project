@@ -62,7 +62,7 @@ test('rounded showcase preserves branding, responsive geometry, gallery and orde
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('.rounded-detail-brand')).toContainText(businessName);
   await expect(page.locator('.rounded-detail-logo')).toHaveAttribute('src', /logo_img/);
-  await page.getByRole('tab', { name: 'Foto 2', exact: true }).click();
+  await expect(page.locator('.media-stage .media-image')).toBeVisible();
   await page.screenshot({ path: info.outputPath('rounded-detail.png') });
   await page.locator('.btn-sheet-add-cart').click();
   await page.locator('.cart-capsule-btn').click();

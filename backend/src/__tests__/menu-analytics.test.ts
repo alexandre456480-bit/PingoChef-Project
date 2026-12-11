@@ -72,6 +72,12 @@ function app() {
   );
   return api;
 }
+async function preference(statistics: boolean) {
+  const response = await request(app()).post('/api/v1/public/menu/bistro/privacy')
+    .set('Origin', origin).send({ statistics });
+  expect(response.status).toBe(200);
+  return response.headers['set-cookie'][0].split(';')[0];
+}
 beforeEach(() => {
   tier = "PRO";
   business = randomUUID();
@@ -306,6 +312,7 @@ test("public collection requires trusted Origin; hashes random identity with ten
   const response = await request(app())
     .post("/api/v1/public/menu/bistro/events")
     .set("Origin", origin)
+    .set("Cookie", await preference(true))
     .send(payload);
   expect(response.status).toBe(202);
   expect(response.body.data.accepted).toBe(1);
@@ -357,6 +364,7 @@ test("public schema refuses LIKE, arbitrary metadata/time/IP, resource mismatch,
   expect(calls.some((c) => c.name === "analytics_ingest")).toBe(false);
 });
 test("privacy signals and known bots are ignored; durable quota denial maps to 429", async () => {
+  const accepted = await preference(true);
   for (const [header, content] of [
     ["DNT", "1"],
     ["Sec-GPC", "1"],
@@ -368,6 +376,7 @@ test("privacy signals and known bots are ignored; durable quota denial maps to 4
           .post("/api/v1/public/menu/bistro/events")
           .set("Origin", origin)
           .set(header, content)
+          .set("Cookie", accepted)
           .send(batch())
       ).body.data.collection,
     ).toBe("ignored");
@@ -380,9 +389,23 @@ test("privacy signals and known bots are ignored; durable quota denial maps to 4
       await request(app())
         .post("/api/v1/public/menu/bistro/events")
         .set("Origin", origin)
+        .set("Cookie", accepted)
         .send(batch())
     ).status,
   ).toBe(429);
+});
+test('statistics require a valid current choice for the same establishment', async () => {
+  const yes = await preference(true);
+  const no = await preference(false);
+  const post = (slug: string, cookie: string) => request(app())
+    .post(`/api/v1/public/menu/${slug}/events`)
+    .set('Origin', origin).set('Cookie', cookie).send(batch());
+  for (const [slug, cookie] of [
+    ['bistro', ''], ['bistro', no], ['other-store', yes],
+    ['bistro', yes.replace(/.$/, yes.endsWith('0') ? '1' : '0')],
+  ]) expect((await post(slug, cookie)).body.data.accepted).toBe(0);
+  expect(calls.some(c => c.name === 'analytics_ingest')).toBe(false);
+  expect((await post('bistro', yes)).body.data.accepted).toBe(1);
 });
 test("public request spam hits HTTP rate limit independently of durable event quota", async () => {
   const api = app();

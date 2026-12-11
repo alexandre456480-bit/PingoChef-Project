@@ -19,9 +19,7 @@ test('projects the selected layout only for supported public themes', () => {
     expect(publicCustomConfig({ layout_style: 'editorial', internalToken: 'private' }, theme))
       .toEqual({ layout_style: 'brand-hero' });
   }
-  for (const theme of ['compact-menu', 'tropical-bamboo']) {
-    expect(publicCustomConfig({ layout_style: 'editorial' }, theme)).toEqual({});
-  }
+  expect(publicCustomConfig({ layout_style: 'editorial' }, 'compact-menu')).toEqual({});
   expect(publicCustomConfig({ layout_style: 'unknown' }, 'mexican-fiesta')).toEqual({});
   expect(publicCustomConfig({}, 'mexican-fiesta')).toEqual({});
 });

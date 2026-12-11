@@ -1,11 +1,9 @@
 /* Signature layout only; customer content, fonts, colors and actions stay intact. */
 .menu-viewport[data-template="signature-cover"] .showcase-scrollable { padding-top: 0; gap: 18px; }
-.menu-viewport[data-template="signature-cover"]:has(.search-drawer) .showcase-scrollable { padding-top: 64px; }
 .menu-viewport[data-template="signature-cover"] .floating-controls-capsule {
   top: 14px; right: 12px; width: max-content; border-radius: 999px;
   box-shadow: 0 4px 16px color-mix(in srgb, var(--text-primary) 10%, transparent);
 }
-.menu-viewport[data-template="signature-cover"]:has(.search-drawer) .floating-controls-capsule { top: 14px; }
 .menu-viewport[data-template="signature-cover"] .showcase-hero-banner {
   width: calc(100% + 24px); margin-inline: -12px;
   aspect-ratio: var(--template-hero-ratio);

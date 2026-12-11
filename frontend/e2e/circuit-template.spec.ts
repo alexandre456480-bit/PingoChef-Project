@@ -73,13 +73,10 @@ test('circuit preserves branding, responsive geometry, gallery and ordering cont
   await page.screenshot({ path: info.outputPath('circuit-catalog.png') });
   await page.locator('.btn-view-item').click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Reproduzir vídeo de/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Reproduzir vídeo de/ })).toHaveCount(0);
   expect(playbackRequests).toBe(0);
-  await page.getByRole('tab', { name: 'Foto 2', exact: true }).click();
   await expect(page.locator('.media-image')).toBeVisible();
-  await page.getByRole('tab', { name: 'Vídeo 1', exact: true }).click();
-  await expect(page.getByRole('button', { name: /Reproduzir vídeo de/ })).toBeVisible();
-  await page.getByRole('tab', { name: 'Foto 2', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Reproduzir vídeo de/ })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('circuit-detail.png') });
   await page.locator('.btn-sheet-add-cart').click();
   await page.locator('.cart-capsule-btn').click();

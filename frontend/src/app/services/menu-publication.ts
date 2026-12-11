@@ -38,6 +38,8 @@ export function publicationErrorMessage(error: unknown): string {
   const code = reason?.error?.error?.code;
   if (code === 'THEMATIC_TEMPLATE_REQUIRES_PLAN') return 'Publique este template com o Basic ou superior. Seu design continua disponível no preview.';
   if (code === 'MENU_NEEDS_PRODUCT') return 'Adicione pelo menos um produto antes de publicar o cardápio.';
+  if (code === 'MENU_PUBLICATION_PLAN_LIMIT')
+    return 'Seu cardápio excede o limite de categorias ou produtos do plano. Ajuste o catálogo ou mude de plano para publicar.';
   if (code === 'PUBLIC_MENU_SLUG_TAKEN') return 'Este endereço já está em uso. Escolha outro endereço na seção Empresa.';
   if (code === 'ACCOUNT_NOT_ACTIVE') return 'Sua conta precisa estar ativa para publicar o cardápio.';
   if (reason?.status === 401) return 'Sua sessão expirou. Entre novamente para publicar o cardápio.';

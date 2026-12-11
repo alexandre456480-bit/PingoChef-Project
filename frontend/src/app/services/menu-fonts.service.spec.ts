@@ -29,6 +29,12 @@ describe('menu font loading', () => {
     expect(fontStylesheet(['Inter', 'Inter']).match(/family=/g)).toHaveLength(1);
     expect(fontStylesheet(['Libre Baskerville'])).toContain('wght@400;700');
   });
+  it('keeps the Izakaya heading local while requesting its selected body font', () => {
+    const service = TestBed.inject(MenuFontsService);
+    service.selected('Shippori Mincho', 'Source Sans 3');
+    expect(menuFont('Shippori Mincho', 'Outfit')).toBe('Shippori Mincho');
+    expect(document.querySelector<HTMLLinkElement>('#pc-menu-fonts')?.href).toBe(fontStylesheet(['Source Sans 3']));
+  });
   it('loads the selected pixel pair with supported weights without falling back to platform fonts', () => {
     const service = TestBed.inject(MenuFontsService);
     service.selected('Silkscreen', 'Pixelify Sans');

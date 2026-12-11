@@ -35,11 +35,10 @@ export const analyticsBatchSchema = z
               "MENU_VIEW",
               "CATEGORY_VIEW",
               "PRODUCT_VIEW",
-              "VIDEO_PLAY",
-              "VIDEO_25",
-              "VIDEO_50",
-              "VIDEO_100",
               "QR_ENTRY",
+              "SUGGESTION_SHOWN",
+              "SUGGESTION_ACCEPT",
+              "ORDER_CLICK",
             ]),
             itemId: z.string().uuid().optional(),
             categoryId: z.string().uuid().optional(),
@@ -48,13 +47,12 @@ export const analyticsBatchSchema = z
           })
           .strict()
           .superRefine((e, ctx) => {
-            const video = e.eventName.startsWith("VIDEO_");
-            const product = video || e.eventName === "PRODUCT_VIEW";
+            const product = e.eventName === "PRODUCT_VIEW" || e.eventName.startsWith("SUGGESTION_");
             if (
               !!e.itemId !== product ||
               !!e.categoryId !== (e.eventName === "CATEGORY_VIEW") ||
-              !!e.mediaId !== video ||
-              !!e.playId !== video
+              !!e.mediaId ||
+              !!e.playId
             )
               ctx.addIssue({
                 code: "custom",
@@ -372,6 +370,7 @@ export class MenuAnalyticsService {
             productViews: summary.productViews,
             videoPlays: summary.videoPlays,
             likes: summary.likes,
+            actions: summary.actions,
           },
       series,
       viewed,
@@ -454,7 +453,6 @@ export class MenuAnalyticsService {
         "Visualizações do cardápio",
         "Sessões únicas",
         "Visualizações de produtos",
-        "Reproduções de vídeo",
       ];
       const data = await this.rpc(c, "series");
       rows = data.map((r: any) => [
@@ -463,7 +461,6 @@ export class MenuAnalyticsService {
         r.menuViews,
         r.visitors,
         r.productViews,
-        r.videoPlays,
       ]);
     } else if (section === "sources" || section === "qr") {
       header = [

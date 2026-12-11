@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../../../constants/api';
-import { AuthService } from '../../../services/auth.service';
 import { CommercialService } from '../../../services/commercial.service';
 import { MenuService } from '../../../services/menu.service';
 import { TUTORIAL_STEPS, TutorialContext, TutorialStep } from './tutorial.steps';
@@ -16,10 +15,16 @@ export interface TutorialHost {
   prepare(step: TutorialStep): void | Promise<void>;
   restore(): void;
 }
+
+const LEGACY_STEPS: Readonly<Partial<Record<string, string>>> = {
+  'company-nav': 'company',
+  'design-nav': 'design',
+  videos: 'products',
+};
+
 @Injectable()
 export class TutorialService {
   private http = inject(HttpClient);
-  private auth = inject(AuthService);
   private commercial = inject(CommercialService);
   private menu = inject(MenuService);
   private destroyRef = inject(DestroyRef);
@@ -39,9 +44,7 @@ export class TutorialService {
 
   constructor() { this.destroyRef.onDestroy(() => { this.destroyed = true; this.host?.restore(); }); }
   context(): TutorialContext {
-    const permissions = this.auth.account()?.entitlements;
     return { qr: this.commercial.qr(), analytics: this.commercial.analytics(),
-      video: permissions?.VIDEO_UPLOAD === true && Number(permissions?.MAX_VIDEOS ?? 0) > 0,
       categories: this.menu.categories().length > 0, mobile: window.innerWidth <= 1100 };
   }
   connect(host: TutorialHost) { this.host = host; }
@@ -72,10 +75,12 @@ export class TutorialService {
     try {
       const progress = await this.request(restart ? 'restart' : 'start', 'welcome');
       if (this.destroyed || progress.tutorial_status !== 'IN_PROGRESS') return;
-      const steps = TUTORIAL_STEPS.filter(step => !step.condition || step.condition(this.context()));
+      const context = this.context();
+      const steps = TUTORIAL_STEPS.filter(step => !step.condition || step.condition(context));
+      const savedStep = LEGACY_STEPS[progress.tutorial_step] ?? progress.tutorial_step;
       this.steps.set(steps);
-      this.index.set(restart ? 0 : Math.max(0, steps.findIndex(step => step.id === progress.tutorial_step)));
-      this.restored.set(!restart && progress.tutorial_step !== 'welcome');
+      this.index.set(restart ? 0 : Math.max(0, steps.findIndex(step => step.id === savedStep)));
+      this.restored.set(this.index() > 0);
       this.active.set(true);
     } catch { this.error.set('Não foi possível abrir o tutorial. Tente novamente.'); }
     finally { if (!this.destroyed) this.busy.set(false); }

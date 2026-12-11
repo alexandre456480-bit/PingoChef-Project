@@ -26,6 +26,8 @@ import { checkedMigrations,migrationSql } from './check-migrations.mjs';
 import { verifyImageStorage } from './verify-image-storage.mjs';
 import { verifyIndexRecovery } from './verify-index-recovery.mjs';
 import { verifyVideoSecurity } from './verify-video-security.mjs';
+import { verifyPrivateBeta } from './verify-private-beta.mjs';
+import { verifyOwnerSetup } from './verify-owner-setup.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const toolsRoot = resolve(root, '.tools');
@@ -117,6 +119,8 @@ try {
     catch (error) { throw new Error(`Migration ${file}: ${error.message}`, { cause: error }); }
   }
   console.log(`OK full migration chain (PostgreSQL 16; source: ${process.env.MIGRATIONS_FROM_GIT_INDEX==='true'?'Git index':'working tree'})`);
+  assert.equal((await pool.query('SELECT private_beta FROM registration_settings')).rows[0].private_beta,true);
+  await pool.query('UPDATE registration_settings SET private_beta=false');
   const suggestionsAccess = await pool.query(`
     SELECT role, has_table_privilege(role, 'public.app_suggestions', 'SELECT') AS can_read,
       has_column_privilege(role, 'public.app_suggestions', 'message', 'INSERT') AS can_submit,
@@ -149,7 +153,15 @@ try {
   await verifyMenuTransfer(pool);
   await verifyProductRecommendations(pool);
   await verifyPlanPermissions(pool);
+  // Historical owner fixtures replay migrations that replace current registration functions.
+  const betaRegistrationDefinitions = await pool.query(`
+    SELECT pg_get_functiondef(p.oid) AS definition
+    FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.proname IN ('start_owner_registration','bind_owner_registration',
+      'provision_owner_account','resume_owner_registration','abandon_owner_registration','maintain_owner_auth_state_foundation')
+  `);
   await verifyOwnerDatabase(pool);
+  for (const { definition } of betaRegistrationDefinitions.rows) await pool.query(definition);
   await verifyOwnerTutorial(pool);
   await verifyMenuAnalytics(pool);
   await verifyQrSecurity(pool);
@@ -158,6 +170,8 @@ try {
   await verifyIndexRecovery(pool);
   await verifyVideoSecurity(pool, config);
   await verifyPublicMenuReads(pool);
+  await verifyPrivateBeta(pool);
+  await verifyOwnerSetup(pool);
 } finally {
   if (pool) await pool.end();
   if (started) await run(binaries.pg_ctl, ['-D', dataDirectory, '-m', 'fast', '-w', 'stop'], { windowsHide: true, timeout: 30000 });

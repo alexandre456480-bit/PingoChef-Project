@@ -34,6 +34,8 @@ export const publishBusinessMenuController = async (req: AuthenticatedRequest, r
           message: 'Publique este template com o Basic ou superior. Sua personalização continua disponível no preview.' } });
       if (String(error.message).includes('Menu needs a product'))
         return res.status(400).json({ success: false, error: { code: 'MENU_NEEDS_PRODUCT' } });
+      if (error.message === 'MENU_PUBLICATION_PLAN_LIMIT')
+        return res.status(409).json({ success: false, error: { code: 'MENU_PUBLICATION_PLAN_LIMIT' } });
       throw error;
     }
     return data ? res.status(200).json({ success: true, data: { published: true } })

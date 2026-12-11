@@ -295,7 +295,7 @@ test('likes update immediately, roll back on rejection and reconcile without blo
   await expect(card.locator('.like-counter-val')).toHaveText('9');
 });
 
-test('video downloads nothing before explicit Play, authorizes signed playback and closes back to the detail', async ({
+test('legacy product media triggers no playback request in the MVP', async ({
   page,
 }) => {
   const requests = await mock(page);
@@ -313,13 +313,7 @@ test('video downloads nothing before explicit Play, authorizes signed playback a
   await expect(page.locator('mux-player')).toHaveCount(0);
   expect(muxRequests).toBe(0);
   expect(requests.filter((row) => row.path.endsWith('/playback'))).toHaveLength(0);
-  await page.getByRole('button', { name: 'Reproduzir vídeo de Açaí da casa' }).click();
-  await expect(page.locator('mux-player')).toHaveAttribute('preload', 'none');
-  await expect(page.locator('mux-player')).toHaveAttribute('playback-token', 'short-lived-test');
-  expect(requests.filter((row) => row.path.endsWith('/playback'))).toHaveLength(1);
-  await expect(page.getByRole('button', { name: 'Fechar vídeo' })).toBeEnabled();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('mux-player')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Reproduzir vídeo de Açaí da casa' })).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'Açaí da casa', exact: true })).toBeVisible();
 });
 

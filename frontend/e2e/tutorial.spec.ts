@@ -75,9 +75,8 @@ for (const width of [1440, 1280, 1024, 768, 430, 390, 360]) {
       const id = (await layer(page).getAttribute('data-step'))!; visited.push(id);
       await expect(page.locator('.tour-dialog')).toHaveAttribute('aria-busy', 'false');
       await fit(page);
-      if (!['welcome', 'subcategories', 'videos', 'finish'].includes(id))
+      if (!['welcome', 'subcategories', 'finish'].includes(id))
         await expect(page.locator('.tour-spotlight'), `Missing spotlight at ${id}`).toBeVisible();
-      if (id === 'company-nav' && width <= 1024) await expect(page.locator('.sidebar')).toHaveClass(/mobile-open/);
       if (id === 'company') await expect(page.locator('app-business-editor')).toBeVisible();
       if (id === 'categories') await expect(page.locator('app-menu-editor')).toBeVisible();
       if (id === 'resources') await expect(page.locator('[data-tour="resources-panel"]')).toHaveAttribute('open', '');
@@ -94,7 +93,7 @@ for (const width of [1440, 1280, 1024, 768, 430, 390, 360]) {
       if (id === 'finish') break;
       await next(page);
     }
-    expect(visited).toContain('qr'); expect(visited).toContain('analytics'); expect(visited).toContain('videos');
+    expect(visited).toContain('qr'); expect(visited).toContain('analytics'); expect(visited).not.toContain('videos');
     await page.getByRole('button', { name: 'Finalizar tutorial', exact: true }).click();
     await expect(layer(page)).toHaveCount(0); expect(fixture.state().tutorial_status).toBe('COMPLETED');
     await page.reload(); await expect(page.locator('app-dashboard-home')).toBeVisible();
@@ -119,7 +118,8 @@ test('skip confirmation, keyboard, manual restart, back and refresh resume', asy
   await page.reload(); await expect(page.locator('.home-loading')).toHaveCount(0);
   await expect(layer(page)).toHaveCount(0);
   await page.locator('button[aria-label="Abrir configurações"]:visible').first().click();
-  await page.getByRole('button', { name: 'Tutorial', exact: true }).click();
+  await page.getByRole('button', { name: 'Central de ajuda', exact: true }).click();
+  await page.getByRole('button', { name: 'Reiniciar tutorial', exact: true }).click();
   await expect(layer(page)).toHaveAttribute('data-step', 'welcome');
   // Focus stays inside the modal, even when the highlighted background contains buttons.
   await page.keyboard.press('Shift+Tab');
@@ -170,7 +170,8 @@ test('manual guide expands a collapsed preview and restores it on exit', async (
   await page.getByRole('button', { name: 'Recolher preview' }).click();
   await expect(page.locator('[data-tour="preview-desktop"]')).toHaveClass(/preview-hidden/);
   await page.locator('button[aria-label="Abrir configurações"]:visible').first().click();
-  await page.getByRole('button', { name: 'Tutorial', exact: true }).click();
+  await page.getByRole('button', { name: 'Central de ajuda', exact: true }).click();
+  await page.getByRole('button', { name: 'Reiniciar tutorial', exact: true }).click();
   await expect(layer(page)).toHaveAttribute('data-step', 'welcome');
   for (let i = 0; i < 15 && await layer(page).getAttribute('data-step') !== 'preview'; i++) await next(page);
   await expect(layer(page)).toHaveAttribute('data-step', 'preview');

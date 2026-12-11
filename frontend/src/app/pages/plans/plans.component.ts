@@ -70,13 +70,12 @@ import { LandingRevealDirective } from '../landing/landing-reveal.directive';
           }}</span>
           <div class="plan-capacity"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>{{ plan.products }}</strong> produtos</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><strong>{{ plan.categories }}</strong> categorias</span></div>
           <ul class="plan-features">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>{{ plan.videos > 0 ? plan.videos + ' vídeos de produtos' : 'Fotos para seus produtos' }}</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Fotos para seus produtos</li>
             @for (feature of plan.features; track feature) {
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>{{ feature }}</li>
             }
             @if (plan.code === 'FREE') {
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Editor e publicação do cardápio</li>
-              <li class="not-included"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>Vídeos a partir do Basic</li>
             }
           </ul>
           <div class="plan-spotlight"><app-plan-art [kind]="details[plan.code].art" /><span>{{ details[plan.code].label }}</span></div>
@@ -117,7 +116,7 @@ import { LandingRevealDirective } from '../landing/landing-reveal.directive';
             <span class="detail-eyebrow">{{ plan.name }} <span> / </span> {{ details[plan.code].tagline }}</span>
             <h2 id="detail-title" tabindex="-1">{{ details[plan.code].title }}</h2>
             <p>{{ details[plan.code].description }}</p>
-            <div class="detail-limits"><span>{{ plan.products }} produtos</span><span>{{ plan.categories }} categorias</span><span>{{ plan.videos ? plan.videos + ' vídeos' : 'Sem mensalidade' }}</span></div>
+            <div class="detail-limits"><span>{{ plan.products }} produtos</span><span>{{ plan.categories }} categorias</span></div>
           </div>
           <div class="detail-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><div class="floating-sculpture"><app-plan-art [kind]="details[plan.code].art" /></div><span class="art-caption">{{ details[plan.code].label }}</span></div>
           <div class="detail-features">

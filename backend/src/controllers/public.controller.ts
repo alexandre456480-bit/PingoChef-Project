@@ -14,6 +14,7 @@ import { publicTemplateKey } from '../services/template-entitlement.service';
 import { showPingoChefBranding } from '../services/public-menu-branding.service';
 import { readPublishedMenu, readPublishedMenuItem } from '../services/published-menu.service';
 import { ownerError } from '../services/owner-session.service';
+import { hasStatisticsConsent } from './public-privacy.controller';
 
 const slugParamSchema = z.string().trim().regex(/^[a-z0-9-]+$/, 'Slug inválido');
 
@@ -107,6 +108,7 @@ export const getPublicMenuController = async (req: Request, res: Response, next:
 
     const mediaByItem = new Map<string, Record<string, unknown>[]>();
     for (const media of menu.media) {
+      if (media.media_type !== 'image') continue;
       const list = mediaByItem.get(media.menu_item_id) ?? [];
       list.push({
         id: media.id, mediaType: media.media_type, source: media.source, position: media.position,
@@ -281,7 +283,10 @@ export const likeItemController = async (req: Request, res: Response, next: Next
     let created = false;
 
     if (isSupabaseConfigured) {
-      const { data: rpcResult, error: rpcError } = await supabaseAdmin.rpc('register_anonymous_like', {
+      const statistics = req.get('x-pc-essential-only') !== '1' && process.env.ANALYTICS_COLLECTION_ENABLED !== 'false' &&
+        hasStatisticsConsent(req, slug, businessId);
+      const { data: rpcResult, error: rpcError } = await supabaseAdmin.rpc(
+        statistics ? 'register_anonymous_like_with_statistics' : 'register_anonymous_like', {
         p_item_id: itemId,
         p_business_id: businessId,
         p_visitor_hash: identity.visitorHash,

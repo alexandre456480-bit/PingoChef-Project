@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { AuthService } from '../../../services/auth.service';
 import { CommercialService } from '../../../services/commercial.service';
 import { MenuService } from '../../../services/menu.service';
 import { TutorialService } from './tutorial.service';
@@ -10,14 +9,12 @@ import { fitDialogWidth, placeDialog } from './tutorial-layout';
 
 describe('Dashboard tutorial', () => {
   let service: TutorialService, http: HttpTestingController;
-  const permissions = signal({ VIDEO_UPLOAD: true, MAX_VIDEOS: 2 });
   const qr = signal(false), analytics = signal(false);
   const url = '/api/v1/business/tutorial';
   const tick = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
   beforeEach(() => {
     qr.set(false); analytics.set(false);
     TestBed.configureTestingModule({ providers: [TutorialService, provideHttpClient(), provideHttpClientTesting(),
-      { provide: AuthService, useValue: { account: () => ({ entitlements: permissions() }) } },
       { provide: CommercialService, useValue: { qr, analytics } },
       { provide: MenuService, useValue: { categories: () => [] } },
     ] });
@@ -42,11 +39,16 @@ describe('Dashboard tutorial', () => {
     const pending = service.autoStart(); http.expectOne(url).flush({ data: { tutorial_status: status } }); await pending;
     expect(service.active()).toBe(false); http.expectNone(url);
   });
-  it('restores a guide interrupted by refresh', async () => {
+  it.each([
+    ['products', 'products'],
+    ['videos', 'products'],
+    ['company-nav', 'company'],
+    ['design-nav', 'design'],
+  ])('restores the saved step %s at %s', async (saved, expected) => {
     const pending = service.autoStart();
-    http.expectOne(url).flush({ data: { tutorial_status: 'IN_PROGRESS', tutorial_step: 'products' } }); await tick();
-    http.expectOne(url).flush({ data: { tutorial_status: 'IN_PROGRESS', tutorial_step: 'products' } }); await pending;
-    expect(service.step().id).toBe('products'); expect(service.restored()).toBe(true);
+    http.expectOne(url).flush({ data: { tutorial_status: 'IN_PROGRESS', tutorial_step: saved } }); await tick();
+    http.expectOne(url).flush({ data: { tutorial_status: 'IN_PROGRESS', tutorial_step: saved } }); await pending;
+    expect(service.step().id).toBe(expected); expect(service.restored()).toBe(true);
   });
   it('moves forward and backward with persisted progress, then skips', async () => {
     await start();

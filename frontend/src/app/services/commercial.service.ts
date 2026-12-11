@@ -11,7 +11,6 @@ export interface PlanCard {
   priceCents: number;
   products: number;
   categories: number;
-  videos: number;
   profile: string;
   features: string[];
   available: boolean;

@@ -78,10 +78,10 @@ export class AdminWorkspaceComponent {
     {title:'GESTÃO',items:[{path:'clients',label:'Clientes',icon:'▣'},{path:'invites',label:'Convites',icon:'✉'},
       {path:'suggestions',label:'Sugestões',icon:'▱'}]},
     {title:'NEGÓCIO',items:[{path:'subscriptions',label:'Assinaturas',icon:'◈'},{path:'analytics',label:'Analytics',icon:'▥'}]},
-    {title:'INFRAESTRUTURA',items:[{path:'usage',label:'Uso e custos',icon:'◉'},{path:'videos',label:'Vídeos',icon:'▷'},{path:'storage',label:'Storage',icon:'▤'}]},
+    {title:'INFRAESTRUTURA',items:[{path:'usage',label:'Uso e custos',icon:'◉'},{path:'storage',label:'Storage',icon:'▤'}]},
     {title:'SISTEMA',items:[{path:'security',label:'Segurança',icon:'◇'},{path:'audit',label:'Auditoria',icon:'☷'},{path:'settings',label:'Configurações',icon:'⚙'}]}
   ];
-  get analytical(){return ['overview','analytics','subscriptions','usage','videos','storage'].includes(this.section);}
+  get analytical(){return ['overview','analytics','subscriptions','usage','storage'].includes(this.section);}
   get title(){return this.groups.flatMap(group=>group.items).find(item=>item.path===this.section)?.label||'Admin';}
   get filterParams(){const {preset,...rest}=this.filter;return {...rest,preset};}
   constructor(){

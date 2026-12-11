@@ -33,7 +33,6 @@ import { periodLabel } from './admin-filter';
         <article class="admin-card admin-kpi" title="Contas com is_published=true, incluindo as administrativamente suspensas. Fonte: business_account_state."><span>Cardápios publicados</span><strong>{{n('menusPublished')}}</strong><small>cardápios · atual</small></article>
         <article class="admin-card admin-kpi" title="Linhas de produtos cadastrados. Fonte: menu_items."><span>Produtos</span><strong>{{n('products')}}</strong><small>produtos · atual</small></article>
         <article class="admin-card admin-kpi" title="Mídias de imagem prontas, mais imagens legadas de produtos sem mídia de imagem pronta. Fontes: product_media e menu_items.image_url."><span>Imagens vinculadas</span><strong>{{n('images')}}</strong><small>imagens · atual</small></article>
-        <article class="admin-card admin-kpi" title="Vídeos de produto em estado ready. Fonte: product_media."><span>Vídeos prontos</span><strong>{{n('videos')}}</strong><small>vídeos · atual</small></article>
       </div>
       <div class="admin-chart-grid">
         <app-admin-chart title="Novos clientes" description="Estabelecimentos criados por período · fonte: businesses"
@@ -45,11 +44,10 @@ import { periodLabel } from './admin-filter';
         <div class="admin-card-heading"><h3>Atenção necessária</h3><p>Ocorrências no período selecionado, salvo assinaturas em grace.</p></div>
         <div class="admin-attention-grid">
           <div><strong>{{a('grace')}}</strong><span>Assinaturas em grace</span></div>
-          <div><strong>{{a('failedWebhooks')}}</strong><span>Webhooks Mux falhando</span></div>
           <div><strong>{{a('rejectedUploads')}}</strong><span>Uploads rejeitados</span></div>
           <div><strong>{{a('adminLoginAttempts')}}</strong><span>Tentativas de login Admin</span></div>
         </div>
-        @if(infrastructure()?.alerts?.length){<ul class="admin-simple-list" aria-label="Anomalias para revisão">@for(alert of infrastructure()!.alerts;track $index){<li><span>{{alertLabel(alert.code)}} @if(alert.businessId){· {{alert.businessId}}}</span><strong>{{alert.count}} ocorrência(s)</strong></li>}</ul>}
+        @if(infrastructure()?.alerts?.filter(isVisibleAlert)?.length){<ul class="admin-simple-list" aria-label="Anomalias para revisão">@for(alert of infrastructure()!.alerts.filter(isVisibleAlert);track $index){<li><span>{{alertLabel(alert.code)}} @if(alert.businessId){· {{alert.businessId}}}</span><strong>{{alert.count}} ocorrência(s)</strong></li>}</ul>}
         <p class="admin-muted">Alertas são heurísticos e não suspendem clientes automaticamente.</p>
       </section>
       <div class="admin-subtle-note">Receita e MRR aparecerão quando houver cobrança instrumentada. Nenhum valor financeiro é estimado.</div>
@@ -70,9 +68,9 @@ export class AdminOverviewComponent implements OnChanges {
     this.infraRequest=this.api.infrastructure(this.filter).subscribe({next:value=>this.infrastructure.set(value),
       error:()=>this.infrastructure.set(null)});
   }
+  readonly isVisibleAlert = ({ code }: { code: string }) => !['UPLOAD_SURGE','VIDEO_REJECTIONS','FAILED_MUX_WEBHOOK'].includes(code);
   alertLabel(code:string){return ({UPLOAD_SURGE:'Uploads acima do normal',IMAGE_SURGE:'Imagens Storage acima do normal',
-    VIDEO_REJECTIONS:'Vídeos rejeitados',
-    FAILED_MUX_WEBHOOK:'Falhas em webhooks Mux',FAILED_BILLING_WEBHOOK:'Falha em webhook de billing',ADMIN_LOGIN_ATTEMPTS:'Tentativas de login Admin',
+    FAILED_BILLING_WEBHOOK:'Falha em webhook de billing',ADMIN_LOGIN_ATTEMPTS:'Tentativas de login Admin',
     API_RATE_LIMITS:'Rate limits elevados',API_5XX:'Erros 5xx elevados'} as Record<string,string>)[code]||code;}
   n(key:string){return Number(this.data?.snapshot?.[key]||0).toLocaleString('pt-BR');}
   p(key:string){return Number(this.data?.period?.[key]||0).toLocaleString('pt-BR');}

@@ -67,9 +67,8 @@ for (const templateKey of ['editorial-menu', 'product-gallery', 'compact-menu'])
     await page.screenshot({ path: info.outputPath(`${templateKey}-catalog.png`) });
     await page.getByRole('button', { name: 'Ver detalhes de Bacon Supreme Burger', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Reproduzir vídeo de/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Reproduzir vídeo de/ })).toHaveCount(0);
     expect(playbackRequests).toBe(0);
-    await page.getByRole('tab', { name: 'Foto 2', exact: true }).click();
     await expect(page.locator('.media-image')).toBeVisible();
     await page.locator('.btn-sheet-add-cart').click();
     await page.locator('.cart-capsule-btn').click();

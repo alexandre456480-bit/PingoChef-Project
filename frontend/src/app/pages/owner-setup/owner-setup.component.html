@@ -1,0 +1,141 @@
+<div class="setup" role="dialog" aria-modal="true" aria-label="Primeiros passos" tabindex="-1"
+  appDialogFocus>
+  <div class="journey">
+    <header class="brand"><img src="/logo_img.webp" alt="PingoChef" width="44" height="44"><span>Primeiros passos</span></header>
+    <ol class="progress" aria-label="Etapas da configuração">
+      @for (part of steps; track part.label; let i = $index) {
+        <li [attr.aria-current]="i === step() ? 'step' : null" [class.done]="i < step()">
+          <span class="step-dot">
+            @if (i < step()) { <svg lucideCheck size="14" aria-hidden="true"></svg> }
+            @else { {{ i + 1 }} }
+          </span>
+          <span class="step-label">{{ part.label }}</span>
+        </li>
+      }
+    </ol>
+    <div class="stage">
+      @for (card of activeCard(); track card.index) {
+        @let current = card.index;
+        <section class="setup-card" aria-labelledby="setup-heading">
+          @if (steps[current]; as part) {
+            <div class="step-icon"><svg [lucideIcon]="part.icon" [size]="24" aria-hidden="true"></svg></div>
+            <h1 #stepHeading id="setup-heading" tabindex="-1">{{ part.title }}</h1>
+            <form class="setup-form" (ngSubmit)="next()">
+              @switch (current) {
+                @case (0) {
+                  <label for="setup-name">Nome do estabelecimento</label>
+                  <input id="setup-name" name="name" [(ngModel)]="name" autocomplete="organization"
+                    placeholder="Como seus clientes conhecem você?" maxlength="100" required>
+                }
+                @case (1) {
+                  <label for="setup-description">Descrição</label>
+                  <textarea id="setup-description" name="description" [(ngModel)]="description" rows="4" maxlength="500"
+                    placeholder="Conte em poucas palavras o que torna seu negócio especial." required></textarea>
+                  <span class="character-count">{{ description.length }}/500</span>
+                }
+                @case (2) {
+                  <label class="upload" for="setup-logo">
+                    @if (logo(); as image) { <img [src]="image" alt="Prévia da logo do estabelecimento" width="68" height="68"> }
+                    @else { <svg lucideUpload size="26" aria-hidden="true"></svg> }
+                    <span><strong>{{ logo() ? 'Trocar imagem' : 'Escolher logo' }}</strong><small>JPG, PNG, WebP ou AVIF</small></span>
+                  </label>
+                  <input class="upload-input" id="setup-logo" type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+                    (change)="chooseLogo($event)" [disabled]="saving() || cropping()">
+                }
+                @case (3) {
+                  @if (designReady()) {
+                    <div class="palette-grid" role="group" aria-label="Paletas prontas">
+                      @for (option of palettes; track option.key) {
+                        <button type="button" class="option" [attr.aria-pressed]="palette().key === option.key" (click)="palette.set(option)">
+                          <span class="swatches" aria-hidden="true"><i [style.background]="option.colors.primary"></i><i [style.background]="option.colors.accent"></i><i [style.background]="option.colors.background"></i></span>
+                          {{ option.name }}
+                        </button>
+                      }
+                    </div>
+                    <button type="button" class="custom-button" [attr.aria-expanded]="palette().isCustom === true" (click)="customize()">
+                      <svg lucidePencil size="16" aria-hidden="true"></svg> Personalizar minhas cores
+                    </button>
+                    @if (palette().isCustom) {
+                      <div class="custom-colors">
+                        @for (field of colorFields; track field.key) {
+                          <label>{{ field.label }}<input type="color" [value]="colorInput(palette().colors[field.key])"
+                            (input)="customize(field.key, $any($event.target).value)"></label>
+                        }
+                      </div>
+                    }
+                  }
+                }
+                @case (4) {
+                  <label for="setup-product">Nome do produto</label>
+                  <input id="setup-product" name="productName" [(ngModel)]="productName" maxlength="100"
+                    placeholder="Ex.: Hambúrguer da casa" required>
+                  <label for="setup-price">Preço</label>
+                  <div class="price-input"><span aria-hidden="true">R$</span>
+                    <input id="setup-price" name="productPrice" [(ngModel)]="productPrice" inputmode="decimal" placeholder="0,00"
+                      maxlength="9" autocomplete="off" required>
+                  </div>
+                }
+                @case (5) {
+                  @if (designReady()) {
+                    <div class="template-grid" role="group" aria-label="Templates do cardápio">
+                      @for (template of templates; track template.key) {
+                        <button type="button" class="option template" [attr.aria-pressed]="templateKey() === template.key"
+                          (click)="templateKey.set(template.key)">
+                          <span class="layout-sample" [attr.data-layout]="template.key" aria-hidden="true"><i></i><b></b><em></em></span>
+                          {{ template.name }}
+                        </button>
+                      }
+                    </div>
+                  }
+                }
+              }
+              @if ((current === 3 || current === 5) && !designReady()) {
+                @if (loadingDesign()) { <p role="status">Carregando seu visual…</p> }
+                @else { <button class="custom-button" type="button" (click)="loadDesign()">Tentar carregar novamente</button> }
+              }
+              @if (error()) { <p class="feedback" role="alert">{{ error() }}</p> }
+              <button type="submit" class="continue" [disabled]="!canContinue()" [attr.aria-busy]="saving()">
+                {{ saving() ? 'Salvando…' : current === 5 ? 'Concluir configuração' : 'Salvar e continuar' }}
+                <svg lucideArrowRight size="19" aria-hidden="true"></svg>
+              </button>
+              <button type="button" class="setup-skip" (click)="next(true)" [disabled]="saving() || cropping()">Pular</button>
+            </form>
+          } @else {
+            <div class="step-icon finished"><svg lucideCheck size="26" aria-hidden="true"></svg></div>
+            <h1 #stepHeading id="setup-heading" tabindex="-1">Tudo pronto para conhecer o painel</h1>
+            <p>Você pode completar os dados que faltam no painel. O tutorial vai mostrar onde editar e publicar seu cardápio.</p>
+            @if (error()) { <p class="feedback" role="alert">{{ error() }}</p> }
+            <button type="button" class="continue" (click)="next()" [disabled]="saving()">Ir para o tutorial
+              <svg lucideArrowRight size="19" aria-hidden="true"></svg>
+            </button>
+          }
+        </section>
+      }
+      <div class="confetti" aria-hidden="true">
+        @for (piece of confetti(); track piece.id; let i = $index) {
+          <i [style.--x]="((i % 12) - 5.5) * 34 + 'px'" [style.--y]="-(105 + (i * 43) % 210) + 'px'"
+            [style.--delay]="(i % 7) * 18 + 'ms'" [style.--spin]="(i - 12) * 29 + 'deg'"></i>
+        }
+      </div>
+    </div>
+  </div>
+  <aside class="preview" aria-label="Prévia da identidade visual">
+    <div class="mock-menu" [style.--menu-brand]="palette().colors.primary" [style.--menu-accent]="palette().colors.accent"
+      [style.background]="palette().colors.background" [style.color]="palette().colors.textPrimary" [attr.data-layout]="templateKey()">
+      <div class="mock-cover"></div>
+      <div class="mock-identity">
+        @if (logo(); as image) { <img [src]="image" alt="" width="58" height="58"> }
+        @else { <span class="mock-logo" aria-hidden="true"></span> }
+        <strong>{{ name.trim() || 'Seu estabelecimento' }}</strong>
+        @if (description.trim()) { <p>{{ description }}</p> }
+      </div>
+      <div class="mock-category">Cardápio</div>
+      @if (productName.trim()) {
+        <div class="mock-product" [style.background]="palette().colors.surface"><strong>{{ productName }}</strong>
+          @if (productPrice) { <span>R$ {{ productPrice }}</span> }
+        </div>
+      }
+    </div>
+    <img class="mascot" src="/assets/mascots/tutorial/pingo-chef-tutorial-animation-1.webp" alt="" width="160" height="160">
+  </aside>
+</div>

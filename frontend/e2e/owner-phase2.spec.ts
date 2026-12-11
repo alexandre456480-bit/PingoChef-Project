@@ -14,7 +14,7 @@ const intent = '11111111-1111-4111-8111-111111111111';
 async function mockApi(
   page: Page,
   code: keyof typeof matrix = 'FREE',
-  options: { expired?: boolean; delay?: number } = {},
+  options: { expired?: boolean; delay?: number; privateBeta?: boolean; initialSetup?: boolean } = {},
 ) {
   let ended = options.expired === true;
   const [products, categories, videos, analytics, qr] = matrix[code];
@@ -40,7 +40,7 @@ async function mockApi(
     usage: { products: products, categories: 1, videos: 0 },
     csrfToken: 'a'.repeat(64),
     isPublished: false,
-    onboarding: { designConfigured: false },
+    onboarding: { designConfigured: false, setupStep: options.initialSetup ? 0 : 6 },
   };
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
@@ -62,9 +62,15 @@ async function mockApi(
       ] } });
     if (path === 'auth/sessions/' + intent && request.method() === 'DELETE')
       return route.fulfill({ status: 204 });
+    if (path === 'business/initial-setup' && options.initialSetup) {
+      const { step } = request.postDataJSON();
+      expect(step).toBe(account.onboarding.setupStep);
+      return route.fulfill({ json: { success: true, data: { step: ++account.onboarding.setupStep } } });
+    }
     if (path === 'business/tutorial')
       return route.fulfill({ json: { success: true, data: request.method() === 'PATCH'
-        ? { tutorial_status: 'IN_PROGRESS', tutorial_step: 'welcome' } : { tutorial_status: 'COMPLETED' } } });
+        ? { tutorial_status: 'IN_PROGRESS', tutorial_step: 'welcome' }
+        : { tutorial_status: options.initialSetup ? 'NOT_STARTED' : 'COMPLETED' } } });
     if (path === 'auth/me') {
       if (options.delay) await new Promise((r) => setTimeout(r, options.delay));
       return route.fulfill({
@@ -87,8 +93,7 @@ async function mockApi(
               name: names[code as keyof typeof matrix],
               products: values[0],
               categories: values[1],
-              videos: values[2],
-              priceCents: [0, 3490, 4990, 8490][i],
+              priceCents: [0, 3490, 4990, 6990][i],
               profile: [
                 'Para experimentar',
                 'Para pequenos negócios',
@@ -119,6 +124,12 @@ async function mockApi(
           },
         },
       });
+    if (path === 'auth/registration-status')
+      return route.fulfill({ json: { success: true, data: { privateBeta: options.privateBeta === true } } });
+    if (path === 'auth/invites/validate')
+      return request.postDataJSON().code === 'ABC123'
+        ? route.fulfill({ json: { success: true, data: { valid: true } } })
+        : route.fulfill({ status: 403, json: { success: false, error: { code: 'INVALID_INVITATION' } } });
     if (path === 'auth/register')
       return route.fulfill({
         status: 202,
@@ -141,6 +152,8 @@ async function mockApi(
         },
       });
     }
+    if (path === 'business' && options.initialSetup && request.method() === 'PUT')
+      Object.assign(account.business, request.postDataJSON());
     if (path === 'business')
       return route.fulfill({ json: { success: true, data: account.business } });
     if (path === 'design') return route.fulfill({ json: { success: true, data: {} } });
@@ -179,6 +192,58 @@ async function settings(page: Page) {
   await expect(page.getByRole('dialog', { name: 'Configurações' })).toBeVisible();
 }
 
+test('new owner completes six setup cards before the tutorial', async ({ page }) => {
+  test.setTimeout(90_000);
+  const { posts } = await mockApi(page, 'FREE', { initialSetup: true });
+  await page.goto('/dashboard');
+  await expect(page.getByRole('dialog', { name: 'Primeiros passos', exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(/dashboard$/);
+  await expect(page.locator('.main-viewport')).toHaveAttribute('inert', '');
+  const next = page.getByRole('button', { name: 'Salvar e continuar' });
+  await page.getByLabel('Nome do estabelecimento', { exact: true }).fill('Bistrô da Vila');
+  await next.click();
+  await page.getByLabel('Descrição', { exact: true }).fill('Comida de casa.');
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'Dê um rosto ao cardápio' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Dê um rosto ao cardápio' })).toBeVisible({ timeout: 15_000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#setup-logo').setInputFiles('public/logo_img.webp');
+  await page.getByRole('button', { name: 'Usar imagem', exact: true }).click();
+  await next.click();
+  await page.getByRole('button', { name: 'Personalizar minhas cores' }).click();
+  await page.getByLabel('Principal', { exact: true }).fill('#68412f');
+  await next.click();
+  await page.getByLabel('Nome do produto').fill('Frango da casa');
+  await page.getByLabel('Preço', { exact: true }).fill('19,90');
+  await next.click();
+  await page.getByRole('button', { name: 'Imersão', exact: true }).click();
+  await expect(page.locator('.setup-card')).toHaveCount(1);
+  expect(posts.some(call => call.path === 'business/tutorial')).toBe(false);
+  await page.getByRole('button', { name: 'Concluir configuração' }).click();
+  await page.getByRole('button', { name: 'Ir para o tutorial' }).click();
+  await expect(page).toHaveURL(/dashboard$/, { timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: /bem-vindo ao pingochef/i })).toBeVisible({ timeout: 20_000 });
+  expect(posts.find(call => call.body?.step === 4 && call.path === 'business/initial-setup')?.body.product)
+    .toEqual({ name: 'Frango da casa', priceCents: 1990 });
+});
+
+
+test('new owner can skip each setup card without saving setup data', async ({ page }) => {
+  const { posts } = await mockApi(page, 'FREE', { initialSetup: true });
+  await page.goto('/dashboard');
+  const skip = page.getByRole('button', { name: 'Pular', exact: true });
+  for (let step = 0; step < 6; step++) {
+    await skip.click();
+    await expect.poll(() => posts.filter(call => call.path === 'business/initial-setup').length).toBe(step + 1);
+  }
+  await page.getByRole('button', { name: 'Ir para o tutorial' }).click();
+  await expect(page.getByRole('heading', { name: /bem-vindo ao pingochef/i })).toBeVisible();
+  expect(posts.filter(call => call.path === 'business/initial-setup').map(call => call.body))
+    .toEqual(Array.from({ length: 6 }, (_, step) => ({ step, skip: true })));
+  expect(posts.filter(call => ['business', 'design', 'items', 'categories'].includes(call.path))).toEqual([]);
+});
+
 async function openSettingsSection(page: Page, name: string) {
   const back = page.getByRole('button', { name: 'Voltar às configurações' });
   if (await back.isVisible()) await back.click();
@@ -192,9 +257,9 @@ test('plans remain readable on wide desktop, notebook, tablet and mobile; paid s
   await page.goto('/plans');
   await expect(page.locator('[data-plan=BASIC] .price')).toContainText('34,90');
   await expect(page.locator('[data-plan=MEDIUM] .price')).toContainText('49,90');
-  await expect(page.locator('[data-plan=PRO] .price')).toContainText('84,90');
-  for (const [plan, count] of [['BASIC', 5], ['MEDIUM', 15], ['PRO', 30]])
-    await expect(page.locator(`[data-plan=${plan}] .plan-features`)).toContainText(`${count} vídeos`);
+  await expect(page.locator('[data-plan=PRO] .price')).toContainText('69,90');
+  await expect(page.locator('.plan-features').first()).toContainText('Fotos para seus produtos');
+  await expect(page.getByText(/vídeos? de produtos/i)).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await page.locator('.plan-particles').first().evaluate(el => getComputedStyle(el).animationName)).toBe('none');
   for (const width of [1600, 1280, 900, 360, 390, 430]) {
@@ -273,6 +338,33 @@ test('signup sends server intent and consent, then logs in without email verific
   await expect(page).toHaveURL(/dashboard/, {timeout:20000});
   expect(posts.some((p) => p.path === 'auth/resend-confirmation')).toBe(false);
 });
+
+for (const privateBeta of [true, false]) {
+  test(`signup sends the validated invite with private beta ${privateBeta ? 'on' : 'off'}`, async ({ page }) => {
+    const { posts } = await mockApi(page, 'FREE', { privateBeta });
+    await page.goto('/register?intent=' + intent);
+    if (!privateBeta) await page.getByRole('button', { name: 'Tenho um código de convite' }).click();
+    const code = page.getByLabel('Código de convite');
+    const next = page.getByRole('button', { name: 'Continuar', exact: true });
+    await expect(next).toBeDisabled();
+    await expect(page.getByLabel('Seu nome')).toHaveCount(0);
+    await code.fill('XYZ999');
+    await next.click();
+    await expect(page.getByRole('alert')).toContainText('Convite inválido');
+    await code.fill('abc123');
+    await next.click();
+    await expect(page.getByRole('status')).toContainText('Convite validado');
+    await page.getByLabel('Seu nome').fill('Maria Silva');
+    await page.getByLabel('Nome do estabelecimento').fill('Bistro Teste');
+    await page.getByLabel('E-mail', { exact: true }).fill('maria@example.test');
+    await page.getByLabel('Senha', { exact: true }).fill('StrongPassword123!');
+    await page.getByLabel('Confirmar senha').fill('StrongPassword123!');
+    await page.getByRole('checkbox', { name: /Li e aceito/ }).check();
+    await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
+    await expect(page).toHaveURL(/login\?registration=received/);
+    expect(posts.find(p => p.path === 'auth/register')?.body.invitationCode).toBe('ABC123');
+  });
+}
 test('signup keeps the form when an older backend still responds with email verification', async ({ page }) => {
   await mockApi(page, 'FREE', { expired: true });
   await page.route('**/api/v1/auth/register', route => route.fulfill({
@@ -399,92 +491,25 @@ test('menu containers fit narrow screens, category actions are independent and m
   await expect(editor.locator('.cat-filter-btn')).toHaveAttribute('aria-pressed', 'false');
 });
 
-for (const uploadResponse of ['normal', 'delayed', 'failed']) {
-test(`video upload updates without another click when PUT response is ${uploadResponse} and can be saved and published`, async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('MVP product editor keeps the photo and publication flow without video controls', async ({ page }) => {
   await mockApi(page, 'PRO');
   const categoryId = '11111111-1111-4111-8111-111111111111';
   const itemId = '22222222-2222-4222-8222-222222222222';
-  const mediaId = '33333333-3333-4333-8333-333333333333';
-  const item = { id: itemId, categoryId, name: 'Prato com vídeo', description: 'Preparo artesanal.', price: 42, isAvailable: true, showPrice: true, highlightType: 'none', media: [] as any[] };
-  let uploaded = false, published = false, polls = 0, deletions = 0;
-  const media = { id: mediaId, mediaType: 'video', source: 'mux', position: 0, status: 'ready', isPublished: false, durationSeconds: 8, aspectRatio: '16:9', errorCode: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  const item = { id: itemId, categoryId, name: 'Prato da casa', description: 'Preparo artesanal.', price: 42, isAvailable: true, showPrice: true, highlightType: 'none' };
   await page.route('**/api/v1/categories', route => route.fulfill({ json: { success: true, data: [{ id: categoryId, name: 'Pratos', iconType: 'none', displayOrder: 0, isActive: true }] } }));
   await page.route('**/api/v1/items', route => route.fulfill({ json: { success: true, data: [item] } }));
-  await page.route(`**/api/v1/items/${itemId}`, route => route.fulfill({ json: { success: true, data: item } }));
-  await page.route(`**/api/v1/items/${itemId}/media`, async route => {
-    await new Promise(resolve => setTimeout(resolve, 150));
-    return route.fulfill({ json: { success: true, data: uploaded ? [{ ...media, status: ++polls === 1 ? 'processing' : 'ready' }] : [] } });
-  });
-  await page.route(`**/api/v1/items/${itemId}/media/video/upload-intent`, route => route.fulfill({ status: 201, json: { success: true, data: { mediaId, uploadUrl: 'https://storage.googleapis.com/pingo-upload-test', expiresAt: new Date(Date.now() + 900000).toISOString(), maxFileSizeBytes: 52428800, maxDurationSeconds: 15 } } }));
-  await page.route(`**/api/v1/items/${itemId}/media/${mediaId}`, route => {
-    if (route.request().method() === 'DELETE') deletions++;
-    return route.fulfill({ status: 204 });
-  });
-  await page.route('https://storage.googleapis.com/pingo-upload-test', async route => {
-    const headers = route.request().headers();
-    expect(headers.authorization).toBeUndefined();
-    expect(headers['x-csrf-token']).toBeUndefined();
-    expect(headers.cookie).toBeUndefined();
-    uploaded = true;
-    if (uploadResponse === 'failed') return route.abort('failed');
-    await new Promise(resolve => setTimeout(resolve, uploadResponse === 'delayed' ? 12000 : 150));
-    await route.fulfill({ status: 200, body: '' }).catch(() => undefined);
-  });
-  await page.route('**/api/v1/items/media/publish-ready', route => {
-    expect(polls).toBeGreaterThan(1);
-    published = true;
-    item.media = [{ id: mediaId, mediaType: 'video', source: 'mux', position: 0, durationSeconds: 8, aspectRatio: '16:9' }];
-    return route.fulfill({ json: { success: true, data: { publishedCount: 1 } } });
-  });
+  await page.route('**/api/v1/items/' + itemId, route => route.fulfill({ json: { success: true, data: item } }));
+  await page.route('**/api/v1/items/media/publish-ready', route => route.fulfill({ json: { success: true, data: { publishedCount: 0 } } }));
   await page.route('**/api/v1/business/publish', route => route.fulfill({ json: { success: true, data: {} } }));
-  // Only local file metadata is stubbed: external bytes and API responses are test fixtures.
-  await page.addInitScript(() => {
-    const src = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src')!;
-    Object.defineProperty(HTMLMediaElement.prototype, 'src', { ...src, set(value: string) {
-      if (value.startsWith('blob:')) {
-        Object.defineProperty(this, 'duration', { configurable: true, value: 8 });
-        setTimeout(() => this.dispatchEvent(new Event('loadedmetadata')), 10);
-      } else src.set!.call(this, value);
-    } });
-  });
   await page.goto('/dashboard');
   await navigation(page, 'Menu');
   await page.locator('.product-card button[title="Editar"]').click();
-  if (uploadResponse === 'normal') {
-    await page.locator('app-menu-editor input[type=file][accept*="image/png"]').setInputFiles({ name: 'prato.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==', 'base64') });
-    await page.getByRole('button', { name: 'Usar imagem', exact: true }).click();
-    await expect(page.locator('.item-img-preview')).toBeVisible();
-  }
-  const uploader = page.locator('app-product-video-uploader');
-  await uploader.locator('input[type=file]').setInputFiles({ name: 'prato.mp4', mimeType: 'video/mp4', buffer: Buffer.from('video-fixture') });
-  await expect(uploader.getByRole('button', { name: 'Enviar vídeo', exact: true })).toBeVisible();
-  await uploader.getByRole('button', { name: 'Enviar vídeo', exact: true }).click();
-  await expect(uploader.getByText('Vídeo pronto', { exact: true })).toBeVisible();
-  expect(deletions).toBe(0);
-  const save = page.getByRole('button', { name: 'Salvar Produto', exact: true });
-  await expect(save).toBeEnabled();
-  await page.screenshot({ path: testInfo.outputPath('video-ready.png') });
-  await save.click();
-  await expect(page.locator('app-menu-editor .modal-card.large')).toHaveCount(0);
-  const publishButton = page.locator('.publication-toolbar').getByRole('button', { name: 'Publicar Cardápio', exact: true });
-  await expect(publishButton).toBeVisible();
-  if (uploadResponse === 'normal') {
-    for (const width of [1920, 1366, 1180, 820, 390, 320]) {
-      await page.setViewportSize({ width, height: 844 });
-      const box = (await publishButton.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    }
-    await page.screenshot({ path: testInfo.outputPath('publish-mobile.png') });
-  }
-  await publishButton.click();
+  await expect(page.locator('app-product-video-uploader')).toHaveCount(0);
+  await expect(page.locator('app-menu-editor input[type=file][accept*="image/png"]')).toBeAttached();
+  await page.getByRole('button', { name: 'Salvar Produto', exact: true }).click();
+  await page.locator('.publication-toolbar').getByRole('button', { name: 'Publicar Cardápio', exact: true }).click();
   await expect(page.getByText('Cardápio publicado com sucesso na versão online!', { exact: true })).toBeVisible();
-  expect(published).toBe(true);
 });
-}
 
 test('settings traps keyboard focus and logout-all sends session CSRF then leaves dashboard', async ({
   page,

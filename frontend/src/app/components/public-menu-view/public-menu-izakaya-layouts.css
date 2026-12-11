@@ -1,0 +1,338 @@
+/* The selected style owns the geometry. Ornaments are painted inside its existing boxes. */
+.menu-viewport[data-menu-theme="japanese-izakaya"][data-menu-layout] {
+  --izakaya-bloom: var(--izakaya-blossom) left 10px top 10px / 68px 54px no-repeat;
+  --izakaya-swell: var(--izakaya-waves) right 9px bottom 7px / 78px 34px no-repeat;
+  --izakaya-glow: none;
+  --izakaya-lacquer: linear-gradient(115deg, var(--izakaya-ink), var(--primary-color) 52%, color-mix(in srgb, var(--primary-color) 68%, var(--secondary-color)));
+  --izakaya-warm-paper: linear-gradient(145deg, var(--surface-color), color-mix(in srgb, var(--secondary-color) 23%, var(--surface-color)));
+  --izakaya-rose-paper: linear-gradient(155deg, var(--surface-color) 24%, color-mix(in srgb, var(--primary-color) 16%, var(--surface-color)));
+  --izakaya-surface: var(--izakaya-warm-paper);
+  --izakaya-rail: var(--izakaya-lacquer) left center / 4px 100% no-repeat;
+  --izakaya-card-rim: inset 0 0 0 1px var(--izakaya-edge);
+  --izakaya-photo-rim: inset 0 0 0 2px var(--izakaya-ink), inset 0 0 0 3px var(--izakaya-edge);
+  --izakaya-label: var(--izakaya-frame);
+  --izakaya-cover: var(--izakaya-frame);
+  --izakaya-cover-edges: 5px;
+  --izakaya-cover-gilding: color-mix(in srgb, var(--secondary-color) 75%, var(--accent-color));
+  --izakaya-keyline-inset: 5px;
+  --izakaya-image-finish: var(--izakaya-frame) top center / 100% 5px no-repeat,
+    var(--izakaya-lacquer) bottom center / 100% 7px no-repeat;
+
+  &[data-menu-layout="default"] {
+    --izakaya-glow: var(--izakaya-lanterns) right 12px top / 23px 88px no-repeat;
+    --izakaya-cover-edges: 8px 5px 5px;
+    --izakaya-keyline-inset: 2px;
+    --izakaya-keyline-width: 2px 1px 1px;
+    --izakaya-surface: var(--izakaya-warm-paper);
+    --izakaya-image-finish: var(--izakaya-frame) top center / 100% 9px no-repeat,
+      var(--izakaya-lacquer) bottom center / 100% 5px no-repeat;
+  }
+  &[data-menu-layout="arched-cover"] {
+    --izakaya-bloom: var(--izakaya-blossom) right 12px top 12px / 72px 57px no-repeat;
+    --izakaya-swell: var(--izakaya-waves) left 8px bottom 17px / 80px 34px no-repeat;
+    --izakaya-cover: var(--izakaya-lacquer);
+    --izakaya-cover-edges: 3px 3px 11px;
+    --izakaya-keyline-inset: 0 0 5px;
+    --izakaya-keyline-width: 0 0 2px;
+    --izakaya-rail: var(--izakaya-lacquer) bottom center / 100% 3px no-repeat;
+    --izakaya-surface: var(--izakaya-rose-paper);
+    --izakaya-photo-rim: inset 0 0 0 2px var(--izakaya-edge), inset 0 0 0 4px var(--surface-color);
+    --izakaya-image-finish: var(--izakaya-lacquer) bottom center / 100% 9px no-repeat;
+  }
+  &[data-menu-layout="brand-hero"] {
+    --izakaya-bloom: var(--izakaya-blossom) right 12px bottom 10px / 65px 52px no-repeat;
+    --izakaya-swell: none;
+    --izakaya-glow: var(--izakaya-lanterns) right 14px top / 24px 92px no-repeat;
+    --izakaya-cover-edges: 6px 10px 6px 3px;
+    --izakaya-keyline-inset: 2px 4px 2px 2px;
+    --izakaya-keyline-width: 1px 3px 1px 0;
+    --izakaya-rail: var(--izakaya-frame) right center / 5px 100% no-repeat;
+    --izakaya-surface: var(--izakaya-rose-paper);
+    --izakaya-label: var(--izakaya-lacquer);
+    --izakaya-image-finish: var(--izakaya-frame) right center / 5px 100% no-repeat,
+      var(--izakaya-lacquer) bottom center / 100% 4px no-repeat;
+  }
+  &[data-menu-layout="immersive-cover"] {
+    --izakaya-bloom: none;
+    --izakaya-swell: var(--izakaya-waves) left 12px bottom 36px / 85px 38px no-repeat;
+    --izakaya-glow: var(--izakaya-lanterns) left 14px top / 24px 94px no-repeat,
+      var(--izakaya-lanterns) right 14px top / 24px 94px no-repeat;
+    --izakaya-cover-edges: 13px 4px 1px;
+    --izakaya-cover: var(--izakaya-lacquer);
+    --izakaya-keyline-inset: 9px 0 0;
+    --izakaya-keyline-width: 2px 0 0;
+    --izakaya-rail: var(--izakaya-frame) top center / 100% 4px no-repeat;
+    --izakaya-surface: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--primary-color) 24%, var(--surface-color)), var(--surface-color) 80%);
+    --izakaya-photo-rim: inset 0 -4px var(--izakaya-edge), inset 0 0 0 1px var(--izakaya-ink);
+    --izakaya-image-finish: var(--izakaya-frame) top center / 100% 9px no-repeat;
+  }
+  &[data-menu-layout="signature-cover"] {
+    --izakaya-bloom: var(--izakaya-blossom) left 14px top 14px / 78px 63px no-repeat;
+    --izakaya-swell: var(--izakaya-waves) right 12px bottom 29px / 78px 34px no-repeat;
+    --izakaya-cover-edges: 6px 4px 6px;
+    --izakaya-keyline-inset: 0;
+    --izakaya-keyline-width: 0;
+    --izakaya-surface: var(--izakaya-rose-paper);
+    --izakaya-rail: var(--izakaya-lacquer) bottom center / 100% 3px no-repeat,
+      var(--izakaya-frame) left center / 3px 100% no-repeat;
+    --izakaya-photo-rim: inset 0 0 0 3px var(--izakaya-edge), inset 0 0 0 5px var(--izakaya-ink);
+  }
+  &[data-menu-layout="product-gallery"] {
+    --izakaya-bloom: var(--izakaya-blossom) right 12px bottom 12px / 82px 65px no-repeat;
+    --izakaya-swell: var(--izakaya-waves) left 12px bottom 9px / 92px 40px no-repeat;
+    --izakaya-cover-edges: 3px 1px 8px;
+    --izakaya-cover: var(--izakaya-lacquer);
+    --izakaya-keyline-inset: 0 0 5px;
+    --izakaya-keyline-width: 0 0 1px;
+    --izakaya-card-rim: inset 0 0 0 1px var(--izakaya-edge), inset 0 0 0 3px var(--surface-color);
+    --izakaya-surface: linear-gradient(0deg, color-mix(in srgb, var(--secondary-color) 28%, var(--surface-color)), var(--surface-color) 75%);
+    --izakaya-rail: var(--izakaya-frame) bottom center / 100% 5px no-repeat;
+    --izakaya-image-finish: var(--izakaya-frame) bottom center / 100% 10px no-repeat;
+  }
+  &[data-menu-layout="compact-menu"] {
+    --izakaya-bloom: none;
+    --izakaya-swell: var(--izakaya-waves) right 10px bottom 6px / 66px 29px no-repeat;
+    --izakaya-glow: var(--izakaya-lanterns) left 10px top / 19px 70px no-repeat;
+    --izakaya-cover-edges: 4px;
+    --izakaya-keyline-inset: 5px;
+    --izakaya-keyline-width: 1px;
+    --izakaya-rail: var(--izakaya-lacquer) right center / 3px 100% no-repeat;
+    --izakaya-surface: linear-gradient(90deg, var(--surface-color) 40%, color-mix(in srgb, var(--secondary-color) 24%, var(--surface-color)));
+    --izakaya-photo-rim: inset 0 0 0 2px var(--izakaya-ink), inset 0 0 0 4px var(--izakaya-edge);
+    --izakaya-image-finish: var(--izakaya-frame) top center / 100% 4px no-repeat;
+  }
+
+  .showcase-scrollable { background-image: var(--izakaya-paper); }
+  .hero-carousel-track {
+    isolation: isolate;
+    border-radius: inherit;
+  }
+  /* The active slide is at level 2. Keep the frame above it and below the outer controls. */
+  .hero-carousel-track::before, .hero-carousel-track::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .hero-carousel-track::before {
+    border: solid transparent;
+    border-width: var(--izakaya-cover-edges);
+    border-radius: inherit;
+    background: var(--izakaya-cover);
+    mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .hero-carousel-track::after {
+    background: linear-gradient(130deg, var(--accent-color), var(--secondary-color));
+    mask: var(--izakaya-bloom), var(--izakaya-swell), var(--izakaya-glow);
+    opacity: .78;
+  }
+  .izakaya-hero-keyline {
+    position: absolute;
+    inset: var(--izakaya-keyline-inset);
+    z-index: 3;
+    border: solid var(--izakaya-cover-gilding);
+    border-width: var(--izakaya-keyline-width, 1px);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  &[data-menu-layout="signature-cover"] .izakaya-hero-keyline {
+    background: radial-gradient(ellipse 55% 44px at 50% calc(100% + 15px),
+      transparent 100%, var(--izakaya-ink) 100.5% 112%,
+      var(--izakaya-cover-gilding) 113% 117%, transparent 118%);
+  }
+  &[data-template] :is(.template-logo-wrap, .no-hero-logo-wrap) {
+    --izakaya-logo-gilding: color-mix(in srgb, var(--secondary-color) 80%, var(--accent-color));
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    box-shadow: 0 0 0 1px var(--izakaya-logo-gilding), 0 0 0 4px var(--izakaya-ink),
+      0 0 0 5px var(--izakaya-logo-gilding), var(--izakaya-shadow);
+  }
+  &[data-template] :is(.template-logo-wrap, .no-hero-logo-wrap)::before,
+  &[data-template] :is(.template-logo-wrap, .no-hero-logo-wrap)::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+  &[data-template] :is(.template-logo-wrap, .no-hero-logo-wrap)::before {
+    inset: -13px -7px;
+    background: linear-gradient(145deg, var(--accent-color) 6%, var(--secondary-color) 35%, var(--primary-color) 66%, var(--accent-color));
+    mask: var(--izakaya-blossom) left top 9px / 32% 25px no-repeat,
+      var(--izakaya-blossom) right bottom 5px / 31% 23px no-repeat;
+  }
+  &[data-template] :is(.template-logo-wrap, .no-hero-logo-wrap)::after {
+    inset: auto 2px -3px;
+    height: 10px;
+    border-radius: 0 0 50% 50%;
+    background: var(--izakaya-logo-gilding);
+    mask: var(--izakaya-waves) center / 26px 13px repeat-x;
+  }
+
+  &[data-template] .category-nav-pill {
+    --izakaya-plaque-edge: color-mix(in srgb, var(--secondary-color) 68%, var(--izakaya-ink));
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--izakaya-plaque-edge);
+    border-radius: 14px 10px;
+    color: var(--text-primary);
+    background: var(--izakaya-warm-paper);
+    box-shadow: inset 0 0 0 2px var(--surface-color), var(--izakaya-shadow);
+  }
+  &[data-template] .category-nav-pill.active {
+    color: var(--on-primary);
+    background: var(--izakaya-lacquer);
+    box-shadow: inset 0 0 0 2px var(--izakaya-ink), inset 0 0 0 3px var(--izakaya-plaque-edge), var(--izakaya-shadow);
+  }
+  &[data-template] .category-nav-pill::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid color-mix(in srgb, var(--izakaya-plaque-edge) 55%, transparent);
+    border-radius: 10px 6px;
+    pointer-events: none;
+  }
+  &[data-template] .category-nav-pill::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--izakaya-plaque-edge);
+    mask: var(--izakaya-waves) left bottom / 48px 17px no-repeat,
+      var(--izakaya-waves) right bottom / 48px 17px no-repeat;
+    opacity: .45;
+    pointer-events: none;
+  }
+  &[data-template] .category-nav-pill.active::after {
+    background: linear-gradient(90deg, var(--secondary-color), var(--on-primary), var(--secondary-color));
+    mask: var(--izakaya-brush) center bottom 6px / 28% 4px no-repeat,
+      var(--izakaya-waves) right bottom / 54px 20px no-repeat;
+  }
+  &[data-template] .subcategory-header-collapsible {
+    position: relative;
+    isolation: isolate;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px clamp(10px, 3cqi, 16px);
+    border: 1px solid var(--izakaya-ink);
+    border-radius: 13px 8px;
+    background: var(--izakaya-warm-paper);
+    box-shadow: inset 0 0 0 2px var(--izakaya-edge), var(--izakaya-shadow);
+  }
+  &[data-template] .subcategory-header-collapsible::before,
+  &[data-template] .subcategory-header-collapsible::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  &[data-template] .subcategory-header-collapsible::before {
+    border: 1px solid color-mix(in srgb, var(--izakaya-ink) 32%, transparent);
+  }
+  &[data-template] .subcategory-header-collapsible::after {
+    z-index: -1;
+    background: linear-gradient(155deg, var(--primary-color) 20%, var(--secondary-color) 80%);
+    mask: var(--izakaya-blossom) right 26px top / 73px 33px no-repeat,
+      var(--izakaya-waves) right 12px bottom / 130px 20px no-repeat;
+    opacity: .43;
+  }
+  .subcategory-header-collapsible .subcat-title-wrap {
+    min-width: 0;
+  }
+  .subcategory-header-collapsible .subcategory-title {
+    overflow-wrap: anywhere;
+  }
+  .subcategory-header-collapsible .subcat-title-wrap::before {
+    content: '';
+    flex: 0 0 17px;
+    height: 32px;
+    background: repeating-linear-gradient(0deg, transparent 0 4px, var(--izakaya-ink) 4px 5px),
+      linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--secondary-color));
+    mask: var(--izakaya-lanterns) center bottom / 17px 49px no-repeat;
+  }
+
+  :is(.section-heading, .showcase-block .block-title) {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 10px clamp(13px, 4cqi, 21px);
+    overflow-wrap: anywhere;
+  }
+  :is(.section-heading, .showcase-block .block-title)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--izakaya-label);
+    mask: var(--izakaya-brush) center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  :is(.product-item-card, .home-first-block-content .home-side-card,
+      .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card) {
+    position: relative;
+    isolation: isolate;
+    box-shadow: var(--izakaya-card-rim), inset 0 0 0 2px var(--izakaya-edge), var(--izakaya-shadow);
+  }
+  :is(.product-item-card, .promo-item-card, .ranking-item-row,
+      .featured-chef-card, .combo-card, .best-seller-card):not(.module-skeleton-card)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--izakaya-rail), var(--izakaya-surface);
+    pointer-events: none;
+  }
+  :is(.product-item-card, .promo-item-card, .ranking-item-row,
+      .featured-chef-card, .combo-card, .best-seller-card):not(.module-skeleton-card)::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(155deg, var(--primary-color) 15%, var(--secondary-color) 78%, var(--accent-color));
+    mask: var(--izakaya-blossom) right 10px top / clamp(46px, 18cqi, 76px) 36px no-repeat,
+      var(--izakaya-waves) right bottom / clamp(85px, 40cqi, 172px) 32px no-repeat;
+    opacity: .38;
+    pointer-events: none;
+  }
+  :is(.product-card-photo, .home-side-photo, .promo-img-wrap, .chef-card-photo-wrap,
+      .combo-img-wrap, .best-seller-img-wrap, .ranking-img-wrap) {
+    position: relative;
+  }
+  :is(.product-card-photo, .home-side-photo, .promo-img-wrap, .chef-card-photo-wrap,
+      .combo-img-wrap, .best-seller-img-wrap, .ranking-img-wrap)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--izakaya-photo-rim);
+    pointer-events: none;
+  }
+  .home-first-block-image { position: relative; }
+  .home-first-block-image::before, .home-first-block-image::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    aspect-ratio: 9 / 16;
+    max-height: 100%;
+    transform: translateY(-50%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .home-first-block-image::before {
+    background: var(--izakaya-image-finish);
+    box-shadow: var(--izakaya-photo-rim);
+  }
+  .home-first-block-image::after {
+    background: var(--secondary-color);
+    mask: var(--izakaya-blossom) left 4px top 4px / 37px 29px no-repeat,
+      var(--izakaya-waves) right 4px bottom 4px / 52px 25px no-repeat;
+    opacity: .8;
+  }
+}

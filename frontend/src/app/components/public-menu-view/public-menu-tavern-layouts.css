@@ -10,16 +10,19 @@
   max-height: 100%;
   transform: translateY(-50%);
   border-radius: inherit;
-  background: var(--tavern-rivets);
+  background:
+    var(--tavern-bolt) center top 5px / 14px 12px no-repeat,
+    linear-gradient(var(--tavern-metal), var(--tavern-iron)) center top / 2px 12px no-repeat,
+    var(--tavern-rivets);
   box-shadow: inset 0 0 0 2px var(--tavern-iron), inset 0 0 0 4px var(--tavern-edge);
   pointer-events: none;
 }
 
 .menu-viewport[data-template][data-menu-theme="nordic-tavern"][data-menu-layout] {
   --tavern-rim: inset 0 0 0 1px var(--tavern-edge), inset 0 0 0 3px var(--surface-color);
+  --tavern-control-rim: inset 0 0 0 1px var(--tavern-metal), inset 0 0 0 3px var(--tavern-iron);
   --tavern-panel-shadow: 0 2px 5px color-mix(in srgb, var(--text-primary) 12%, transparent);
   --tavern-paper: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--secondary-color) 17%, transparent), transparent 70%), var(--surface-color);
-  --tavern-bolt: radial-gradient(circle, var(--surface-color) 0 1px, var(--tavern-metal) 1px 2px, var(--tavern-iron) 2px 3px, transparent 3.5px);
   --tavern-flag-tail: 15px;
   --tavern-hanger: var(--tavern-bolt) center top / 10px 10px no-repeat,
     linear-gradient(90deg, var(--tavern-iron), var(--tavern-metal), var(--tavern-iron)) center bottom / 3px 22px no-repeat;
@@ -65,15 +68,6 @@
     --tavern-hero-hardware: var(--tavern-bolt) right 3px top 3px / 10px 10px no-repeat,
       var(--tavern-bolt) right 3px bottom 3px / 10px 10px no-repeat;
     .template-brand-header { z-index: 4; }
-    .template-brand-copy {
-      box-sizing: border-box;
-      max-width: 100%;
-      padding: 6px 8px;
-      overflow-wrap: anywhere;
-      border-radius: 6px;
-      background: color-mix(in srgb, var(--surface-color) 93%, transparent);
-      box-shadow: var(--tavern-rim);
-    }
   }
   &[data-menu-layout="immersive-cover"] {
     --tavern-flag-tail: 14px;
@@ -167,6 +161,10 @@
     backdrop-filter: none;
   }
   .capsule-divider { visibility: hidden; }
+  app-social-menu {
+    --social-trigger-border: 1px solid transparent;
+    --social-trigger-shadow: var(--tavern-control-rim);
+  }
   .categories-nav-section {
     min-width: 0;
     background: var(--tavern-wood);
@@ -217,7 +215,7 @@
   :is(.category-nav-pill.active, .subcategory-header-collapsible, .capsule-btn) {
     background: var(--tavern-wood);
     color: var(--on-primary);
-    box-shadow: inset 0 0 0 1px var(--tavern-metal), inset 0 0 0 3px var(--tavern-iron);
+    box-shadow: var(--tavern-control-rim);
   }
   .category-nav-pill.active { box-shadow: inset 0 0 0 1px var(--accent-color), inset 0 0 0 3px var(--tavern-iron); }
   .subcat-indicator { background: var(--tavern-edge); }

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, effect, signal, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { PublicMenuViewComponent } from '../../components/public-menu-view/public-menu-view.component';
 import {
@@ -9,6 +9,7 @@ import {
 import { PublicMenuService } from '../../services/public-menu.service';
 import { PublicAnalyticsService } from '../../services/public-analytics.service';
 import { PublicVitalsService } from '../../services/public-vitals.service';
+import { PublicPrivacyService } from '../../services/public-privacy.service';
 import { safeMenuImage } from '../../components/public-menu-view/menu-image.directive';
 import { Subject, combineLatest, map, startWith, switchMap, takeUntil, tap, timer } from 'rxjs';
 
@@ -144,6 +145,7 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
   slug = '';
   readonly loading = signal(true);
   readonly skeletonVisible = signal(false);
+  private readonly analyticsContext = signal<{ slug: string; template: string; params: Record<string, string | null> } | null>(null);
   layout: MenuLayoutHint = menuLayoutHint();
   private readonly destroyed = new Subject<void>();
   private readonly retries = new Subject<void>();
@@ -155,13 +157,38 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
     public publicMenuService: PublicMenuService,
     private analytics: PublicAnalyticsService,
     private vitals: PublicVitalsService,
-  ) {}
+    private privacy: PublicPrivacyService,
+  ) {
+    let activeSlug: string | undefined;
+    effect(() => {
+      const context = this.analyticsContext();
+      const enabled = context && this.privacy.allows(context.slug);
+      const ready = this.privacy.ready();
+      untracked(() => {
+        if (context && enabled) {
+          if (activeSlug === context.slug) return;
+          activeSlug = context.slug;
+          const existing = this.privacy.existing();
+          this.analytics.startPage(context.slug, context.params, document.referrer, existing);
+          if (existing) void this.vitals.start(context.slug, context.template);
+        } else {
+          activeSlug = undefined;
+          this.vitals.end();
+          if (context && ready) this.analytics.forget(context.slug);
+          else this.analytics.stop();
+        }
+      });
+    });
+  }
   ngOnInit(): void {
     combineLatest([this.route.paramMap, this.retries.pipe(startWith(undefined))])
       .pipe(
         takeUntil(this.destroyed),
         tap(([params]) => {
           this.analytics.endPage();
+          this.vitals.end();
+          this.privacy.close();
+          this.analyticsContext.set(null);
           this.slug = params.get('slug') || '';
           this.loading.set(true);
           this.skeletonVisible.set(false);
@@ -205,12 +232,12 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
         document.title = menu.business.name + ' · Cardápio';
         const logo = safeMenuImage(menu.business.logoUrl);
         if (logo) this.setFavicon(logo);
-        void this.vitals.start(this.slug, menu.design.templateKey);
-        this.analytics.startPage(this.slug, {
+        this.privacy.open(this.slug);
+        this.analyticsContext.set({ slug: this.slug, template: menu.design.templateKey, params: {
           source: this.route.snapshot.queryParamMap.get('source'),
           utm_source: this.route.snapshot.queryParamMap.get('utm_source'),
           qr: this.route.snapshot.queryParamMap.get('qr'),
-        });
+        } });
         performance.mark('pc:menu:data-ready');
         performance.measure('pc:menu:ready', 'pc:menu:request-start', 'pc:menu:data-ready');
       });
@@ -242,6 +269,7 @@ export class PublicMenuComponent implements OnInit, OnDestroy {
     this.destroyed.next();
     this.destroyed.complete();
     this.analytics.endPage();
+    this.privacy.close();
     document.title = this.previousTitle;
     this.vitals.end();
     this.setFavicon('/icon_pinguim.webp', 'image/webp');

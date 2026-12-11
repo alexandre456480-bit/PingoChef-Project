@@ -1,14 +1,13 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { getPublicMenuController, likeItemController } from '../controllers/public.controller';
-import { createPublicPlaybackController } from '../controllers/product-playback.controller';
 import { apiRouteGroup } from '../middleware/api-telemetry.middleware';
 import { collectMenuAnalytics } from '../controllers/menu-analytics.controller';
 import { qrService } from '../services/qr.service';
 import { z } from 'zod';
 import { ownerError } from '../services/owner-session.service';
 import { collectPublicVitals } from '../controllers/public-vitals.controller';
-import { loadVideoSecurityConfig } from '../config/video-security.config';
+import { publicPrivacy } from '../controllers/public-privacy.controller';
 
 const router = Router();
 // Eligibility and denial responses must never be retained by an intermediary.
@@ -26,31 +25,6 @@ function boundedEnvInteger(name: string, fallback: number, min: number, max: num
   const parsed = Number(process.env[name] ?? fallback);
   return Number.isSafeInteger(parsed) && parsed >= min && parsed <= max ? parsed : fallback;
 }
-
-const playbackLimiter = rateLimit({
-  windowMs: boundedEnvInteger('VIDEO_PLAYBACK_RATE_WINDOW_SECONDS', 60, 10, 3600) * 1000,
-  // Cheap IP prefilter must accommodate a full restaurant behind one NAT.
-  // Session/business/media authority lives in the shared PostgreSQL adaptor.
-  limit: loadVideoSecurityConfig().policy.ipLimit,
-  standardHeaders: true,
-  legacyHeaders: false,
-  handler: (req, res) => {
-    console.warn('[Security Audit]', {
-      event: 'playback_rate_limit_exceeded',
-      requestId: res.locals?.requestId,
-      method: req.method,
-      routeGroup: apiRouteGroup(req.originalUrl)
-    });
-    return res.status(429).json({
-      success: false,
-      error: {
-        code: 'PLAYBACK_RATE_LIMITED',
-        message: 'Muitas solicitações de vídeo. Aguarde um instante.',
-        timestamp: new Date().toISOString()
-      }
-    });
-  }
-});
 
 const likeLimiter = rateLimit({
   windowMs: boundedEnvInteger('LIKE_RATE_WINDOW_SECONDS', 60, 10, 3600) * 1000,
@@ -77,13 +51,12 @@ const likeLimiter = rateLimit({
 
 // Endpoints abertos sem autenticação para o cardápio público do cliente final
 router.get('/menu/:slug', getPublicMenuController as any);
+router.all('/menu/:slug/privacy', rateLimit({ windowMs: 60_000, limit: 120 }), (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'POST') return res.sendStatus(405);
+  void publicPrivacy(req, res).catch(next);
+});
 router.post('/menu/:slug/vitals', rateLimit({windowMs:60_000,limit:30,standardHeaders:true,legacyHeaders:false}), collectPublicVitals);
 router.post('/menu/:slug/events', rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), collectMenuAnalytics);
 router.post('/menu/:slug/like/:itemId', likeLimiter, likeItemController as any);
-router.post(
-  '/menus/:slug/items/:itemId/media/:mediaId/playback',
-  playbackLimiter,
-  createPublicPlaybackController as any
-);
 
 export default router;

@@ -42,7 +42,7 @@ export type ActiveSection = 'dashboard' | 'menu' | 'empresa' | 'design' | 'previ
                   <g [attr.fill]="'url(#sidebar-icon-' + item.section + ')'">
                   @switch (item.section) {
                     @case ('dashboard') {
-                      <g transform="matrix(1 .18 -.22 .95 4 -1)">
+                      <g transform="rotate(-10.2 15.37 17.38) matrix(1 .18 -.22 .95 4 -1)">
                         <path d="M3 6h10v10H3zM17 6h10v10H17zM3 20h10v10H3zM17 20h10v10H17z" fill="#B94719"/>
                         <rect x="3" y="3" width="10" height="10" rx="2"/>
                         <rect x="17" y="3" width="10" height="10" rx="2"/>

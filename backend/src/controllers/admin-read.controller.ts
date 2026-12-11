@@ -154,6 +154,7 @@ export async function getBusiness(req: AdminRequest, res: Response, next: NextFu
     return res.json({ success: true, data: { ...business, accountState: state.data,
       email: owner.data?.user?.email || null,
       subscription: subscription.data, plan: planSnapshot.data?.plan || null,
+      invitationPlanEndsAt: planSnapshot.data?.subscription?.invitationPlanEndsAt ?? null,
       recentAdjustments: adjustments.data,
       categories: { total: categories.count || 0, rows: categories.data || [] },
       products: { total: products.count || 0, rows: products.data || [] },
@@ -197,20 +198,36 @@ export async function listInvitations(req: AdminRequest, res: Response, next: Ne
     const status = z.enum(['ISSUED','RESERVED','CONSUMED','REVOKED','EXPIRED']).optional().parse(req.query.status);
     const q = z.string().trim().min(2).max(100).regex(/^[\p{L}\p{N} @._-]+$/u)
       .optional().parse(req.query.email);
-    const now = new Date().toISOString();
-    let request = supabaseAdmin.from('customer_invitations')
-      .select('id,email,status,expires_at,consumed_at,revoked_at,created_at,created_by', { count: 'exact' })
-      .order('created_at', { ascending: false }).order('id', { ascending: false })
+    const sort = z.enum(['recent','oldest','expiry']).default('recent').parse(req.query.sort);
+    let request = supabaseAdmin.from('admin_invitation_list')
+      .select('*', { count: 'exact' })
+      .order(sort === 'expiry' ? 'expires_at' : 'created_at', { ascending: sort !== 'recent' }).order('id', { ascending: false })
       .range((page - 1) * limit, page * limit - 1);
-    if (status === 'EXPIRED') request = request.in('status',['ISSUED','RESERVED']).lte('expires_at',now);
-    else if (status) request = request.eq('status', status);
-    if (q) request = request.ilike('email', `%${q}%`);
+    if (status) request = request.eq('status', status);
+    if (q) request = request.or(`email.ilike.%${q}%,recipient_name.ilike.%${q}%`);
     const { data, count, error } = await request;
     if (error) throw error;
     return res.json({ success: true, data: (data || []).map(invite => ({ ...invite,
-      effectiveStatus: ['ISSUED','RESERVED'].includes(invite.status) && invite.expires_at <= now
-        ? 'EXPIRED' : invite.status })),
+      effectiveStatus: invite.status })),
       pagination: { page, limit, total: count || 0 } });
+  } catch (error) { next(error); }
+}
+
+export async function invitationStats(_req: AdminRequest, res: Response, next: NextFunction) {
+  try {
+    const { data, error } = await supabaseAdmin.rpc('admin_invitation_stats');
+    if (error) throw error;
+    return res.json({ success: true, data });
+  } catch (error) { next(error); }
+}
+
+export async function invitationDetail(req: AdminRequest, res: Response, next: NextFunction) {
+  try {
+    const id = z.string().uuid().parse(req.params.id);
+    const { data, error } = await supabaseAdmin.from('admin_invitation_list').select('*').eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!data) return res.status(404).json({ success: false, error: { code: 'INVITATION_NOT_FOUND' } });
+    return res.json({ success: true, data });
   } catch (error) { next(error); }
 }
 

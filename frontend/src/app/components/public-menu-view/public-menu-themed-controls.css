@@ -1,0 +1,55 @@
+.menu-viewport[data-menu-theme="retro-diner"] {
+  --menu-control-radius: 11px;
+  --menu-control-border: 1px solid var(--diner-edge);
+  --menu-control-finish: var(--diner-checks) left bottom / 8px 8px repeat-x,
+    var(--surface-color);
+  --menu-control-shadow: inset 0 0 0 2px var(--surface-color), var(--diner-shadow);
+}
+
+.menu-viewport[data-menu-theme="royal-palace"] {
+  --menu-control-radius: 16px 16px 13px 13px;
+  --menu-control-border: 3px double var(--royal-light);
+  --menu-control-finish: var(--royal-velvet);
+  --menu-control-ink: var(--on-primary);
+  --menu-control-shadow: inset 0 0 0 1px var(--royal-edge),
+    inset 0 2px 4px color-mix(in srgb, var(--royal-light) 42%, transparent), var(--royal-shadow);
+}
+
+.menu-viewport[data-menu-theme="sweet-boutique"] {
+  --menu-control-radius: 50%;
+  --menu-control-border: 1px dashed color-mix(in srgb, var(--primary-color) 44%, var(--surface-color));
+  --menu-control-finish: radial-gradient(ellipse at 34% 20%, var(--surface-color), var(--sweet-tint) 72%);
+  --menu-control-shadow: inset 0 0 0 3px var(--surface-color), inset 0 -4px var(--sweet-edge), var(--sweet-shadow);
+}
+
+.menu-viewport[data-menu-theme="soft-wave"] {
+  --menu-control-radius: 39% 52% 40% 49% / 48% 37% 51% 39%;
+  --menu-control-border: 1px solid var(--soft-edge);
+  --menu-control-finish: radial-gradient(ellipse at 25% 20%, var(--surface-color), var(--soft-tint) 78%);
+  --menu-control-shadow: inset 2px 2px var(--surface-color), inset -2px -3px var(--soft-edge), var(--soft-shadow);
+}
+
+.menu-viewport:is([data-menu-theme="retro-diner"], [data-menu-theme="royal-palace"],
+    [data-menu-theme="sweet-boutique"], [data-menu-theme="soft-wave"]) {
+  app-social-menu {
+    --social-trigger-border: var(--menu-control-border);
+    --social-trigger-radius: var(--menu-control-radius);
+    --social-trigger-background: var(--menu-control-finish);
+    --social-trigger-color: var(--menu-control-ink, var(--text-primary));
+    --social-trigger-shadow: var(--menu-control-shadow);
+  }
+
+  .floating-controls-capsule .capsule-btn {
+    box-sizing: border-box;
+    border: var(--menu-control-border);
+    border-radius: var(--menu-control-radius);
+    background: var(--menu-control-finish);
+    color: var(--menu-control-ink, var(--text-primary));
+    box-shadow: var(--menu-control-shadow);
+  }
+
+  .floating-controls-capsule .capsule-btn.active {
+    background: var(--primary-color);
+    color: var(--on-primary);
+  }
+}

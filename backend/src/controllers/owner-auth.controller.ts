@@ -6,6 +6,7 @@ import { localDb, isDemoMode } from '../config/localDb';
 import { businessEligibility } from '../services/business-eligibility.service';
 import { entitlements } from '../services/entitlement.service';
 import { hashInvitationCode } from '../services/invitation-hash.service';
+import { betaCode, readPrivateBeta } from '../services/private-beta.service';
 import { enforceSharedRequest } from '../middleware/shared-rate-limit.middleware';
 import { demoHasUnpublishedChanges, demoPublishedSlug } from '../services/published-menu.service';
 import { checkOwnerOrigin, createOwnerSession, enforceOwnerAttempts, ownerCookieName, ownerCookieOptions,
@@ -19,7 +20,7 @@ const registerSchema = z.object({ email: emailSchema, password: passwordSchema,
   fullName: z.string().trim().min(2).max(120), businessName: z.string().trim().min(2).max(120),
   slug: z.string().regex(/^[a-z0-9-]{3,50}$/), phone: z.string().trim().max(30).optional(),
   planCode: z.enum(['FREE', 'BASIC', 'MEDIUM', 'PRO']).default('FREE'),
-  invitationCode: z.string().trim().min(10).max(128).optional(),
+  invitationCode: z.string().trim().min(6).max(128).optional(),
   intentId: z.string().uuid().optional(), termsAccepted: z.literal(true).optional() }).strict();
 const emailBody = z.object({ email: emailSchema }).strict();
 const accepted = (res: Response) => res.status(202).json({ success: true, data: {
@@ -71,25 +72,30 @@ async function meData(user: OwnerSession['user']) {
     business = data;
   }
   const [snapshot, accountActive, { data: lifecycle, error: lifecycleError }, { data: publication, error: publicationError },
-    { data: milestones, error: milestonesError }, { data: profile, error: profileError }] = await Promise.all([
+    { data: milestones, error: milestonesError }, { data: profile, error: profileError }, { data: menuFitsPlan }] = await Promise.all([
     business ? entitlements.getEntitlements(business.id) : null,
     business ? businessEligibility.isAccountActive(business.id) : false,
     business && !isDemoMode() ? supabaseAdmin.from('business_account_state').select('is_published,menu_draft_revision,menu_published_revision').eq('business_id', business.id).maybeSingle() : { data: null, error: null },
     business && !isDemoMode() ? supabaseAdmin.from('published_menus').select('slug').eq('business_id', business.id).maybeSingle() : { data: null, error: null },
     business && !isDemoMode() ? supabaseAdmin.from('platform_events').select('event_name').eq('business_id', business.id).in('event_name', ['DESIGN_CONFIGURED', 'MENU_PUBLISHED']) : { data: [], error: null },
-    !isDemoMode() ? supabaseAdmin.from('profiles').select('full_name,created_at').eq('id', user.id).maybeSingle()
-      : { data: { full_name: localDb.users.find(row => row.id === user.id)?.fullName, created_at: null }, error: null }
+    !isDemoMode() ? supabaseAdmin.from('profiles').select('full_name,created_at,owner_setup_step').eq('id', user.id).maybeSingle()
+      : { data: { full_name: localDb.users.find(row => row.id === user.id)?.fullName, created_at: null, owner_setup_step: 6 }, error: null },
+    business && !isDemoMode() ? supabaseAdmin.rpc('business_menu_fits_plan', { p_business_id: business.id, p_check_published: true }) : { data: null },
   ]);
   if (lifecycleError || publicationError || milestonesError || profileError) throw ownerError(503, 'AUTH_SERVICE_UNAVAILABLE');
+  const { VIDEO_UPLOAD: _videoUpload, MAX_VIDEOS: _videoLimit, ...availableEntitlements } = snapshot?.entitlements ?? {};
+  const availableUsage = snapshot ? { products: snapshot.usage.products, categories: snapshot.usage.categories } : {};
   return { user: { id: user.id, email: user.email, name: profile?.full_name || null, createdAt: profile?.created_at || null }, business,
     accountActive, provisioningRequired: !business,
+    publicationBlockedByPlan: menuFitsPlan === false,
     isPublished: isDemoMode() ? business?.status === 'ACTIVE' && business.is_published !== false : lifecycle?.is_published === true,
     publishedSlug: business && isDemoMode() ? demoPublishedSlug(business.id) : publication?.slug ?? null,
     hasUnpublishedChanges: Boolean(business && (isDemoMode() ? demoHasUnpublishedChanges(business.id)
       : lifecycle?.menu_draft_revision !== lifecycle?.menu_published_revision)),
-    onboarding:{designConfigured:Array.isArray(milestones)&&milestones.some((e:any)=>e.event_name==='DESIGN_CONFIGURED')},
+    onboarding:{setupStep: profile?.owner_setup_step ?? 6,
+      designConfigured:Array.isArray(milestones)&&milestones.some((e:any)=>e.event_name==='DESIGN_CONFIGURED')},
     plan: snapshot?.plan || null, subscription: snapshot?.subscription || null,
-    entitlements: snapshot?.entitlements || {}, usage: snapshot?.usage || {} };
+    entitlements: availableEntitlements, usage: availableUsage };
 }
 export const ownerLogin = handler(async (req, res) => {
   const { email, password, rememberDevice } = loginSchema.parse(req.body);
@@ -172,33 +178,53 @@ export const ownerLogout = (all = false) => handler(async (req, res) => {
   res.clearCookie(ownerCookieName(), ownerCookieOptions(0));
   return res.status(204).send();
 });
+export const registrationStatus = handler(async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, data: { privateBeta: await readPrivateBeta() } });
+});
+export const validateBetaInvitation = handler(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const { code } = z.object({ code: betaCode }).strict().parse(req.body);
+  const { data, error } = await supabaseAdmin.rpc('validate_beta_invitation', { p_hash: hashInvitationCode(code) });
+  if (error) throw ownerError(503, 'REGISTRATION_UNAVAILABLE');
+  if (data !== true) throw ownerError(403, 'INVALID_INVITATION', 'Convite inválido ou indisponível.');
+  return res.json({ success: true, data: { valid: true } });
+});
 export const ownerRegister = handler(async (req, res) => {
   const body = registerSchema.parse(req.body);
   await enforceOwnerAttempts(req, 'register', body.email);
   if (body.planCode !== 'FREE') throw ownerError(409, 'PAID_PLAN_UNAVAILABLE', 'Cadastro público disponível no plano Free.');
   if (isDemoMode()) throw ownerError(503, 'REGISTRATION_UNAVAILABLE', 'Configure Supabase Auth para cadastrar contas.');
   if (body.intentId && !body.termsAccepted) throw ownerError(400,'TERMS_REQUIRED');
+  const normalizedCode = body.invitationCode?.length === 6 ? betaCode.parse(body.invitationCode) : body.invitationCode;
+  if (normalizedCode) {
+    await enforceSharedRequest('beta-invite-register', `ip:${req.ip || 'unknown'}`, 5, 900);
+    await enforceSharedRequest('beta-invite-register-global', 'all', 120, 900);
+  }
   const registration = {
     p_email: body.email, p_full_name: body.fullName, p_business_name: body.businessName,
     p_slug: body.slug, p_phone: body.phone || null,
-    p_invitation_hash: body.invitationCode ? hashInvitationCode(body.invitationCode) : null
+    p_invitation_hash: normalizedCode ? hashInvitationCode(normalizedCode) : null
   };
   const { data: intentId, error } = body.intentId
     ? await supabaseAdmin.rpc('start_selected_owner_registration', { ...registration, p_selection_id: body.intentId })
     : await supabaseAdmin.rpc('start_owner_registration', { ...registration, p_plan_code: 'FREE' });
   if (error) {
     if (error.message === 'PLAN_INTENT_EXPIRED') throw ownerError(410, 'PLAN_INTENT_EXPIRED', 'Escolha seu plano novamente para continuar.');
-    if (error.message === 'INVALID_INVITATION') return accepted(res);
+    if (error.message === 'INVALID_INVITATION') throw ownerError(403, 'INVALID_INVITATION', 'Convite inválido ou indisponível.');
     throw ownerError(503, 'REGISTRATION_UNAVAILABLE');
   }
   if (!intentId) return accepted(res);
   // Server-only creation sends no confirmation email. The provider flag enables
   // password login; it is not presented as proof of mailbox ownership.
   const { data, error: signupError } = await supabaseAdmin.auth.admin.createUser({
-    email: body.email, password: body.password, email_confirm: true
+    email: body.email, password: body.password, email_confirm: true,
+    app_metadata: { pc_registration_intent: intentId }
   });
   if (signupError || !data.user) {
-    await supabaseAdmin.rpc('abandon_owner_registration', { p_intent_id: intentId });
+    if (signupError?.status && signupError.status >= 400 && signupError.status < 500) {
+      await supabaseAdmin.rpc('abandon_owner_registration', { p_intent_id: intentId });
+    }
     if (['email_exists', 'user_already_exists'].includes(signupError?.code || '')) return accepted(res);
     if (signupError?.code === 'weak_password') throw ownerError(400, 'PASSWORD_POLICY_FAILED', 'Escolha uma senha que atenda à política de segurança.');
     if (signupError?.status === 429) throw ownerError(429, 'TOO_MANY_REQUESTS');

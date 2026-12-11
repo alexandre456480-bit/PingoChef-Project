@@ -6,6 +6,7 @@ import authRoutes from '../routes/auth.routes';
 import { authenticateJwt } from '../middleware/auth.middleware';
 import { encryptOwnerTokens, decryptOwnerTokens, ownerCookieOptions } from '../services/owner-session.service';
 import { mapEntitlementDatabaseError } from '../services/entitlement.service';
+import { generateBetaCode } from '../services/private-beta.service';
 
 jest.mock('../config/supabase', () => ({ isSupabaseConfigured: true, createPasswordAuthClient: jest.fn(),
   supabaseAdmin: { from: jest.fn(), rpc: jest.fn(), auth: { getUser: jest.fn(), admin: { signOut: jest.fn(), createUser: jest.fn() } } } }));
@@ -170,7 +171,9 @@ describe('Owner BFF session and authentication boundaries',()=>{
     const api=app();const {cookie}=await login(api);
     const r=await request(api).get('/api/v1/auth/me?businessId=business-b&planCode=PRO').set('Cookie',cookie).set('X-Plan','PRO');
     expect(r.status).toBe(200);expect(r.body.data.business.id).toBe(business.id);expect(r.body.data.plan.code).toBe('FREE');
-    expect(r.body.data.usage).toEqual({products:0,categories:0,videos:0});
+    expect(r.body.data.usage).toEqual({products:0,categories:0});
+    expect(r.body.data.entitlements).not.toHaveProperty('MAX_VIDEOS');
+    expect(r.body.data.entitlements).not.toHaveProperty('VIDEO_UPLOAD');
   });
   it('valid login sets HttpOnly cookie and /me returns account data without credentials',async()=>{
     const api=app();const {result,cookie}=await login(api);
@@ -289,8 +292,8 @@ describe('Owner commercial journey and account operations',()=>{
   it('publishes provisional prices and exact limits with paid checkout disabled',async()=>{
     const r=await request(app()).get('/api/v1/auth/plans');expect(r.status).toBe(200);
     expect(r.body.data.billingAvailable).toBe(false);expect(r.body.data.pricesProvisional).toBe(true);
-    expect(r.body.data.plans.map((p:any)=>[p.code,p.products,p.categories,p.videos,p.priceCents,p.available])).toEqual([
-      ['FREE',10,4,0,0,true],['BASIC',30,10,5,3490,false],['MEDIUM',85,25,15,4990,false],['PRO',150,40,30,8490,false]]);
+    expect(r.body.data.plans.map((p:any)=>[p.code,p.products,p.categories,p.priceCents,p.available])).toEqual([
+      ['FREE',10,4,0,true],['BASIC',30,10,3490,false],['MEDIUM',85,25,4990,false],['PRO',150,40,6990,false]]);
   });
   it('rejects every paid plan and injected entitlements before creating a selection',async()=>{
     for(const planCode of ['BASIC','MEDIUM','PRO'])expect((await request(app()).post('/api/v1/auth/plan-intents').set('Origin',origin).send({planCode})).status).toBe(409);
@@ -349,7 +352,10 @@ describe('Public Free signup without email verification',()=>{
     delete process.env.OWNER_AUTH_CALLBACK_URL;
     const response=await request(app()).post('/api/v1/auth/register').set('Origin',origin).send(body);
     expect(response.status).toBe(202);
-    expect(supabaseAdmin.auth.admin.createUser).toHaveBeenCalledWith({email:body.email,password:body.password,email_confirm:true});
+    expect(supabaseAdmin.auth.admin.createUser).toHaveBeenCalledWith({
+      email:body.email,password:body.password,email_confirm:true,
+      app_metadata:{pc_registration_intent:expect.any(String)}
+    });
     expect(provider.signUp).not.toHaveBeenCalled();expect(provider.resend).not.toHaveBeenCalled();
     expect(supabaseAdmin.rpc).toHaveBeenCalledWith('bind_owner_registration',expect.objectContaining({p_user_id:user.id}));
     expect(supabaseAdmin.rpc).toHaveBeenCalledWith('provision_owner_account',expect.objectContaining({p_user_id:user.id}));
@@ -385,7 +391,8 @@ describe('Public Free signup without email verification',()=>{
       (supabaseAdmin.auth.admin.createUser as jest.Mock).mockResolvedValue({data:{user:null},error:{status,code}});
       const response=await request(app()).post('/api/v1/auth/register').set('Origin',origin).send(body);
       expect(response.status).toBe(expected);expect(response.body.error.code).toBe(publicCode);
-      expect(supabaseAdmin.rpc).toHaveBeenCalledWith('abandon_owner_registration',expect.anything());
+      if (Number(status) < 500) expect(supabaseAdmin.rpc).toHaveBeenCalledWith('abandon_owner_registration',expect.anything());
+      else expect(supabaseAdmin.rpc).not.toHaveBeenCalledWith('abandon_owner_registration',expect.anything());
       expect(supabaseAdmin.rpc).not.toHaveBeenCalledWith('bind_owner_registration',expect.anything());
       expect(response.headers['set-cookie']).toBeUndefined();
     });
@@ -409,6 +416,29 @@ describe('Public Free signup without email verification',()=>{
     expect(provider.resetPasswordForEmail).toHaveBeenCalledWith(body.email,{redirectTo:origin+'/api/v1/auth/recover'});
     process.env.OWNER_RECOVERY_CALLBACK_URL=origin+'/api/v1/auth/recover';
     expect((await request(api).post('/api/v1/auth/forgot-password').set('Origin',origin).send({email:body.email})).status).toBe(202);
+  });
+});
+
+describe('Private beta invitation API', () => {
+  it('generates three uppercase letters followed by three digits', () => {
+    for (let i = 0; i < 60; i++) expect(generateBetaCode()).toMatch(/^[A-Z]{3}[0-9]{3}$/);
+  });
+  it('fails closed on distributed quota denial before looking up the code', async () => {
+    (supabaseAdmin.rpc as jest.Mock).mockResolvedValueOnce({ data: false, error: null });
+    const response = await request(app()).post('/api/v1/auth/invites/validate').set('Origin', origin)
+      .send({ code: 'abc123' });
+    expect(response.status).toBe(429);
+    expect(supabaseAdmin.rpc).not.toHaveBeenCalledWith('validate_beta_invitation', expect.anything());
+  });
+  it('validates a normalized code without binding or creating a user', async () => {
+    (supabaseAdmin.rpc as jest.Mock).mockResolvedValueOnce({ data: true, error: null })
+      .mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: true, error: null });
+    const response = await request(app()).post('/api/v1/auth/invites/validate').set('Origin', origin)
+      .send({ code: 'abc123' });
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual({ valid: true });
+    expect(supabaseAdmin.rpc).toHaveBeenCalledWith('validate_beta_invitation', {p_hash: expect.stringMatching(/^[a-f0-9]{64}$/)});
+    expect(supabaseAdmin.auth.admin.createUser).not.toHaveBeenCalled();
   });
 });
 

@@ -3,3 +3,11 @@
 .access-remember label { display: flex; align-items: center; gap: .5rem; min-height: 28px; cursor: pointer; }
 .access-remember input { width: 1rem; height: 1rem; accent-color: #f57a1f; }
 .access-remember small { opacity: .8; }
+.access-field .beta-code {
+  font-family: ui-monospace, monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: .24em;
+  text-align: center;
+  text-transform: uppercase;
+}

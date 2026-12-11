@@ -454,39 +454,34 @@
           }
         </article>
       }
-      @if (shown('videoPlays')) {
-        <article class="clay video-completion glass">
-          <h2><app-analytics-icon name="video" />Consumo dos vídeos</h2>
-          <p>
-            Marcos de duração efetivamente assistida. Avançar a posição do vídeo não conta como
-            assistir.
-          </p>
-          <div class="completion-grid">
-            @for (
-              step of [
-                { label: '25% assistido', value: data.summary.video25 },
-                { label: '50% assistido', value: data.summary.video50 },
-                { label: 'Concluído', value: data.summary.video100 },
-              ];
-              track step.label
-            ) {
-              <div class="completion-step">
-                <span>{{ step.label }}</span
-                ><strong>{{ step.value | number: '1.0-0' : 'pt-BR' }}</strong
-                ><span class="completion-track"
-                  ><span
-                    [style.width.%]="
-                      data.summary.videoPlays
-                        ? ((step.value || 0) / data.summary.videoPlays) * 100
-                        : 0
-                    "
-                  ></span
-                ></span>
-              </div>
+    }
+    @if (shown('suggestions')) {
+      <section class="action-report clay glass" aria-labelledby="suggestion-report-title">
+        <h2 id="suggestion-report-title"><app-analytics-icon name="product" /> Sugestões no carrinho</h2>
+        <div class="action-metrics">
+          <div><span>Sessões que aceitaram</span><strong>{{ (data.summary.actions?.suggestionVisitors || 0) | number:'1.0-0':'pt-BR' }}</strong></div>
+          <div><span>Sugestões exibidas</span><strong>{{ (data.summary.actions?.shown || 0) | number:'1.0-0':'pt-BR' }}</strong></div>
+          <div><span>Taxa de aceite</span><strong>{{ data.summary.actions?.shown ? ((data.summary.actions!.accepted / data.summary.actions!.shown) | percent:'1.0-1':'pt-BR') : '—' }}</strong></div>
+        </div>
+        <p>Um aceite conta quando o visitante toca em adicionar na sugestão. Só entram visitas que autorizaram estatísticas.</p>
+        @if (data.summary.actions?.products?.length) {
+          <ul class="action-products" aria-label="Desempenho por produto sugerido">
+            @for (product of data.summary.actions!.products; track product.id) {
+              <li><strong>{{ product.name }}</strong><span>{{ product.accepted | number:'1.0-0':'pt-BR' }} aceites · {{ product.shown | number:'1.0-0':'pt-BR' }} exibições</span></li>
             }
-          </div>
-        </article>
-      }
+          </ul>
+        } @else { <p>Nenhuma sugestão registrada no período.</p> }
+      </section>
+    }
+    @if (shown('orders') && (data.summary.actions?.ordersEnabled || data.summary.actions?.orderClicks || focus() === 'orders')) {
+      <section class="action-report clay glass" aria-labelledby="order-report-title">
+        <h2 id="order-report-title"><app-analytics-icon name="users" /> Cliques em fazer pedido</h2>
+        <div class="action-metrics">
+          <div><span>Sessões que clicaram</span><strong>{{ (data.summary.actions?.orderVisitors || 0) | number:'1.0-0':'pt-BR' }}</strong></div>
+          <div><span>Cliques registrados</span><strong>{{ (data.summary.actions?.orderClicks || 0) | number:'1.0-0':'pt-BR' }}</strong></div>
+        </div>
+        <p>Mostra quem abriu o canal de pedido, como o WhatsApp. O clique não confirma que o pedido foi enviado.</p>
+      </section>
     }
     <footer class="definitions">
       <h2>Como ler estes dados</h2>

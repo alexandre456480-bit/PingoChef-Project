@@ -26,8 +26,8 @@
     <div class="home-loading" role="status" aria-label="Carregando o resumo do cardápio">
       <div class="home-card skeleton skeleton-plan"></div>
       <div class="kpi-grid">
-        @for (n of [1, 2, 3, 4]; track n) {
-          <div class="home-card skeleton skeleton-kpi" [class.catalog-video]="n === 3"></div>
+        @for (n of [1, 2, 3]; track n) {
+          <div class="home-card skeleton skeleton-kpi"></div>
         }
       </div>
       <div class="insights-grid">
@@ -62,18 +62,6 @@
         <span class="kpi-copy"
           ><strong>{{ totalCategories() }}</strong
           ><span>Categorias</span></span
-        >
-        <svg class="trailing" [lucideIcon]="icons.chevron" [size]="18"></svg>
-      </button>
-      <button
-        type="button"
-        class="home-card kpi interactive catalog-video"
-        (click)="navigateTo.emit('menu')"
-      >
-        <span class="icon-tile video"><svg [lucideIcon]="icons.play" [size]="24"></svg></span>
-        <span class="kpi-copy"
-          ><strong>{{ videoProductCount() }}</strong
-          ><span>Produtos com vídeo</span></span
         >
         <svg class="trailing" [lucideIcon]="icons.chevron" [size]="18"></svg>
       </button>
@@ -167,7 +155,7 @@
           <div class="performance-empty">
             <span class="eyebrow">CADA VISITA CONTA</span>
             <h3>Conheça melhor seus clientes.</h3>
-            <p>Acompanhe visualizações, visitantes e vídeos a partir do plano Basic.</p>
+            <p>Acompanhe visualizações e visitantes a partir do plano Basic.</p>
             <a class="text-button" routerLink="/plans"
               >Conhecer os planos <svg [lucideIcon]="icons.arrow" [size]="16"></svg
             ></a>
@@ -226,8 +214,7 @@
           <summary>Como calculamos?</summary>
           <p>
             Oito critérios com o mesmo peso: dados da empresa, logo, categoria, produto, design,
-            publicação, proporção de produtos com foto e proporção com descrição. Vídeos são
-            opcionais e não reduzem a pontuação.
+            publicação, proporção de produtos com foto e proporção com descrição.
           </p>
         </details>
       </section>
@@ -312,10 +299,10 @@
     </div>
 
     <section class="home-card quick-actions" aria-labelledby="quick-title">
-      <div class="section-heading">
+      <div class="section-heading" data-tour="menu-link">
         <h2 id="quick-title"><svg [lucideIcon]="icons.quick" [size]="22"></svg>Ações rápidas</h2>
         @if (publicLink()) {
-          <button type="button" class="text-button copy-link" data-tour="menu-link" (click)="copyLink()">
+          <button type="button" class="text-button copy-link" (click)="copyLink()">
             Copiar link
           </button>
         }

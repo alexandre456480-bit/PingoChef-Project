@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_BASE_URL } from '../constants/api';
+import { Subscription } from 'rxjs';
+import { PublicPrivacyService } from './public-privacy.service';
 
 export type PublicAnalyticsEvent =
   | 'MENU_VIEW'
@@ -10,7 +12,10 @@ export type PublicAnalyticsEvent =
   | 'VIDEO_25'
   | 'VIDEO_50'
   | 'VIDEO_100'
-  | 'QR_ENTRY';
+  | 'QR_ENTRY'
+  | 'SUGGESTION_SHOWN'
+  | 'SUGGESTION_ACCEPT'
+  | 'ORDER_CLICK';
 type Source = 'direct' | 'qr' | 'instagram' | 'facebook' | 'google' | 'whatsapp' | 'other';
 interface EventData {
   id: string;
@@ -32,46 +37,47 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 @Injectable({ providedIn: 'root' })
 export class PublicAnalyticsService {
   private http = inject(HttpClient);
+  private privacy = inject(PublicPrivacyService);
   private page?: Page;
   private queue: EventData[] = [];
   private seen = new Set<string>();
   private timer?: ReturnType<typeof setTimeout>;
-  private ephemeralVisitor?: string;
+  private request?: Subscription;
+  private transport?: AbortController;
   private inFlight = false;
   private blockedUntil = 0;
-  constructor() {
-    if (typeof window !== 'undefined') {
-      window.addEventListener('pagehide', () => this.flush(true));
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') this.flush(true);
-      });
-    }
-  }
+  private readonly onPageHide = () => this.flush(true);
+  private readonly onVisibility = () => {
+    if (document.visibilityState === 'hidden') this.flush(true);
+  };
   startPage(
     slug: string,
     params: Record<string, string | null> = {},
     referrer = document.referrer,
+    recordEntry = true,
   ) {
-    this.endPage();
-    if (
-      navigator.doNotTrack === '1' ||
-      (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
-    )
-      return;
-    let visitorId = this.ephemeralVisitor || crypto.randomUUID();
+    this.stop();
+    if (!this.privacy.allows(slug)) return;
+    window.addEventListener('pagehide', this.onPageHide);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    this.transport = new AbortController();
+    this.blockedUntil = 0;
+    let visitorId: string = crypto.randomUUID();
+    const storageKey = 'pc_analytics_session:' + slug;
     try {
-      const saved = sessionStorage.getItem('pc_analytics_session');
+      sessionStorage.removeItem('pc_analytics_session');
+      const saved = sessionStorage.getItem(storageKey);
       if (saved && UUID.test(saved)) visitorId = saved;
-      sessionStorage.setItem('pc_analytics_session', visitorId);
-    } catch {
-      this.ephemeralVisitor = visitorId;
-    }
-    const source = this.source(params, referrer);
+      sessionStorage.setItem(storageKey, visitorId);
+    } catch {}
+    const source = recordEntry ? this.source(params, referrer) : 'direct';
     const qrId =
       source === 'qr' && params['qr'] && UUID.test(params['qr']) ? params['qr'] : undefined;
     this.page = { slug, visitorId, pageId: crypto.randomUUID(), source, ...(qrId ? { qrId } : {}) };
-    this.record(slug, 'MENU_VIEW');
-    if (source === 'qr') this.record(slug, 'QR_ENTRY');
+    if (recordEntry) {
+      this.record(slug, 'MENU_VIEW');
+      if (source === 'qr') this.record(slug, 'QR_ENTRY');
+    }
   }
   private source(params: Record<string, string | null>, referrer: string): Source {
     const declared = (params['source'] || params['utm_source'] || '').toLowerCase();
@@ -96,7 +102,7 @@ export class PublicAnalyticsService {
     eventName: PublicAnalyticsEvent,
     fields: Omit<EventData, 'id' | 'eventName'> = {},
   ) {
-    if (!this.page || slug !== this.page.slug || Date.now() < this.blockedUntil) return;
+    if (!this.page || slug !== this.page.slug || !this.privacy.allows(slug) || Date.now() < this.blockedUntil) return;
     const key = [eventName, fields.itemId || fields.categoryId || '', fields.playId || ''].join(
       ':',
     );
@@ -109,7 +115,7 @@ export class PublicAnalyticsService {
   flush(keepalive = false) {
     if (this.timer) clearTimeout(this.timer);
     this.timer = undefined;
-    if (!this.page || !this.queue.length || (this.inFlight && !keepalive)) return;
+    if (!this.page || !this.privacy.allows(this.page.slug) || !this.queue.length || (this.inFlight && !keepalive)) return;
     const page = this.page,
       events = this.queue.splice(0, 20);
     const url = `${API_BASE_URL}/public/menu/${encodeURIComponent(page.slug)}/events`;
@@ -121,7 +127,8 @@ export class PublicAnalyticsService {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(batch),
         keepalive: true,
-        credentials: 'omit',
+        credentials: 'same-origin',
+        signal: this.transport?.signal,
       }).catch(() => {});
       if (this.queue.length) this.flush(true);
       return;
@@ -129,13 +136,13 @@ export class PublicAnalyticsService {
     this.inFlight = true;
     // Retry the same IDs only once for network/5xx failures; never retry a refused or rate-limited batch.
     const send = (retry: boolean) =>
-      this.http.post(url, batch, { withCredentials: false, credentials: 'omit' }).subscribe({
+      this.request = this.http.post(url, batch, { credentials: 'same-origin' }).subscribe({
         next: () => complete(),
         error: (error) => {
           if (
             retry &&
             (error.status === 0 || error.status >= 500) &&
-            this.page?.pageId === page.pageId
+            this.page?.pageId === page.pageId && this.privacy.allows(page.slug)
           ) {
             send(false);
             return;
@@ -156,6 +163,26 @@ export class PublicAnalyticsService {
   }
   endPage() {
     this.flush(true);
+    this.reset();
+  }
+  stop() {
+    this.transport?.abort();
+    this.reset();
+  }
+  forget(slug: string) {
+    this.stop();
+    try {
+      sessionStorage.removeItem('pc_analytics_session');
+      sessionStorage.removeItem('pc_analytics_session:' + slug);
+    } catch {}
+  }
+  private reset() {
+    window.removeEventListener('pagehide', this.onPageHide);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    this.request?.unsubscribe();
+    this.inFlight = false;
     this.page = undefined;
     this.queue = [];
     this.seen.clear();

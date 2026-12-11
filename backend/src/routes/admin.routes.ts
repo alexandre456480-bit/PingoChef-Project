@@ -11,6 +11,8 @@ import type { RequestHandler } from 'express';
 import { getCommercialReport, getInfrastructureReport, getPurgeJobs } from '../controllers/admin-phase3-read.controller';
 import { getVideoSecurityReport, setVideoSecurityState } from '../controllers/video-security-admin.controller';
 import { listAppSuggestions } from '../controllers/app-suggestions.controller';
+import { registrationSettings } from '../controllers/admin-operations.controller';
+import { invitationDetail, invitationStats } from '../controllers/admin-read.controller';
 
 const router = Router();
 const requireAdmin: RequestHandler = (req, res, next) => {
@@ -42,6 +44,10 @@ router.get('/businesses', requireAdmin, listBusinesses);
 router.get('/businesses/:id', requireAdmin, getBusiness);
 router.get('/media', requireAdmin, listMedia);
 router.get('/invites', requireAdmin, listInvitations);
+router.get('/invites/stats', requireAdmin, invitationStats);
+router.get('/invites/:id', requireAdmin, invitationDetail);
+router.get('/registration-settings', requireAdmin, registrationSettings);
+router.patch('/registration-settings', criticalLimiter, requireAdmin, requireRecentAdmin, registrationSettings);
 router.post('/invites', criticalLimiter, requireAdmin, createInvitation);
 router.post('/invites/:id/revoke', criticalLimiter, requireAdmin, revokeInvitation);
 router.post('/businesses/:id/suspend', criticalLimiter, requireAdmin, lifecycleAction('SUSPENDED', 'ACTIVE'));

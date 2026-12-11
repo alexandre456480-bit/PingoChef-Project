@@ -284,6 +284,7 @@ export const AVAILABLE_HEADING_FONTS: FontOption[] = [
   { key: 'silkscreen', name: 'Silkscreen', family: 'Silkscreen', category: 'Pixel', sample: 'SABOR EM PIXELS' },
   { key: 'outfit', name: 'Outfit', family: 'Outfit', category: 'Display / Moderna', sample: 'Sabor Contemporâneo' },
   { key: 'playfair', name: 'Playfair Display', family: 'Playfair Display', category: 'Serifada', sample: 'Elegância & Alta Gastronomia' },
+  { key: 'shippori_mincho', name: 'Shippori Mincho', family: 'Shippori Mincho', category: 'Serifada', sample: 'Porções & Saquês' },
   { key: 'cinzel', name: 'Cinzel', family: 'Cinzel', category: 'Serifada', sample: 'Imperial & Luxo Absoluto' },
   { key: 'righteous', name: 'Righteous', family: 'Righteous', category: 'Display / Moderna', sample: 'Vibrante & Smash Burger' },
   { key: 'dm_serif', name: 'DM Serif Display', family: 'DM Serif Display', category: 'Serifada', sample: 'Artesanal & Bistrô' },
@@ -314,6 +315,7 @@ export const AVAILABLE_BODY_FONTS: FontOption[] = [
 ];
 
 export const AVAILABLE_FONT_PAIRS: FontPairPreset[] = [
+  { key: 'izakaya_mincho', name: 'Izakaya & Mincho', heading: 'Shippori Mincho', body: 'Source Sans 3', idealFor: 'Izakayas, bares japoneses e cardápios de inspiração oriental' },
   { key: 'pixel_arcade', name: 'Pixel & Arcade', heading: 'Silkscreen', body: 'Pixelify Sans', idealFor: 'Combina com o template Pixel e cardápios com visual retrô' },
   { key: 'modern_clean', name: 'Moderna & Clean', heading: 'Outfit', body: 'Inter', idealFor: 'Cafés, açaí, poké e contemporâneo' },
   { key: 'fine_dining', name: 'Fine Dining & Luxo', heading: 'Playfair Display', body: 'Lora', idealFor: 'Restaurantes requintados e cartas de vinho' },

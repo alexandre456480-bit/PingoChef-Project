@@ -703,3 +703,19 @@ select {
     animation: none;
   }
 }
+.action-report { padding: clamp(1rem, 3vw, 1.5rem); margin-block: 1rem; }
+.action-report h2 { display: flex; align-items: center; gap: .55rem; margin: 0 0 1rem; font-size: 1.15rem; }
+.action-report h2 app-analytics-icon { width: 1.2rem; height: 1.2rem; }
+.action-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem; }
+.action-metrics > div {
+  display: grid; gap: .3rem; padding: .75rem; min-width: 0; border-radius: .75rem;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.action-metrics strong { font-size: clamp(1.35rem, 3vw, 1.85rem); font-variant-numeric: tabular-nums; }
+.action-metrics span, .action-report p, .action-products span { font-size: .86rem; }
+.action-report p { line-height: 1.55; margin: .75rem 0 0; }
+.action-products { list-style: none; padding: 0; margin: .65rem 0 0; }
+.action-products li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem;
+  padding: .7rem 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}

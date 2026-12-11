@@ -23,10 +23,14 @@ export interface AdminBusinessRow {
   plan: string|null; createdAt: string; products: number; images: number;
   videos: number; lastActivity: string|null;
 }
+export type InvitationPlanCode = 'FREE' | 'BASIC' | 'MEDIUM' | 'PRO';
 export interface AdminInvitation {
-  id: string; email: string; status: string; effectiveStatus: string;
+  id: string; email: string | null; status: string; effectiveStatus: string;
+  code_hint: string | null; recipient_name: string | null; notes: string | null; consumed_by: string | null;
   expires_at: string; consumed_at: string|null; revoked_at: string|null;
   created_at: string;
+  plan_code: InvitationPlanCode;
+  plan_days: number | null;
 }
 export interface AdminSuggestion {
   id: string;
@@ -150,9 +154,22 @@ export class AdminApiService {
     return this.http.get<AdminEnvelope<AdminInvitation[]>>(`${this.base}/invites`,
       this.options(this.params(query)));
   }
-  createInvitation(email: string, expiresInDays: number) {
-    return this.http.post<AdminEnvelope<{id:string;email:string;code:string;expiresAt:string}>>(
-      `${this.base}/invites`, { email, expiresInDays }, this.writeOptions()).pipe(map(result => result.data));
+  invitationStats() {
+    return this.http.get<AdminEnvelope<Record<'total'|'issued'|'reserved'|'consumed'|'expired'|'revoked',number>>>(
+      `${this.base}/invites/stats`, this.options()).pipe(map(result => result.data));
+  }
+  registrationSettings() {
+    return this.http.get<AdminEnvelope<{privateBeta:boolean}>>(`${this.base}/registration-settings`, this.options());
+  }
+  updatePrivateBeta(privateBeta: boolean) {
+    return this.http.patch<AdminEnvelope<{privateBeta:boolean}>>(
+      `${this.base}/registration-settings`, { privateBeta }, this.writeOptions());
+  }
+  createInvitation(input: { email?: string; recipientName?: string; notes?: string; expiresInDays: number;
+    planCode: InvitationPlanCode; planDays?: number }) {
+    return this.http.post<AdminEnvelope<{id:string;email:string|null;code:string;expiresAt:string;
+      planCode:InvitationPlanCode;planDays:number|null}>>(
+      `${this.base}/invites`, input, this.writeOptions()).pipe(map(result => result.data));
   }
   revokeInvitation(id: string) {
     return this.http.post<void>(`${this.base}/invites/${encodeURIComponent(id)}/revoke`, {}, this.writeOptions());

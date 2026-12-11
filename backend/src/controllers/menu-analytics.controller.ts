@@ -6,6 +6,7 @@ import {
 import { businessEligibility } from "../services/business-eligibility.service";
 import { ownerError } from "../services/owner-session.service";
 import { isDemoMode } from "../config/localDb";
+import { hasStatisticsConsent } from "./public-privacy.controller";
 
 export async function collectMenuAnalytics(
   req: Request,
@@ -44,6 +45,9 @@ export async function collectMenuAnalytics(
       throw ownerError(400, "INVALID_MENU_SLUG");
     const business = await businessEligibility.findPublicBusinessBySlug(slug);
     if (!business) throw ownerError(404, "ANALYTICS_MENU_UNAVAILABLE");
+    if (!hasStatisticsConsent(req, slug, business.id)) return res.status(202).json({
+      success: true, data: { accepted: 0, collection: "ignored" }
+    });
     const accepted = await menuAnalytics.ingest(
       business.id,
       batch,

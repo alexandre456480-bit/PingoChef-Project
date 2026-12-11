@@ -7,6 +7,7 @@ export const MENU_FONTS = [
   'Outfit',
   'Inter',
   'Playfair Display',
+  'Shippori Mincho',
   'Cinzel',
   'Righteous',
   'DM Serif Display',
@@ -31,6 +32,7 @@ export const MENU_FONTS = [
   'Silkscreen',
   'Pixelify Sans',
 ] as const;
+const LOCAL_FONTS = new Set(['Shippori Mincho']);
 const SINGLE_WEIGHT = new Set(['Bebas Neue', 'Righteous', 'DM Serif Display']);
 const WEIGHTS: Record<string, string> = {
   Silkscreen: '400;700',
@@ -83,8 +85,13 @@ export class MenuFontsService {
     this.load('pc-menu-fonts', [menuFont(heading, 'Outfit'), menuFont(body, 'Inter')]);
   }
   private load(id: string, families: string[]): void {
-    const href = fontStylesheet(families);
     const current = this.document.getElementById(id) as HTMLLinkElement | null;
+    const remote = families.filter(family => !LOCAL_FONTS.has(family));
+    if (!remote.length) {
+      current?.remove();
+      return;
+    }
+    const href = fontStylesheet(remote);
     if (current?.href === href) return;
     const link = this.document.createElement('link');
     link.id = id;

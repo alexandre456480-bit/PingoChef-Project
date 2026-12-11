@@ -24,7 +24,7 @@ import { safeCsvCell } from './admin-csv';
     @if(loading()){<div class="admin-skeleton admin-table-loading" role="status" aria-label="Carregando clientes"></div>}
     @else if(!rows().length){<div class="admin-state"><img src="/pingo-chef-logo-principal.webp" alt=""/><p>Nenhum cliente encontrado para esses filtros.</p></div>}
     @else{<div class="admin-table-scroll"><table><thead><tr><th scope="col">Estabelecimento</th><th scope="col">Email</th><th scope="col">Estado</th><th scope="col">Plano</th><th scope="col">Produtos</th><th scope="col">Mídias</th><th scope="col">Publicado</th><th scope="col">Criado em</th><th scope="col">Última atividade</th></tr></thead>
-      <tbody>@for(row of rows();track row.id){<tr><th scope="row"><a [routerLink]="['/admin/clients',row.id]">{{row.name}}</a><small>{{row.slug}}</small></th><td>{{row.email||'—'}}</td><td><span class="admin-badge" [class.badge-alert]="row.lifecycleStatus!=='ACTIVE'">{{statusLabel(row.lifecycleStatus)}}</span></td><td>{{row.plan||'Sem plano'}}</td><td>{{row.products}}</td><td>{{row.images}} imagens · {{row.videos}} vídeos</td><td>{{row.published?'Sim':'Não'}}</td><td>{{row.createdAt|date:'dd/MM/yyyy'}}</td><td>{{row.lastActivity?(row.lastActivity|date:'dd/MM/yyyy HH:mm'):'Sem evento'}}</td></tr>}</tbody></table></div>}
+      <tbody>@for(row of rows();track row.id){<tr><th scope="row"><a [routerLink]="['/admin/clients',row.id]">{{row.name}}</a><small>{{row.slug}}</small></th><td>{{row.email||'—'}}</td><td><span class="admin-badge" [class.badge-alert]="row.lifecycleStatus!=='ACTIVE'">{{statusLabel(row.lifecycleStatus)}}</span></td><td>{{row.plan||'Sem plano'}}</td><td>{{row.products}}</td><td>{{row.images}} imagens</td><td>{{row.published?'Sim':'Não'}}</td><td>{{row.createdAt|date:'dd/MM/yyyy'}}</td><td>{{row.lastActivity?(row.lastActivity|date:'dd/MM/yyyy HH:mm'):'Sem evento'}}</td></tr>}</tbody></table></div>}
     <div class="admin-pagination"><span>{{total()}} clientes · página {{page}}</span><div><button type="button" [disabled]="page<=1||loading()" (click)="go(page-1)">Anterior</button><button type="button" [disabled]="page*25>=total()||loading()" (click)="go(page+1)">Próxima</button></div></div>
   </div>
 `})
@@ -47,8 +47,8 @@ export class AdminClientsComponent {
   });this.requests.next();}
   changed(){this.page=1;this.requests.next();}reload(){this.requests.next();}go(page:number){this.page=page;this.requests.next();}
   statusLabel(value:string){return ({ACTIVE:'Ativo',SUSPENDED:'Suspenso',PENDING_DELETION:'Exclusão pendente',DELETED:'Excluído'} as Record<string,string>)[value]||value;}
-  exportCsv(){const headings=['ID','Estabelecimento','Email','Estado','Plano','Produtos','Imagens','Vídeos','Publicado','Criado em','Última atividade'];
-    const lines=[headings,...this.rows().map(r=>[r.id,r.name,r.email,r.lifecycleStatus,r.plan,r.products,r.images,r.videos,r.published,r.createdAt,r.lastActivity])].map(row=>row.map(safeCsvCell).join(','));
+  exportCsv(){const headings=['ID','Estabelecimento','Email','Estado','Plano','Produtos','Imagens','Publicado','Criado em','Última atividade'];
+    const lines=[headings,...this.rows().map(r=>[r.id,r.name,r.email,r.lifecycleStatus,r.plan,r.products,r.images,r.published,r.createdAt,r.lastActivity])].map(row=>row.map(safeCsvCell).join(','));
     const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download=`pingochef-clientes-pagina-${this.page}.csv`;a.click();URL.revokeObjectURL(url);
   }

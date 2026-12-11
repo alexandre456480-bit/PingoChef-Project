@@ -1,8 +1,26 @@
 <app-auth-shell [signup]="true">
   @if (loading) { <p class="access-wait" role="status">Preparando seu cadastro…</p> }
   @if (error) { <div class="access-alert" role="alert">{{ error }}</div> }
-  @if (intent) {
-    <header class="access-heading"><span class="step-label">Plano {{ intent.plan.name }}</span><h1>Vamos tirar seu cardápio do papel?</h1><p>Crie sua conta e deixe seu negócio pronto para receber.</p></header>
+  @if (intent && (privateBeta || enteringInvitation) && !inviteAccepted) {
+    <header class="access-heading"><h1>{{ privateBeta ? 'Acesso antecipado' : 'Usar convite' }}</h1><p>Insira seu código de convite para continuar o cadastro.</p></header>
+    <form class="access-form" (ngSubmit)="checkCode()" #invite="ngForm">
+      <div class="access-field">
+        <label for="beta-code">Código de convite</label>
+        <input id="beta-code" name="code" class="beta-code" [ngModel]="invitationCode" (ngModelChange)="setCode($event)"
+          [readOnly]="checkingInvite" placeholder="ABC123" pattern="[A-Z]{3}[0-9]{3}" required
+          autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="beta-code-hint">
+        <small id="beta-code-hint">Três letras seguidas de três números.</small>
+      </div>
+      <button class="access-primary" type="submit" [disabled]="checkingInvite || invite.invalid">{{ checkingInvite ? 'Validando…' : 'Continuar' }}</button>
+    </form>
+    @if (privateBeta) {
+      <p class="access-bottom">Ainda não possui um convite? <a href="mailto:pingochefcardapio@gmail.com?subject=Acesso%20antecipado%20ao%20PingoChef">Solicite acesso antecipado.</a></p>
+    } @else {
+      <button type="button" class="access-note-link" [disabled]="checkingInvite" (click)="cancelInvitation()">Continuar sem convite</button>
+    }
+    <a class="access-note-link" routerLink="/login">Já tenho conta</a>
+  } @else if (intent) {
+    <header class="access-heading"><span class="step-label">{{ inviteAccepted ? 'Cadastro por convite' : 'Plano ' + intent.plan.name }}</span><h1>Vamos tirar seu cardápio do papel?</h1><p>Crie sua conta e deixe seu negócio pronto para receber.</p></header>
     <form class="access-form" (ngSubmit)="submit()" #form="ngForm">
       <div class="access-fields">
         <div class="access-field"><label for="signup-name">Seu nome</label><input id="signup-name" name="fullName" [(ngModel)]="data.fullName" placeholder="Como podemos te chamar?" autocomplete="name" required minlength="2" maxlength="120" /></div>
@@ -13,9 +31,15 @@
         <div class="access-field"><label for="signup-confirm">Confirmar senha</label><input id="signup-confirm" name="confirmPassword" [type]="showPassword ? 'text' : 'password'" [(ngModel)]="confirmation" placeholder="Repita sua senha" autocomplete="new-password" required minlength="8" maxlength="128" /></div>
       </div>
       <label class="access-check"><input type="checkbox" name="showPassword" [(ngModel)]="showPassword" />Mostrar senhas</label>
-      <details class="optional-invite"><summary>Tenho um código de convite</summary><div class="access-field"><label for="signup-invitation">Código do convite (opcional)</label><input id="signup-invitation" name="invitationCode" [(ngModel)]="invitationCode" maxlength="128" autocomplete="off" spellcheck="false" /></div></details>
+      @if (inviteAccepted) {
+        <p class="access-notice" role="status">Convite validado. Use o e-mail autorizado se o convite estiver vinculado a ele.
+          <button type="button" class="access-note-link" [disabled]="saving" (click)="enteringInvitation = true; inviteAccepted = false">Trocar código</button>
+        </p>
+      } @else if (!privateBeta) {
+        <button type="button" class="access-note-link" [disabled]="saving" (click)="enteringInvitation = true">Tenho um código de convite</button>
+      }
       <label class="access-check"><input type="checkbox" name="terms" [(ngModel)]="terms" required /><span>Li e aceito os <a routerLink="/terms" target="_blank" rel="noopener">Termos de Uso</a> e as <a routerLink="/privacy" target="_blank" rel="noopener">Informações de Privacidade</a> desta versão preliminar.</span></label>
-      <button class="access-primary" type="submit" [disabled]="saving || form.invalid || !terms" [attr.aria-busy]="saving">{{ saving ? 'Criando sua conta…' : 'Criar conta no ' + intent.plan.name }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      <button class="access-primary" type="submit" [disabled]="saving || form.invalid || !terms" [attr.aria-busy]="saving">{{ saving ? 'Criando sua conta…' : inviteAccepted ? 'Criar conta' : 'Criar conta no ' + intent.plan.name }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
     </form>
     <p class="access-bottom">Já tem uma conta? <a routerLink="/login">Entrar</a></p><a class="access-note-link" routerLink="/plans">Voltar e escolher outro plano</a>
   }
