@@ -243,6 +243,16 @@
     82% 62%, 82% 38%, 91% 38%, 91% 18%, 100% 18%, 100% 100%, 0 100%
   );
 
+  .showcase-hero-banner {
+    background: var(--bg-color);
+    border-bottom: 0;
+    box-shadow: none;
+  }
+
+  &:not([data-menu-layout="brand-hero"]) .hero-banner-overlay {
+    background: none;
+  }
+
   .hero-banner-overlay::before,
   .hero-banner-overlay::after {
     content: '';
