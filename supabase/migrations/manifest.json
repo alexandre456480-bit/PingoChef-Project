@@ -334,5 +334,9 @@
   {
     "file": "20261210030000_allow_skipping_owner_setup_steps.sql",
     "sha256": "23015b430a83d24424b952cae9eb8cbff6539dd5d238f3848a95eb550c23fdb4"
+  },
+  {
+    "file": "20261211000000_free_menu_theme_allowlist.sql",
+    "sha256": "1332b79a977c5216572c3e7ba270c748e12a1b295b44bf86eb83c182b691d1f3"
   }
 ]

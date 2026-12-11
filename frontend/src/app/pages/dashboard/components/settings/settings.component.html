@@ -41,6 +41,7 @@
           }
         </div>
         <div class="settings-signout">
+          <p class="settings-version">PingoChef · Versão {{ appVersion }}</p>
           <button type="button" class="settings-button" (click)="logout()" [disabled]="busy">
             <svg [lucideIcon]="icons.logout" [size]="18" aria-hidden="true"></svg> Sair da conta
           </button>

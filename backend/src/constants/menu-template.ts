@@ -16,6 +16,9 @@ export const supportsMenuLayouts = (key: unknown): boolean =>
 export const THEMATIC_TEMPLATE_KEYS = ['pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'nordic-tavern',
   'japanese-izakaya', 'tropical-bamboo', 'mexican-fiesta', 'sweet-boutique', 'royal-palace'] as const;
 export const isThematicTemplate = (key: unknown): boolean => (THEMATIC_TEMPLATE_KEYS as readonly unknown[]).includes(key);
+// Keep in sync with public.menu_template_is_free and CommercialService.canPublishTemplate.
+const FREE_TEMPLATE_KEYS: ReadonlySet<string> = new Set([...MENU_LAYOUT_KEYS, 'rounded-showcase', 'liquid-glass']);
+export const templateRequiresPaidPlan = (key: unknown): boolean => !FREE_TEMPLATE_KEYS.has(normalizeTemplateKey(key));
 
 // Accept cached clients during rollout, but never persist removed templates again.
 export const ACCEPTED_TEMPLATE_KEYS = [DEFAULT_TEMPLATE_KEY, 'centered-cover', 'arched-cover', 'brand-hero', 'signature-cover', 'pixel', 'retro-diner', 'circuit-tech', 'soft-wave', 'immersive-cover', 'nordic-tavern', 'japanese-izakaya', 'tropical-bamboo', 'mexican-fiesta', 'editorial-menu', 'product-gallery', 'compact-menu', 'sweet-boutique', 'royal-palace', 'liquid-glass', 'rounded-showcase', 'soft-showcase', 'double-showcase', 'minimal', 'modern', 'premium', 'dark',

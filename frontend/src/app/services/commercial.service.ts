@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { API_BASE_URL } from '../constants/api';
+import { MENU_LAYOUTS } from '../constants/menu-layouts';
 import { AuthService } from './auth.service';
 
 export interface PlanCard {
@@ -29,7 +30,10 @@ export class CommercialService {
       this.auth.account()?.entitlements?.ANALYTICS_ADVANCED === true,
   );
   readonly qr = computed(() => this.auth.account()?.entitlements?.QR_GENERATOR === true);
-  readonly thematicTemplates = computed(() => this.auth.account()?.entitlements?.THEMATIC_TEMPLATES === true);
+  canPublishTemplate(key: string): boolean {
+    return key === 'rounded-showcase' || key === 'liquid-glass' || MENU_LAYOUTS.some(layout => layout.key === key)
+      || this.auth.account()?.entitlements?.THEMATIC_TEMPLATES === true;
+  }
   constructor(
     private http: HttpClient,
     private auth: AuthService,

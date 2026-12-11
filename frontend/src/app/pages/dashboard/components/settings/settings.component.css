@@ -136,6 +136,13 @@
     border-color: var(--pc-link);
   }
   & .settings-signout { margin-top: auto; padding: 5px; }
+  & .settings-version {
+    margin: 0 0 8px;
+    color: var(--pc-muted);
+    font-size: .75rem;
+    line-height: 1.4;
+    text-align: center;
+  }
   & .settings-signout button { width: 100%; }
   & .settings-content { padding: clamp(16px, 3vw, 32px); background: var(--settings-stage); scroll-padding: 18px; }
   & .settings-section-heading { margin-bottom: 20px; }

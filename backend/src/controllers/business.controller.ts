@@ -5,14 +5,14 @@ import { supabaseAdmin, createUserClient, isSupabaseConfigured } from '../config
 import { localDb, isDemoMode } from '../config/localDb';
 import { orderSettingsSchema } from '../utils/order-settings';
 import { socialLinksSchema } from '../utils/social-links';
-import { isThematicTemplate } from '../constants/menu-template';
+import { templateRequiresPaidPlan } from '../constants/menu-template';
 import { captureDemoPublication } from '../services/published-menu.service';
 
 export const publishBusinessMenuController = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     if (!req.businessId || !req.userId) return res.status(401).json({ success: false, error: { code: 'UNAUTHORIZED' } });
     if (isDemoMode()) {
-      if (isThematicTemplate(localDb.designSettings[req.businessId]?.template_key))
+      if (templateRequiresPaidPlan(localDb.designSettings[req.businessId]?.template_key))
         return res.status(403).json({ success: false, error: { code: 'THEMATIC_TEMPLATE_REQUIRES_PLAN', requiredPlan: 'BASIC' } });
       const hasProduct = localDb.items.some(item => item.business_id === req.businessId);
       if (!hasProduct) return res.status(400).json({ success: false, error: { code: 'MENU_NEEDS_PRODUCT' } });

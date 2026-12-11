@@ -11,16 +11,16 @@ export const PLAN_DETAILS: Record<string, PlanDetail> = {
     tagline: 'Seu primeiro cardápio online', title: 'Sua identidade começa aqui.',
     description: 'Organize os produtos, escolha suas cores e publique um cardápio com a cara do seu negócio.', art: 'palette', label: 'Personalização incluída',
     highlights: [
-      { icon: 'palette', title: 'Sua marca em destaque', description: 'Personalize cores, fontes, imagens, logo e ícones. Escolha um dos templates simples para publicar.' },
+      { icon: 'palette', title: 'Sua marca em destaque', description: 'Personalize cores, fontes, imagens, logo e ícones. Publique com qualquer estilo, usando Vitrine Viva, Vidro Líquido ou nenhum tema.' },
       { icon: 'FREE', title: 'Tudo bem organizado', description: 'Distribua seus produtos em categorias e mantenha fotos, descrições e preços fáceis de encontrar.' },
-      { icon: 'MEDIUM', title: 'Experimente os temas', description: 'Veja os templates temáticos no preview. Para publicá-los, escolha Basic ou superior.' }
+      { icon: 'MEDIUM', title: 'Experimente os temas', description: 'Veja todos os temas na prévia. Para publicar com qualquer tema, escolha Basic ou superior.' }
     ]
   },
   BASIC: {
     tagline: 'Mais presença para sua marca', title: 'Mostre o que torna seu menu especial.',
     description: 'Use todos os templates e acompanhe os primeiros indicadores do seu cardápio.', art: 'palette', label: 'Cardápio sem marca PingoChef',
     highlights: [
-      { icon: 'palette', title: 'Todos os templates', description: 'Publique templates simples e temáticos, preservando as cores, fontes e imagens da sua marca.' },
+      { icon: 'palette', title: 'Todos os templates', description: 'Publique com todos os estilos e temas, preservando as cores, fontes e imagens da sua marca.' },
       { icon: 'BASIC', title: 'Sua marca em primeiro plano', description: 'Publique o cardápio sem a marca PingoChef e destaque a identidade do seu negócio.' },
       { icon: 'analytics', title: 'Analytics essencial', description: 'Acompanhe os indicadores essenciais de acesso e interação com seu cardápio.' }
     ]

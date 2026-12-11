@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { LucideArrowLeft, LucideCircleHelp, LucideCreditCard, LucideDatabase,
   LucideDynamicIcon, LucideLogOut, LucideSettings, LucideShield, LucideSlidersHorizontal, LucideUserRound, LucideX } from '@lucide/angular';
 import { finalize } from 'rxjs';
+import { version } from '../../../../../../package.json';
 import { DialogFocusDirective } from '../../../../components/dialog-focus.directive';
 import { AuthService } from '../../../../services/auth.service';
 import { PanelAppearanceService } from '../../../../services/panel-appearance.service';
@@ -53,6 +54,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
   @ViewChild('backdrop') private backdrop?: ElementRef<HTMLElement>;
   @ViewChild('dialog') private dialog?: ElementRef<HTMLElement>;
   readonly sections = sections;
+  readonly appVersion = version;
   readonly icons = { close: LucideX, back: LucideArrowLeft, logout: LucideLogOut };
   readonly initials = ownerInitials;
   active: (typeof sections)[number] = sections[0];

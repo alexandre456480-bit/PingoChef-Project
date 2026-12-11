@@ -22,8 +22,19 @@ export async function verifyPlanPermissions(pool) {
     const publish = 'SELECT publish_business_menu($1,$2) value';
     await denied(publish, [business, owner], /THEMATIC_TEMPLATE_REQUIRES_PLAN/);
     assert.equal((await c.query('SELECT template_key FROM design_settings WHERE business_id=$1', [business])).rows[0].template_key, 'royal-palace');
-    await c.query("UPDATE design_settings SET template_key='liquid-glass' WHERE business_id=$1", [business]);
-    assert.equal((await c.query(publish, [business, owner])).rows[0].value, true);
+    const styles = ['default', 'arched-cover', 'brand-hero', 'immersive-cover', 'signature-cover', 'product-gallery', 'compact-menu'];
+    for (const theme of ['default', 'liquid-glass', 'rounded-showcase']) {
+      for (const style of styles) {
+        await c.query("UPDATE design_settings SET template_key=$2,custom_config=jsonb_build_object('layout_style',$3::text) WHERE business_id=$1", [business, theme, style]);
+        assert.equal((await c.query(publish, [business, owner])).rows[0].value, true);
+        const snapshot = (await c.query('SELECT payload FROM published_menus WHERE business_id=$1', [business])).rows[0].payload;
+        assert.equal(snapshot.design.template_key, theme);
+        assert.equal(snapshot.design.custom_config.layout_style, style);
+      }
+    }
+    await c.query("UPDATE design_settings SET template_key='double-showcase' WHERE business_id=$1", [business]);
+    await denied(publish, [business, owner], /THEMATIC_TEMPLATE_REQUIRES_PLAN/);
+    assert.equal((await c.query("SELECT payload#>>'{design,template_key}' key FROM published_menus WHERE business_id=$1", [business])).rows[0].key, 'rounded-showcase');
     const catalog = await readFile(new URL('../../frontend/src/app/constants/menu-templates.ts', import.meta.url), 'utf8');
     for (const block of catalog.split('}, {')) {
       const key = /key:\s*'([^']+)'/.exec(block)?.[1];

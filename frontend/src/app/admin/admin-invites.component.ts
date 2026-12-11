@@ -14,8 +14,8 @@ import { AdminApiService, AdminInvitation, InvitationPlanCode } from './admin-ap
       <button class="admin-button" type="button" (click)="openCreate(createDialog)">Gerar convite</button>
     </section>
     <section class="admin-card admin-detail-card beta-settings">
-      <div><h3>Modo Beta Privado</h3><p>{{ beta() === null ? 'Configuração indisponível.' : beta() ? 'Novos cadastros exigem convite.' : 'O cadastro está aberto ao público.' }}</p></div>
-      <button class="admin-button admin-button-outline" type="button" [disabled]="beta() === null" (click)="betaError=''; password=''; betaDialog.showModal()">{{ beta() ? 'Desativar beta' : 'Ativar beta' }}</button>
+      <div><h3>Acesso ao cadastro</h3><p>{{ beta() === null ? 'Configuração indisponível.' : beta() ? 'Novos cadastros exigem convite.' : 'O cadastro está aberto ao público.' }}</p></div>
+      <button class="admin-button admin-button-outline" type="button" [disabled]="beta() === null" (click)="betaError=''; password=''; betaDialog.showModal()">{{ beta() ? 'Abrir cadastro' : 'Exigir convite' }}</button>
     </section>
     @if (stats(); as totals) {
       <dl class="invite-stats" aria-label="Resumo de convites">
@@ -246,7 +246,7 @@ export class AdminInvitesComponent {
       takeUntilDestroyed(this.destroy), finalize(() => { this.password = ''; this.changing = false; }))
       .subscribe({
         next: result => { this.beta.set(result.data.privateBeta); dialog.close(); },
-        error: () => this.betaError = 'Não foi possível alterar o modo beta. Confira sua senha e tente novamente.',
+        error: () => this.betaError = 'Não foi possível alterar o acesso ao cadastro. Confira sua senha e tente novamente.',
       });
   }
 }

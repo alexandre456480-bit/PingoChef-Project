@@ -1,13 +1,13 @@
 import { supabaseAdmin } from '../config/supabase';
 import { publicTemplateKey } from '../services/template-entitlement.service';
-import { THEMATIC_TEMPLATE_KEYS } from '../constants/menu-template';
+import { MENU_LAYOUT_KEYS, THEMATIC_TEMPLATE_KEYS } from '../constants/menu-template';
 jest.mock('../config/supabase', () => ({ isSupabaseConfigured: true, supabaseAdmin: { rpc: jest.fn() } }));
 beforeEach(() => jest.clearAllMocks());
-it.each(['default', 'immersive-cover', 'liquid-glass', 'double-showcase'])('keeps simple template %s without another query', async key => {
+it.each([...MENU_LAYOUT_KEYS, 'liquid-glass', 'rounded-showcase'])('keeps Free template %s without another query', async key => {
   expect(await publicTemplateKey('tenant', key)).toBe(key);
   expect(supabaseAdmin.rpc).not.toHaveBeenCalled();
 });
-it.each(THEMATIC_TEMPLATE_KEYS)('requires the server entitlement for public theme %s', async key => {
+it.each([...THEMATIC_TEMPLATE_KEYS, 'centered-cover', 'editorial-menu', 'soft-showcase', 'double-showcase'])('requires the server entitlement for public theme %s', async key => {
   (supabaseAdmin.rpc as jest.Mock).mockResolvedValue({ data: false, error: null });
   expect(await publicTemplateKey('tenant', key)).toBe('default');
   (supabaseAdmin.rpc as jest.Mock).mockResolvedValue({ data: true, error: null });

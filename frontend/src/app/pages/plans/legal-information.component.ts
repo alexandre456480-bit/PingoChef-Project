@@ -11,12 +11,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
       ><a routerLink="/plans">Voltar aos planos</a>
     </nav>
     <main class="center-card">
-      <span class="eyebrow">Versão preliminar · outubro de 2026</span>
       <h1>{{ privacy ? 'Informações de privacidade' : 'Termos de uso' }}</h1>
-      <p class="notice">
-        Esta versão descreve a etapa atual do PingoChef e precisa de revisão antes do lançamento
-        comercial dos planos pagos.
-      </p>
       @if (privacy) {
         <h2>Dados usados pelo serviço</h2>
         <p>
@@ -56,14 +51,15 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
           <a href="mailto:pingochefcardapio@gmail.com">pingochefcardapio&#64;gmail.com</a>.
         </p>
       } @else {
-        <h2>Etapa atual</h2>
+        <h2>Planos e cadastro</h2>
         <p>
-          O cadastro público está disponível apenas no Free, com até 10 produtos e 4 categorias. Os preços exibidos para Basic, Medium e Pro são provisórios; não há contratação ou
-          cobrança nesta etapa.
+          Consulte a <a routerLink="/plans">página de planos</a> para conhecer os recursos e
+          limites de cada plano. Para informações sobre contratação, entre em contato pelo canal
+          indicado na página do plano.
         </p>
         <h2>Sua conta e seu conteúdo</h2>
         <p>
-          Confirme seu e-mail, proteja sua senha e publique apenas conteúdo que você tenha
+          Mantenha seus dados de acesso atualizados, proteja sua senha e publique apenas conteúdo que você tenha
           autorização para utilizar. Você é responsável por manter os dados do seu estabelecimento e
           cardápio corretos.
         </p>
@@ -71,8 +67,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
         <p>
           Os limites são conferidos no servidor. Analytics Essencial, Avançado e Completo
           dependem dos direitos do plano. O Free exibe uma demonstração ilustrativa. QR Codes
-          personalizados estão disponíveis em Medium e Pro. A disponibilidade das funções pode mudar durante
-          o desenvolvimento.
+          personalizados estão disponíveis em Medium e Pro.
         </p>
         <h2>Encerrar sua conta</h2>
         <p>

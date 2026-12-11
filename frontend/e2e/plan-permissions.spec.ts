@@ -50,7 +50,7 @@ for (const plan of ['BASIC', 'MEDIUM', 'PRO']) test(`${plan} can publish a thema
   await expect(page.locator('app-template-upgrade-dialog')).toHaveCount(0);
 });
 
-test('Free publishes simple templates and stale paid state handles the server upgrade response', async ({ page }) => {
+test('Free publishes Liquid Glass and stale paid state handles the server upgrade response', async ({ page }) => {
   const writes = await fixture(page, 'FREE', 'liquid-glass');
   await page.getByRole('button', { name: 'Publicar Cardápio', exact: true }).click();
   await expect.poll(() => writes.includes('business/publish')).toBe(true);

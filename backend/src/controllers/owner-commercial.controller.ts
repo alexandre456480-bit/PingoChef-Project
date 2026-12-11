@@ -26,7 +26,7 @@ const cards = [
     products: 10,
     categories: 4,
     profile: "Para experimentar",
-    features: ["Templates simples"],
+    features: ["Todos os estilos", "Vitrine Viva e Vidro Líquido"],
     available: true,
   },
   {
@@ -36,7 +36,7 @@ const cards = [
     products: 30,
     categories: 10,
     profile: "Para pequenos negócios",
-    features: ["Templates simples e temáticos", "Analytics essencial"],
+    features: ["Todos os estilos e temas", "Analytics essencial"],
     available: false,
   },
   {
@@ -46,7 +46,7 @@ const cards = [
     products: 85,
     categories: 25,
     profile: "Para crescer",
-    features: ["Templates simples e temáticos", "Analytics avançado", "QR Code personalizado"],
+    features: ["Todos os estilos e temas", "Analytics avançado", "QR Code personalizado"],
     available: false,
   },
   {
@@ -56,7 +56,7 @@ const cards = [
     products: 150,
     categories: 40,
     profile: "Para operações maiores",
-    features: ["Templates simples e temáticos", "Analytics completo", "QR Code premium"],
+    features: ["Todos os estilos e temas", "Analytics completo", "QR Code premium"],
     available: false,
   },
 ];

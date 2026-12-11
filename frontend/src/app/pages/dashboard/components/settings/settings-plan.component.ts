@@ -123,7 +123,7 @@ export class SettingsPlanComponent {
           : e['ANALYTICS_ADVANCED'] === true ? 'Avançado' : e['ANALYTICS_BASIC'] === true ? 'Básico' : availability('ANALYTICS_BASIC') },
       { label: 'QR Code', icon: LucideQrCode,
         detail: e['QR_GENERATOR'] === true && e['QR_CUSTOMIZATION'] === true ? 'Incluído · personalizável' : availability('QR_GENERATOR') },
-      { label: 'Templates temáticos', icon: LucideLayoutTemplate, detail: availability('THEMATIC_TEMPLATES') },
+      { label: 'Temas para publicação', icon: LucideLayoutTemplate, detail: e['THEMATIC_TEMPLATES'] === true ? 'Todos os temas' : 'Vitrine Viva e Vidro Líquido' },
       { label: 'Remoção da marca PingoChef', icon: LucideTag, detail: availability('REMOVE_PINGOCHEF_BRANDING') },
     ];
   });

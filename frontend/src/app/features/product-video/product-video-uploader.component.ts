@@ -66,7 +66,7 @@ type UploadUiState =
         </div>
       } @else {
         @if (!canUpload) {
-          <div class="video-locked" role="note"><div><strong>Vídeos a partir do Basic</strong><span>Seu plano permite fotos e templates simples. Conheça os planos com vídeos para destacar seus produtos.</span><a routerLink="/plans">Comparar planos →</a></div></div>
+          <div class="video-locked" role="note"><div><strong>Vídeos a partir do Basic</strong><span>Seu plano permite fotos. Conheça os planos com vídeos para destacar seus produtos.</span><a routerLink="/plans">Comparar planos →</a></div></div>
         }
         <input
           #videoInput

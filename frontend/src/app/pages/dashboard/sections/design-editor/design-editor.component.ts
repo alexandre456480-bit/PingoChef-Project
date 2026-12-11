@@ -83,7 +83,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
           <summary class="template-settings-heading"><h3>Temas</h3></summary>
           <div class="template-settings-content">
 
-        @if (designService.currentTemplate().category === 'thematic' && !commercial.thematicTemplates()) {
+        @if (!commercial.canPublishTemplate(designService.currentTemplate().key)) {
           <p class="template-plan-hint">Explore este tema no preview. Para publicá-lo, escolha o Basic ou superior. <a routerLink="/plans">Conhecer os planos →</a></p>
         }
         <div class="templates-grid">

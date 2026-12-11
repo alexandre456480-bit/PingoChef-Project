@@ -824,7 +824,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   publishMenu(): void {
     if (this.isPublishing || this.isUnpublishing) return;
-    if (this.designService.currentTemplate().category === 'thematic' && !this.commercial.thematicTemplates()) {
+    if (!this.commercial.canPublishTemplate(this.designService.currentTemplate().key)) {
       this.templateUpgradeVisible = true;
       return;
     }

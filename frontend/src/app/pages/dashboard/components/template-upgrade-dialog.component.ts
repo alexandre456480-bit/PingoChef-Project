@@ -11,9 +11,9 @@ import { DialogFocusDirective } from '../../../components/dialog-focus.directive
       <span class="emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 4 4 5-7 5 7 4-4-2 13H5L3 6ZM5 22h14"/></svg></span>
       <span class="eyebrow">Seu cardápio merece esse destaque</span>
       <h2 id="upgrade-template-title">Dê vida ao seu<br/>template favorito.</h2>
-      <p><strong>{{ templateName }}</strong> é um template temático. Com o <strong>Basic ou superior</strong>, você pode publicá-lo e dar ainda mais personalidade ao seu cardápio.</p>
-      <div class="included"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Todos os templates simples e temáticos</div>
-      <div class="preserved">Sua escolha e personalizações continuam disponíveis no preview. No Free, você pode publicar usando um template simples.</div>
+      <p>Publique com <strong>{{ templateName }}</strong> no <strong>Basic ou superior</strong>.</p>
+      <div class="included"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Todos os temas e estilos</div>
+      <div class="preserved">Explore todos os temas na prévia. No Free, publique com qualquer estilo usando Vitrine Viva, Vidro Líquido ou nenhum tema.</div>
       <a routerLink="/plans" class="primary">Conhecer os planos <span aria-hidden="true">→</span></a>
       <button type="button" class="secondary" (click)="close.emit()">Continuar personalizando</button>
     </section>
