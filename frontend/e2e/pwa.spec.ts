@@ -12,7 +12,9 @@ const requests: string[] = [];
 
 test.beforeAll(async () => {
   const root = resolve('dist/frontend/browser');
-  const index = await readFile(resolve(root, 'index.html'), 'utf8');
+  // The second loopback origin stands in for an HTTPS image provider.
+  const index = (await readFile(resolve(root, 'index.html'), 'utf8'))
+    .replace("img-src 'self'", "img-src 'self' http://localhost:*");
   const manifest = JSON.parse(await readFile(resolve(root, 'ngsw.json'), 'utf8'));
   const versionTwo = index.replace('</head>', '<meta name="pwa-test-version" content="2"></head>');
   const mime: Record<string, string> = {
@@ -32,20 +34,27 @@ test.beforeAll(async () => {
       res.setHeader('Content-Type', mime['json']);
       return res.end(JSON.stringify({ success: true, data }));
     }
-    if (path === '/ngsw.json' && secondVersion) {
+    if (path === '/ngsw.json') {
       res.setHeader('Content-Type', mime['json']);
       return res.end(JSON.stringify({ ...manifest,
-        hashTable: { ...manifest.hashTable, '/index.html': createHash('sha1').update(versionTwo).digest('hex') } }));
+        hashTable: { ...manifest.hashTable, '/index.html': createHash('sha1').update(secondVersion ? versionTwo : index).digest('hex') } }));
+    }
+    if (path === '/legacy-fixture.html') {
+      res.setHeader('Content-Type', mime['html']);
+      return res.end('<!doctype html><title>Service Worker anterior</title>');
     }
     if (path === '/index.html' || !path.includes('.')) {
       res.setHeader('Content-Type', mime['html']);
       return res.end(secondVersion ? versionTwo : index);
     }
     try {
-      const file = rollback && path === '/ngsw-worker.js' ? '/safety-worker.js' : path;
+      const file = rollback && path === '/pingochef-worker.js' ? '/safety-worker.js' : path;
       const target = resolve(root, '.' + file);
       if (!target.startsWith(root + sep)) throw new Error('Invalid path');
       const content = await readFile(target);
+      if (path === '/pingochef-worker.js' || path === '/ngsw-worker.js') {
+        res.setHeader('Content-Security-Policy', "script-src 'self'; connect-src 'self'");
+      }
       res.setHeader('Content-Type', mime[path.split('.').at(-1)!] || 'application/octet-stream');
       res.end(content);
     } catch {
@@ -73,6 +82,14 @@ test('instala pelo painel, atualiza explicitamente e guarda apenas arquivos est�
   await expect(page.locator('app-dashboard-home')).toBeVisible();
   await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest');
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state)).toBe('activated');
+  const externalImage = origin.replace('127.0.0.1', 'localhost') + '/icons/pwa/pingochef-192.png';
+  const loadExternalImage = () => page.evaluate(async source => {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    return image.naturalWidth;
+  }, externalImage);
+  expect(await loadExternalImage()).toBe(192);
   const installation = await page.request.get(origin + '/manifest.webmanifest');
   expect((await installation.json()).start_url).toBe('/dashboard');
 
@@ -114,12 +131,13 @@ test('instala pelo painel, atualiza explicitamente e guarda apenas arquivos est�
     await page.goto(origin + path);
     await expect(page.locator('link[rel=manifest]')).toHaveCount(0);
     expect(requests.filter(request => request === path).length).toBeGreaterThan(count);
+    if (path === '/m/casa') expect(await loadExternalImage()).toBe(192);
   }
 
   rollback = true;
-  const workerRequests = requests.filter(path => path === '/ngsw-worker.js').length;
+  const workerRequests = requests.filter(path => path === '/pingochef-worker.js').length;
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update());
-  expect(requests.filter(path => path === '/ngsw-worker.js').length).toBeGreaterThan(workerRequests);
+  expect(requests.filter(path => path === '/pingochef-worker.js').length).toBeGreaterThan(workerRequests);
   // Release the previous controller as the browser would on a new app visit.
   await page.goto(origin + '/login');
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
@@ -147,4 +165,26 @@ test('instruções no iOS e opção oculta quando instalado, com ambiente simula
   await expect(page.locator('app-dashboard-home')).toBeVisible();
   await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
   await expect(page.getByRole('button', { name: /Instalar PingoChef/ })).toHaveCount(0);
+});
+
+test('migra o worker antigo que bloqueava fotos de outra origem', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium-mobile', 'Comportamento mobile');
+  await page.goto(origin + '/legacy-fixture.html');
+  await page.evaluate(() => navigator.serviceWorker.register('/ngsw-worker.js'));
+  const controller = () => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL);
+  await expect.poll(controller).toBe(origin + '/ngsw-worker.js');
+  const photo = origin.replace('127.0.0.1', 'localhost') + '/icons/pwa/pingochef-192.png';
+  const photoLoads = () => page.evaluate(async url => {
+    const image = new Image();
+    image.src = url;
+    return image.decode().then(() => true, () => false);
+  }, photo);
+  expect(await photoLoads()).toBe(false);
+
+  await page.goto(origin + '/m/casa');
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.scriptURL),
+    { timeout: 20_000 }).toBe(origin + '/pingochef-worker.js');
+  await page.reload();
+  await expect.poll(controller).toBe(origin + '/pingochef-worker.js');
+  expect(await photoLoads()).toBe(true);
 });
