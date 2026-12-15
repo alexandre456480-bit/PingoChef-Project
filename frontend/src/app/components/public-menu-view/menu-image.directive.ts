@@ -22,29 +22,6 @@ export function safeMenuImage(value: string | null | undefined): string {
   }
   return '';
 }
-export function responsiveMenuImage(value: string, width: number): string {
-  const source = safeMenuImage(value);
-  if (!source.startsWith('https://')) return source;
-  const url = new URL(source);
-  if (url.hostname === 'images.unsplash.com') {
-    url.searchParams.set('w', String(width));
-    url.searchParams.set('q', '75');
-    url.searchParams.set('auto', 'format');
-    url.searchParams.set('fit', 'max');
-    return url.href;
-  }
-  // Only resize an already opted-in Supabase render URL. Do not assume the
-  // project has paid transformations, or alter private/signed object URLs.
-  if (
-    url.hostname.endsWith('.supabase.co') &&
-    url.pathname.startsWith('/storage/v1/render/image/public/')
-  ) {
-    url.searchParams.set('width', String(width));
-    url.searchParams.set('quality', '75');
-    return url.href;
-  }
-  return source;
-}
 const FALLBACK = '/assets/menu/image-placeholder.svg';
 @Directive({ selector: 'img[appMenuImage]', standalone: true })
 export class MenuImageDirective implements OnChanges, OnDestroy {
@@ -53,6 +30,7 @@ export class MenuImageDirective implements OnChanges, OnDestroy {
   @Input() menuImagePriority: 'high' | 'auto' | 'low' = 'auto';
   private image = inject<ElementRef<HTMLImageElement>>(ElementRef).nativeElement;
   private failed = false;
+  private originalVariant = '';
   private readonly loaded = () => this.onLoad();
   private readonly errored = () => this.onError();
   constructor() {
@@ -71,6 +49,7 @@ export class MenuImageDirective implements OnChanges, OnDestroy {
     const image = this.image,
       source = safeMenuImage(this.appMenuImage);
     this.failed = false;
+    this.originalVariant = '';
     image.style.visibility = '';
     image.classList.remove('menu-image-ready', 'menu-image-failed');
     image.classList.add('menu-image-loading');
@@ -88,15 +67,13 @@ export class MenuImageDirective implements OnChanges, OnDestroy {
     }
     const variant = MENU_IMAGE_VARIANT.exec(source);
     const width = this.menuImageKind === 'logo' ? 160 : this.menuImageKind === 'card' ? 320 : 960;
-    let optimized = responsiveMenuImage(source, width);
+    let optimized = source;
     if (variant && Number(variant[2]) <= 1280) {
+      this.originalVariant = source;
       const [, prefix, max] = variant;
       const widths = [...MENU_IMAGE_WIDTHS.filter(candidate => candidate < Number(max)), Number(max)];
       optimized = `${prefix}${widths.find(candidate => candidate >= width) ?? Number(max)}.webp`;
       image.srcset = widths.map(candidate => `${prefix}${candidate}.webp ${candidate}w`).join(', ');
-    } else if (optimized !== source || /images\.unsplash\.com|\/render\/image\/public\//.test(source)) {
-      const widths = this.menuImageKind === 'logo' ? [80, 160, 320] : [160, 320, 640, 960, 1280];
-      image.srcset = widths.map((w) => `${responsiveMenuImage(source, w)} ${w}w`).join(', ');
     }
     if (image.srcset) {
       image.sizes =
@@ -114,6 +91,17 @@ export class MenuImageDirective implements OnChanges, OnDestroy {
     this.image.classList.add('menu-image-ready');
   }
   onError(): void {
+    if (this.originalVariant) {
+      const source = this.originalVariant;
+      this.originalVariant = '';
+      const triedOriginal = (this.image.currentSrc || this.image.src) === new URL(source, this.image.baseURI).href;
+      this.image.removeAttribute('srcset');
+      this.image.removeAttribute('sizes');
+      if (!triedOriginal) {
+        this.image.src = source;
+        return;
+      }
+    }
     if (this.failed) {
       this.image.style.visibility = 'hidden';
       return;
