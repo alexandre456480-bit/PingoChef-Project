@@ -1,0 +1,17 @@
+{
+  "id": "/dashboard",
+  "name": "PingoChef",
+  "short_name": "PingoChef",
+  "description": "Gerencie o cardápio digital do seu estabelecimento.",
+  "lang": "pt-BR",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF9F4",
+  "theme_color": "#690A1A",
+  "icons": [
+    { "src": "/icons/pwa/pingochef-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/pwa/pingochef-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/pwa/pingochef-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

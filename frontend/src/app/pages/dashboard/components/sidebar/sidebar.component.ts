@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, HostListener, inject } from '@angular/core';
+import { PwaService } from '../../../../services/pwa.service';
 import { CommonModule } from '@angular/common';
 
 export type ActiveSection = 'dashboard' | 'menu' | 'empresa' | 'design' | 'preview' | 'likes' | 'analytics' | 'qr';
@@ -116,6 +117,12 @@ export type ActiveSection = 'dashboard' | 'menu' | 'empresa' | 'design' | 'previ
 
       <!-- Bottom actions -->
       <div class="sidebar-bottom">
+        @if (showInstall && !pwa.standalone() && (pwa.installPrompt() || pwa.iosInstall())) {
+          <button type="button" class="nav-item install-pingo" (click)="pwa.installPrompt() ? requestInstall() : installHelp.showModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 6v7m-3-3 3 3 3-3m-4 8h2"/></svg>
+            <span><strong>Instalar PingoChef</strong><small>Acesse seu painel diretamente pelo celular.</small></span>
+          </button>
+        }
         <button class="icon-round-btn" title="Configurações" aria-label="Abrir configurações" (click)="settingsOpen.emit(); mobileClose.emit()">
           <svg width="32" height="32" viewBox="0 0 26 26" aria-hidden="true">
             <defs>
@@ -130,6 +137,15 @@ export type ActiveSection = 'dashboard' | 'menu' | 'empresa' | 'design' | 'previ
         </button>
       </div>
     </aside>
+    <dialog #installHelp class="pwa-dialog" aria-labelledby="pwa-install-title">
+      <h2 id="pwa-install-title">Instalar PingoChef</h2>
+      <ol>
+        <li>Abra o menu de compartilhamento do navegador.</li>
+        <li>Toque em <strong>Adicionar à Tela de Início</strong>.</li>
+        <li>Se aparecer, ative <strong>Abrir como App</strong> e confirme em <strong>Adicionar</strong>.</li>
+      </ol>
+      <button type="button" class="pwa-action" (click)="installHelp.close()">Entendi</button>
+    </dialog>
   `,
   styles: [`
     :host {
@@ -327,6 +343,14 @@ export type ActiveSection = 'dashboard' | 'menu' | 'empresa' | 'design' | 'previ
       padding: 0 20px;
       animation: slideUp 0.5s 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
     }
+    .install-pingo { display:none; }
+    @media (max-width: 1024px), (any-pointer: coarse) {
+      .sidebar-bottom { flex-wrap:wrap; }
+      .install-pingo { display:flex; width:100%; min-height:48px; text-align:left; gap:10px;
+        padding:8px 10px; background:var(--panel-surface-muted); color:var(--panel-text); }
+      .install-pingo svg { flex:none; }
+      .install-pingo small { display:block; color:var(--panel-text-muted); font-size:.75rem; line-height:1.3; }
+    }
 
     .icon-round-btn {
       width: 44px;
@@ -421,6 +445,8 @@ export type ActiveSection = 'dashboard' | 'menu' | 'empresa' | 'design' | 'previ
   `]
 })
 export class SidebarComponent {
+  readonly pwa = inject(PwaService);
+  @Input() showInstall = false;
   @Input() analyticsEnabled=false;
   @Input() qrEnabled=false;
   @Output() settingsOpen=new EventEmitter<void>();
@@ -447,5 +473,11 @@ export class SidebarComponent {
   closeMobile(): void {
     this.mobileClose.emit();
   }
-  @HostListener('document:keydown.escape') onEscape(){if(this.mobileOpen)this.closeMobile();}
+  async requestInstall(): Promise<void> {
+    if (await this.pwa.install() === 'unavailable') this.onToast.emit('A instalação não está disponível neste navegador agora.');
+  }
+
+  @HostListener('document:keydown.escape', ['$event']) onEscape(event: Event) {
+    if (this.mobileOpen && !(event.target instanceof Element && event.target.closest('dialog[open]'))) this.closeMobile();
+  }
 }

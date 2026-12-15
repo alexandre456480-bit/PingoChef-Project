@@ -1,5 +1,5 @@
 import { CdkScrollable } from '@angular/cdk/scrolling';
-import { ChangeDetectorRef, Component, OnInit, computed, effect, inject, OnDestroy, signal, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, computed, effect, inject, OnDestroy, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -27,6 +27,7 @@ import { SettingsComponent } from './components/settings/settings.component';
 import { PanelAppearanceService } from '../../services/panel-appearance.service';
 import { FeaturePreviewComponent } from './sections/feature-preview/feature-preview.component';
 import { OwnerSessionState } from '../../services/owner-session-state.service';
+import { PwaService } from '../../services/pwa.service';
 import { AnalyticsComponent } from './sections/analytics/analytics.component';
 import { QrComponent } from './sections/qr/qr.component';
 import { TutorialService } from './tutorial/tutorial.service';
@@ -66,6 +67,7 @@ import { OwnerSetupComponent } from '../owner-setup/owner-setup.component';
         [attr.inert]="settingsVisible || setupMode || templateUpgradeVisible || tutorial.active() || mobilePreviewOpen ? '' : null"
         [analyticsEnabled]="commercial.analytics()"
         [qrEnabled]="commercial.qr()"
+        [showInstall]="!isInitialLoading && !setupMode && !tutorial.active()"
         (settingsOpen)="settingsVisible = true"
         [activeSection]="activeSection"
         [mobileOpen]="mobileSidebarOpen"
@@ -248,6 +250,32 @@ import { OwnerSetupComponent } from '../owner-setup/owner-setup.component';
           <span>{{ toastMessage }}</span>
         </div>
       }
+      @if (pwa.standalone() && pwa.offline() && !ownerSession.reconnecting()) {
+        <p class="toast-floating pwa-notice" role="status">Estamos sem conexão. Verifique sua internet para continuar.</p>
+      } @else if (pwa.update() && !pwa.updateDismissed() && !toastMessage && !pwaUpdateBlocked) {
+        <aside class="toast-floating pwa-notice" aria-label="Atualização do PingoChef">
+          <div role="status">
+            <strong>{{ pwa.update() === 'ready' ? 'Nova versão disponível' : 'O aplicativo precisa ser recarregado' }}</strong>
+            <span>{{ pwa.update() === 'ready' ? 'Atualize o PingoChef para receber as últimas melhorias.' : 'Salve seu trabalho e recarregue para restaurar o acesso.' }}</span>
+          </div>
+          <div class="pwa-actions">
+            <button type="button" class="pwa-action" (click)="pwa.updateDismissed.set(true)">Mais tarde</button>
+            <button type="button" class="pwa-action pwa-primary" (click)="updateDialog.showModal()">Atualizar agora</button>
+          </div>
+        </aside>
+      }
+      <dialog #updateDialog class="pwa-dialog" aria-labelledby="pwa-update-title">
+        <h2 id="pwa-update-title">Recarregar o painel?</h2>
+        <p>{{ designService.hasUnsavedChanges()
+          ? 'Há alterações de design ainda não salvas. Volte para salvá-las primeiro.'
+          : 'Confirme que salvou suas alterações e que nenhum envio ou importação está em andamento.' }}</p>
+        <div class="pwa-actions">
+          <button type="button" class="pwa-action" autofocus (click)="updateDialog.close()">Voltar</button>
+          <button type="button" class="pwa-action pwa-primary"
+            [disabled]="pwaUpdateBlocked || designService.hasUnsavedChanges()"
+            (click)="reloadPwa()">Recarregar</button>
+        </div>
+      </dialog>
     </div>
   `,
   styles: [`
@@ -538,6 +566,12 @@ import { OwnerSetupComponent } from '../owner-setup/owner-setup.component';
       animation: toastIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
+    .toast-floating.pwa-notice {
+      pointer-events:auto; flex-wrap:wrap; border-radius:16px; margin:0;
+      bottom:max(16px, env(safe-area-inset-bottom)); background:var(--panel-surface-strong);
+      color:var(--panel-text); border-color:var(--panel-border-strong);
+    }
+    .pwa-notice span { display:block; color:var(--panel-text-muted); font-weight:400; }
     .toast-icon {
       width: 22px;
       height: 22px;
@@ -605,6 +639,19 @@ import { OwnerSetupComponent } from '../owner-setup/owner-setup.component';
   `]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  readonly pwa = inject(PwaService);
+  readonly ownerSession = inject(OwnerSessionState);
+  private readonly destroyRef = inject(DestroyRef);
+
+  get pwaUpdateBlocked(): boolean {
+    return this.isInitialLoading || this.setupMode || this.tutorial.active() || this.settingsVisible ||
+      this.templateUpgradeVisible || this.mobilePreviewOpen || this.isPublishing || this.isUnpublishing ||
+      this.pwa.offline() || this.ownerSession.reconnecting();
+  }
+
+  reloadPwa(): void {
+    if (!this.pwaUpdateBlocked && !this.designService.hasUnsavedChanges()) this.pwa.reload();
+  }
   @ViewChild(MenuEditorComponent) private menuEditor?: MenuEditorComponent;
   @ViewChild(CdkScrollable) private contentCanvas?: CdkScrollable;
   private tutorialSnapshot?: { section: ActiveSection; sidebar: boolean; preview: boolean; mobilePreview: boolean };
@@ -685,6 +732,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy(){clearTimeout(this.refreshTimer);}
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(this.pwa.connectDashboard());
     this.setupMode = (this.authService.account()?.onboarding?.setupStep ?? 6) < 6;
     this.tutorial.connect({ prepare: step => this.prepareTutorial(step), restore: () => this.restoreTutorial() });
     // Carrega dados iniciais essenciais para alimentar os componentes e o phone-preview em tempo real

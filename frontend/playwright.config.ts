@@ -13,7 +13,7 @@ export default defineConfig({
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'chromium-mobile', use: { ...devices['Pixel 7'] } }
   ],
-  webServer: {
+  webServer: process.env.PWA_E2E === '1' ? undefined : {
     command: 'npm start -- --host 127.0.0.1 --port 4300',
     url: 'http://127.0.0.1:4300',
     reuseExistingServer: false,

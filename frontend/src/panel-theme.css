@@ -569,3 +569,20 @@
     transition-duration: 0.01ms !important;
   }
 }
+.dashboard-shell .pwa-dialog {
+  width:min(420px, calc(100% - 32px)); max-height:calc(100dvh - 32px); box-sizing:border-box;
+  padding:20px; border-radius:16px; border:1px solid var(--panel-border-strong);
+  color:var(--panel-text); background:var(--panel-surface-strong); font:inherit;
+}
+.dashboard-shell .pwa-dialog::backdrop { background:#140c16a6; }
+.dashboard-shell .pwa-dialog h2 { margin:0 0 8px; font-size:1.15rem; }
+.dashboard-shell .pwa-dialog :is(p, ol) { margin:0 0 16px; line-height:1.5; }
+.dashboard-shell .pwa-dialog ol { padding-inline-start:1.25rem; }
+.dashboard-shell .pwa-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+.dashboard-shell .pwa-action {
+  min-height:44px; padding:6px 12px; border-radius:10px; border:1px solid var(--panel-border-strong);
+  color:var(--panel-text); background:var(--panel-surface-muted); font:inherit; cursor:pointer;
+}
+.dashboard-shell .pwa-primary { background:#690a1a; color:#fff; border-color:#690a1a; }
+.dashboard-shell .pwa-action:focus-visible { outline:2px solid var(--panel-accent); outline-offset:2px; }
+.dashboard-shell .pwa-action:disabled { opacity:.55; cursor:default; }
