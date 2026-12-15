@@ -7,6 +7,7 @@ import {
   publicImage,
 } from "../services/public-menu-presentation";
 import { collectPublicVitals } from "../controllers/public-vitals.controller";
+import * as privacy from "../controllers/public-privacy.controller";
 import { businessEligibility } from "../services/business-eligibility.service";
 import { TEMPLATE_KEYS_WITH_LAYOUTS } from "../constants/menu-template";
 
@@ -107,6 +108,7 @@ const body = {
   ],
 };
 test("vitals authorize freshly and emit bounded anonymous aggregates, without identifiers or request details", async () => {
+  jest.spyOn(privacy, "hasStatisticsConsent").mockReturnValue(true);
   (businessEligibility.findPublicBusinessBySlug as jest.Mock).mockResolvedValue(
     { id: "tenant-private" },
   );
@@ -132,6 +134,12 @@ test("vitals authorize freshly and emit bounded anonymous aggregates, without id
   expect(JSON.stringify(record)).not.toMatch(
     /secret|tenant-private|token|Cookie|visitorId|pageId|referrer|userAgent|127\.0\.0\.1/,
   );
+});
+test("vitals accept essential-only requests without logging metrics", async () => {
+  (businessEligibility.findPublicBusinessBySlug as jest.Mock).mockResolvedValue({ id: "tenant-private" });
+  const log = jest.spyOn(console, "info").mockImplementation(() => {});
+  expect((await request(app).post("/menu/secret-business/vitals").send(body)).status).toBe(202);
+  expect(log).not.toHaveBeenCalled();
 });
 test("a suspended tenant never submits metrics through a cached eligibility decision", async () => {
   const log = jest.spyOn(console, "info").mockImplementation(() => {});

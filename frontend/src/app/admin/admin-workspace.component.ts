@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ViewEncapsulation, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, distinctUntilChanged, finalize, switchMap } from 'rxjs';
@@ -16,6 +16,8 @@ import { filterFromParams, presetFilter } from './admin-filter';
 
 @Component({
   selector:'app-admin-workspace',standalone:true,
+  styleUrl: '../../admin.css',
+  encapsulation: ViewEncapsulation.None,
   imports:[CommonModule,RouterLink,AdminFilterComponent,AdminOverviewComponent,AdminClientsComponent,
     AdminClientDetailComponent,AdminInvitesComponent,AdminAnalyticsComponent,AdminOperationsComponent,
     AdminSuggestionsComponent],

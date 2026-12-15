@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 
-const buildRoot = resolve('dist');
+const buildRoot = resolve(process.argv[2] ?? 'dist');
 const textExtensions = new Set(['.js', '.mjs', '.cjs', '.html', '.css', '.json', '.map', '.txt']);
 const forbidden = [
   /MUX_TOKEN_SECRET/,

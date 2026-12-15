@@ -43,6 +43,32 @@ export async function verifyPublicMenuReads(pool) {
     const original = (await client.query(read,[business])).rows[0].menu;
     assert.deepEqual(original.items.map(item => item.id), [available]);
     assert.equal(original.business.owner_user_id, undefined);
+    const bucket = 'test-published-menu-images';
+    const asset = 'a'.repeat(64);
+    const logo = `/api/v1/public/menu/${business}/images/${asset}/640.webp`;
+    const compact = { ...original, business: { ...original.business, logo_url: logo } };
+    const readCompact = "SELECT public.get_published_menu_with_images($1,$2)-'allow_paid_template'-'remove_branding' AS menu";
+    const resolveImage = 'SELECT public.resolve_public_menu_image($1,$2,$3,$4) AS business';
+    await client.query('INSERT INTO storage.buckets(id,name) VALUES($1,$1)', [bucket]);
+    await client.query(`INSERT INTO published_menu_image_manifests(business_id,published_at,bucket,compact_payload,assets)
+      SELECT business_id,published_at,$2,$3,$4 FROM published_menus WHERE business_id=$1`, [business,bucket,compact,{ [asset]: 640 }]);
+    await client.query('SET LOCAL ROLE service_role');
+    assert.equal((await client.query(readCompact,[business,bucket])).rows[0].menu.business.logo_url, logo);
+    const { menu: gated } = (await client.query('SELECT public.get_published_menu_with_images($1,$2) AS menu', [business,bucket])).rows[0];
+    assert.equal(gated.allow_paid_template, true);
+    assert.equal(typeof gated.remove_branding, 'boolean');
+    assert.equal((await client.query(resolveImage,[business,bucket,asset,320])).rows[0].business, business);
+    assert.equal((await client.query(resolveImage,[business,bucket,asset,321])).rows[0].business, null);
+    assert.equal((await client.query(resolveImage,[otherBusiness,bucket,asset,320])).rows[0].business, null);
+    await client.query('RESET ROLE');
+    await client.query("UPDATE business_account_state SET lifecycle_status='SUSPENDED' WHERE business_id=$1",[business]);
+    assert.equal((await client.query(readCompact,[business,bucket])).rows[0].menu, null);
+    assert.equal((await client.query(resolveImage,[business,bucket,asset,640])).rows[0].business, null);
+    await client.query("UPDATE business_account_state SET lifecycle_status='ACTIVE' WHERE business_id=$1",[business]);
+    await client.query('UPDATE storage.buckets SET public=true WHERE id=$1',[bucket]);
+    assert.equal((await client.query(resolveImage,[business,bucket,asset,640])).rows[0].business, null);
+    assert.deepEqual((await client.query(readCompact,[business,bucket])).rows[0].menu, original);
+    await client.query('UPDATE storage.buckets SET public=false WHERE id=$1',[bucket]);
     await client.query("UPDATE businesses SET name='Draft business',slug=$2 WHERE id=$1",[business,draftSlug]);
     await client.query("UPDATE menu_items SET name='Draft product',price=23 WHERE id=$1",[available]);
     await client.query("INSERT INTO design_settings(business_id,template_key) VALUES($1,'default')",[business]);
@@ -76,12 +102,19 @@ export async function verifyPublicMenuReads(pool) {
     for (let attempt = 0; attempt < 2; attempt++)
       assert.equal((await client.query(unpublish,[business,owner])).rows[0].ok, true);
     assert.equal((await client.query(eligibility,[business])).rows[0].visible, false);
+    assert.equal((await client.query(resolveImage,[business,bucket,asset,640])).rows[0].business, null);
     await client.query('SET LOCAL ROLE anon');
     assert.equal((await client.query(canUnpublish)).rows[0].allowed, false);
     assert.equal((await client.query("SELECT has_function_privilege(current_user,'public.get_published_menu(text)','EXECUTE') AS allowed")).rows[0].allowed, false);
+    assert.equal((await client.query("SELECT has_function_privilege(current_user,'public.resolve_public_menu_image(text,text,text,int)','EXECUTE') AS allowed")).rows[0].allowed, false);
     assert.equal((await client.query('SELECT id FROM menu_items WHERE id=$1',[available])).rowCount, 0);
     await client.query('SET LOCAL ROLE service_role');
     assert.equal((await client.query(publish,[business,owner])).rows[0].ok, true);
+    // The suite runs both publications in one transaction. Model the later
+    // publication timestamp a separate request receives in production.
+    await client.query('RESET ROLE');
+    await client.query('UPDATE published_menus SET published_at=clock_timestamp() WHERE business_id=$1',[business]);
+    await client.query('SET LOCAL ROLE service_role');
     assert.equal((await client.query(eligibility,[business])).rows[0].visible, true);
     const updated = (await client.query(read,[draftSlug])).rows[0].menu;
     assert.equal(updated.business.name, 'Draft business');
@@ -89,6 +122,8 @@ export async function verifyPublicMenuReads(pool) {
     assert.equal(updated.items[0].price, 23);
     assert.equal(updated.design.template_key, 'default');
     assert.equal((await client.query(read,[business])).rows[0].menu, null);
+    assert.equal((await client.query(resolveImage,[draftSlug,bucket,asset,640])).rows[0].business, null);
+    assert.deepEqual((await client.query(readCompact,[draftSlug,bucket])).rows[0].menu, updated);
     assert.equal((await client.query(pending,[business])).rows[0].pending, false);
     console.log('OK published catalogue: draft isolation, owner-only reads, pending revisions, republish, slug and unpublish');
   } finally {

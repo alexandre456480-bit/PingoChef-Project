@@ -1,12 +1,19 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PublicMenuViewComponent } from '../../../../components/public-menu-view/public-menu-view.component';
 import { DesignService } from '../../../../services/design.service';
+import { AuthService } from '../../../../services/auth.service';
+import { MenuService } from '../../../../services/menu.service';
+import { MENU_PREVIEW_CONTEXT } from '../../../../components/public-menu-view/menu-preview-context';
 
 @Component({
   selector: 'app-phone-preview',
   standalone: true,
   imports: [CommonModule, PublicMenuViewComponent],
+  providers: [{
+    provide: MENU_PREVIEW_CONTEXT,
+    useFactory: () => ({ auth: inject(AuthService), design: inject(DesignService), menu: inject(MenuService) }),
+  }],
   template: `
     <div class="phone-wrapper">
       <!-- Phone Frame (Smartphone Mockup) -->

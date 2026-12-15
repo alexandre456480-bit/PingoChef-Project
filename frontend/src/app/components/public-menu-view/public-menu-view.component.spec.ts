@@ -1,8 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { inject } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { PublicMenuService } from '../../services/public-menu.service';
 import { PublicMenuViewComponent } from './public-menu-view.component';
 import { AuthService } from '../../services/auth.service';
+import { DesignService } from '../../services/design.service';
+import { MenuService } from '../../services/menu.service';
+import { MENU_PREVIEW_CONTEXT } from './menu-preview-context';
 import { vi } from 'vitest';
 describe('public menu local navigation', () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -17,7 +21,9 @@ describe('public menu local navigation', () => {
     expect(view.menuOpening).toBe(!reduced);
     expect(fixture.nativeElement.querySelectorAll('.entry-curtain').length).toBe(reduced ? 0 : 2);
     view.openMenuWithAnimation();
-    vi.advanceTimersByTime(800);
+    vi.advanceTimersByTime(779);
+    expect(view.menuOpening).toBe(!reduced);
+    vi.advanceTimersByTime(1);
     expect(view.menuOpening).toBe(false);
     expect(fixture.nativeElement.querySelector('.entry-transition-layer')).toBeNull();
     expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.menu-main-shell'));
@@ -46,7 +52,13 @@ describe('public menu local navigation', () => {
     expect(fixture.nativeElement.querySelector('.welcome-shape')).toBeNull();
   });
   it('shows the full PingoChef footer only on Free, including preview', () => {
-    TestBed.configureTestingModule({ imports: [PublicMenuViewComponent], providers: [provideHttpClient()] });
+    TestBed.configureTestingModule({
+      imports: [PublicMenuViewComponent],
+      providers: [provideHttpClient(), {
+        provide: MENU_PREVIEW_CONTEXT,
+        useFactory: () => ({ auth: inject(AuthService), design: inject(DesignService), menu: inject(MenuService) }),
+      }],
+    });
     const service = TestBed.inject(PublicMenuService);
     const data = { business: { name: 'Bistrô' }, design: { templateKey: 'default', homeBlocks: [], customConfig: {} }, categories: [], items: [], showPingoChefBranding: true };
     service.menuData.set(data as any);

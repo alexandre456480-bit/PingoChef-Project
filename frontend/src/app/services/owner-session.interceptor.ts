@@ -7,13 +7,13 @@ import { isTemporarySessionError, OwnerSessionState } from './owner-session-stat
 
 export const ownerSessionInterceptor: HttpInterceptorFn = (request, next) => {
   const document = inject(DOCUMENT);
-  const state = inject(OwnerSessionState);
   const base = new URL(API_BASE_URL + '/', document.baseURI);
   const url = new URL(request.url, document.baseURI);
   const path = url.pathname.slice(base.pathname.length);
   const ownerRequest = url.origin === base.origin && url.pathname.startsWith(base.pathname)
     && !/^(admin|public|webhooks|internal|health)(\/|$)/.test(path);
   if (!ownerRequest) return next(request);
+  const state = inject(OwnerSessionState);
   const csrf = state.csrfToken();
   const hadSession=Boolean(state.currentUser());
   const generation = state.generation;

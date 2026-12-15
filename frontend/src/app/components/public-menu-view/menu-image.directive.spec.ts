@@ -48,4 +48,15 @@ describe('public image pipeline', () => {
     image.dispatchEvent(new Event('error'));
     expect(image.style.visibility).toBe('hidden');
   });
+  it('uses verified rendition widths without inventing a larger source', () => {
+    TestBed.configureTestingModule({ imports: [Host] });
+    const fixture = TestBed.createComponent(Host);
+    const prefix = `/api/v1/public/menu/pratos/images/${'a'.repeat(64)}/`;
+    fixture.componentInstance.source = `${prefix}580.webp`;
+    fixture.detectChanges();
+    const image: HTMLImageElement = fixture.nativeElement.querySelector('img');
+    expect(image.getAttribute('src')).toBe(`${prefix}320.webp`);
+    expect(image.srcset).toBe([160, 320, 580].map(width => `${prefix}${width}.webp ${width}w`).join(', '));
+    expect(image.loading).toBe('lazy');
+  });
 });

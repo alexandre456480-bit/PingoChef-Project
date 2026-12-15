@@ -87,7 +87,7 @@ async function mock(
   options: {
     template?: string;
     empty?: boolean;
-    delay?: number;
+    waitForMenu?: Promise<void>;
     deny?: boolean;
     rejectLike?: boolean;
     likeDelay?: number;
@@ -127,7 +127,7 @@ async function mock(
             },
           });
     }
-    if (options.delay) await new Promise((resolve) => setTimeout(resolve, options.delay));
+    if (options.waitForMenu) await options.waitForMenu;
     if (options.deny) return route.fulfill({ status: 404, json: { success: false } });
     const slug = path.split('/menu/')[1];
     return route.fulfill({ json: fixture(options.template, slug, options.empty) });
@@ -137,6 +137,7 @@ async function mock(
 async function enter(page: Page) {
   await page.goto('/m/optimization', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Ver o Cardápio' }).click();
+  await expect(page.locator('.menu-main-shell')).not.toHaveAttribute('inert', '');
 }
 
 for (const template of ['default']) {
@@ -147,8 +148,10 @@ for (const template of ['default']) {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     for (const [width, height] of [
+      [320, 568],
       [360, 800],
       [390, 844],
+      [414, 896],
       [430, 932],
       [768, 1024],
       [1440, 900],
@@ -156,7 +159,7 @@ for (const template of ['default']) {
       await page.setViewportSize({ width, height });
       await enter(page);
       await expect(page.locator('.menu-viewport')).toHaveAttribute('data-template', template);
-      await expect(page.locator('.promo-item-card').filter({hasText:'Prato 5'})).toContainText('R$ 29.90');
+      await expect(page.locator('.promo-item-card').filter({hasText:'Prato 5'})).toContainText(/R\$\s*29,90/);
       await page.screenshot({
         path: `../.tools/public-menu-performance/${template}-${width}-home-${info.project.name}.png`,
       });
@@ -256,11 +259,16 @@ test('slow initial data has a local compatible skeleton, no competing mascot dow
       }),
     ),
   );
-  await mock(page, { delay: 700, deny: true });
-  await page.goto('/m/optimization', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.public-app-container')).toBeVisible();
-  await expect(page.locator('.menu-skeleton')).toHaveAttribute('data-template', 'default');
-  await expect(page.locator('.menu-skeleton')).toHaveClass(/is-visible/);
+  const { promise, resolve } = Promise.withResolvers<void>();
+  await mock(page, { waitForMenu: promise, deny: true });
+  try {
+    await page.goto('/m/optimization', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.public-app-container')).toBeVisible();
+    await expect(page.locator('.menu-skeleton')).toHaveAttribute('data-template', 'default');
+    await expect(page.locator('.menu-skeleton')).toHaveClass(/is-visible/);
+  } finally {
+    resolve();
+  }
   await expect(
     page.getByRole('heading', { name: 'Não conseguimos abrir este cardápio.' }),
   ).toBeVisible();
@@ -335,7 +343,7 @@ test('reduced motion, selected fonts, offline discovery and empty modules remain
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Pratos', exact: true }).click();
   await expect(page.locator('.product-item-card')).toHaveCount(7);
-  expect(requests.filter((row) => row.method === 'GET')).toHaveLength(1);
+  expect(requests.filter((row) => row.method === 'GET' && row.path === '/api/v1/public/menu/optimization')).toHaveLength(1);
   await context.setOffline(false);
   await page.unroute('**/api/v1/public/**');
   await mock(page, { empty: true });

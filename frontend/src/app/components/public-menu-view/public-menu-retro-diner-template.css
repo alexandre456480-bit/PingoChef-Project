@@ -11,31 +11,6 @@
   --product-media-radius: 18px;
   --product-media-ratio: 4 / 3;
 }
-.menu-viewport[data-template="retro-diner"] .welcome-screen::before,
-.menu-viewport[data-template="retro-diner"] .welcome-screen::after {
-  content: ''; position: absolute; inset-inline: 20px; height: 16px; z-index: 3; pointer-events: none;
-  background: var(--diner-checks) 0 0 / 16px 16px, color-mix(in srgb, var(--surface-color) 85%, transparent);
-  border-block: 1px solid var(--diner-edge); opacity: .8;
-}
-.menu-viewport[data-template="retro-diner"] .welcome-screen::before { top: 24px; }
-.menu-viewport[data-template="retro-diner"] .welcome-screen::after { bottom: 24px; }
-.menu-viewport[data-template="retro-diner"] .welcome-logo-wrap { margin-block: 14px; }
-.menu-viewport[data-template="retro-diner"] .welcome-logo-wrap::before {
-  content: ''; position: absolute; inset: -14px; border-radius: 26px; pointer-events: none;
-  background: var(--diner-lights), var(--primary-color);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent-color) 35%, transparent);
-}
-.menu-viewport[data-template="retro-diner"] .welcome-logo-img { position: relative; }
-.menu-viewport[data-template="retro-diner"] .welcome-kicker {
-  padding: 5px 14px; border-block: 1px solid currentColor;
-}
-.menu-viewport[data-template="retro-diner"] .btn-enter-menu {
-  border-radius: 999px; border: 3px double var(--welcome-on-action);
-  box-shadow: 0 0 0 1px var(--welcome-action), 0 6px 20px color-mix(in srgb, var(--welcome-action) 30%, transparent);
-}
-.menu-viewport[data-template="retro-diner"] .btn-enter-menu:hover {
-  box-shadow: 0 0 0 1px var(--welcome-action), 0 8px 24px color-mix(in srgb, var(--welcome-action) 45%, transparent);
-}
 .menu-viewport[data-menu-theme="retro-diner"]:where(:not([data-menu-layout])) .showcase-scrollable { gap: 14px; }
 .menu-viewport[data-menu-theme="retro-diner"]:where(:not([data-menu-layout])) .showcase-scrollable:has(> .template-brand-header:first-child) { padding-top: 8px; }
 .menu-viewport[data-menu-theme="retro-diner"]:where(:not([data-menu-layout])) .template-brand-header {

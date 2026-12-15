@@ -287,7 +287,7 @@
     opacity: .6;
     pointer-events: none;
   }
-  :is(.btn-chef-view, .btn-combo-view, .btn-best-seller-view, .ranking-card-arrow, .ranking-likes,
+  :is(.btn-chef-view, .btn-combo-view, .btn-best-seller-view, .ranking-likes,
       .home-side-like, .item-like-btn) { box-shadow: var(--circuit-inset); }
   .btn-view-item,
   .btn-view-item:is(:hover, :active) {

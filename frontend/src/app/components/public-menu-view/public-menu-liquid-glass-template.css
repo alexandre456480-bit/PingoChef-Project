@@ -148,7 +148,7 @@
   .btn-view-item:is(:hover, :active) {
     background: var(--glass-reflection), var(--primary-color);
   }
-  :is(.btn-chef-view, .btn-combo-view, .btn-best-seller-view, .ranking-card-arrow, .ranking-likes,
+  :is(.btn-chef-view, .btn-combo-view, .btn-best-seller-view, .ranking-likes,
       .home-side-like, .item-like-btn) {
     box-shadow: var(--glass-rim), inset 0 1px 0 var(--glass-edge);
   }

@@ -1,5 +1,8 @@
 import { Directive, ElementRef, Input, NgZone, OnChanges, OnDestroy, inject } from '@angular/core';
 
+const MENU_IMAGE_VARIANT = /^(\/api\/v1\/public\/menu\/[a-z0-9-]{1,100}\/images\/[a-f0-9]{64}\/)([1-9]\d{0,3})\.webp$/;
+const MENU_IMAGE_WIDTHS = [160, 320, 640, 1080, 1280];
+
 export function safeMenuImage(value: string | null | undefined): string {
   if (!value || value.length > 6_000_000) return '';
   const trimmed = value.trim();
@@ -83,11 +86,19 @@ export class MenuImageDirective implements OnChanges, OnDestroy {
       this.onError();
       return;
     }
+    const variant = MENU_IMAGE_VARIANT.exec(source);
     const width = this.menuImageKind === 'logo' ? 160 : this.menuImageKind === 'card' ? 320 : 960;
-    const optimized = responsiveMenuImage(source, width);
-    if (optimized !== source || /images\.unsplash\.com|\/render\/image\/public\//.test(source)) {
+    let optimized = responsiveMenuImage(source, width);
+    if (variant && Number(variant[2]) <= 1280) {
+      const [, prefix, max] = variant;
+      const widths = [...MENU_IMAGE_WIDTHS.filter(candidate => candidate < Number(max)), Number(max)];
+      optimized = `${prefix}${widths.find(candidate => candidate >= width) ?? Number(max)}.webp`;
+      image.srcset = widths.map(candidate => `${prefix}${candidate}.webp ${candidate}w`).join(', ');
+    } else if (optimized !== source || /images\.unsplash\.com|\/render\/image\/public\//.test(source)) {
       const widths = this.menuImageKind === 'logo' ? [80, 160, 320] : [160, 320, 640, 960, 1280];
       image.srcset = widths.map((w) => `${responsiveMenuImage(source, w)} ${w}w`).join(', ');
+    }
+    if (image.srcset) {
       image.sizes =
         this.menuImageKind === 'logo'
           ? '160px'

@@ -338,5 +338,9 @@
   {
     "file": "20261211000000_free_menu_theme_allowlist.sql",
     "sha256": "1332b79a977c5216572c3e7ba270c748e12a1b295b44bf86eb83c182b691d1f3"
+  },
+  {
+    "file": "20261214233037_public_menu_storage_variants.sql",
+    "sha256": "2a675ccfbd540ae06ebf5131eb1773ed9297a4ac284efeb45562850fa1e79641"
   }
 ]

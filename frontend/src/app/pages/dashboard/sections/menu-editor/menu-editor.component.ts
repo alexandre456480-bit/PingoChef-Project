@@ -707,8 +707,33 @@ import { ProductFlavor } from '../../../../models/product-flavors';
         </div>
       </div>
     }
+    @if (pendingDeletion; as deletion) {
+      <div class="modal-overlay" (click)="pendingDeletion = null">
+        <section class="modal-card deletion-dialog" role="alertdialog" aria-modal="true"
+          aria-labelledby="deletion-title" aria-describedby="deletion-description" tabindex="-1"
+          appDialogFocus (dialogEscape)="pendingDeletion = null" (click)="$event.stopPropagation()">
+          <span class="deletion-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>
+          </span>
+          <h2 id="deletion-title">{{ deletion.title }}</h2>
+          <p id="deletion-description">{{ deletion.description }}</p>
+          <div class="deletion-actions">
+            <button type="button" class="btn-ghost" (click)="pendingDeletion = null">Cancelar</button>
+            <button type="button" class="btn-cta deletion-confirm" (click)="confirmDeletion()">Excluir</button>
+          </div>
+        </section>
+      </div>
+    }
   `,
   styles: [`
+    .deletion-dialog { width:min(420px, calc(100% - 32px)); padding:clamp(16px, 5vw, 24px); }
+    .deletion-icon { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; color:#b42332; background:#ffe6e9; }
+    .deletion-dialog h2 { margin:14px 0 6px; font-size:20px; }
+    .deletion-dialog p { margin:0; font-size:14px; line-height:1.5; }
+    .deletion-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:20px; }
+    .deletion-actions button { min-height:44px; }
+    .deletion-confirm { background:#b42332; color:#fff; }
+    .deletion-confirm:hover { background:#911b28; }
     .product-header-actions,.bulk-selection-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
     .bulk-selection-bar { padding:12px; margin-bottom:8px; border:1px solid var(--panel-border); border-radius:14px; background:var(--panel-surface); }
     .bulk-selection-bar span { margin-right:auto; font-weight:600; }
@@ -2233,10 +2258,25 @@ export class MenuEditorComponent implements OnInit {
   selectVisibleProducts(): void {
     if (!this.bulkDeleting) this.filteredItems.forEach(item => this.selectedProductIds.add(item.id));
   }
+  pendingDeletion: { title: string; description: string; run: () => void } | null = null;
+
+  confirmDeletion(): void {
+    const deletion = this.pendingDeletion;
+    this.pendingDeletion = null;
+    deletion?.run();
+  }
+
   deleteSelectedProducts(): void {
     if (this.bulkDeleting || !this.selectedProductIds.size) return;
     const ids = [...this.selectedProductIds];
-    if (!confirm(`Excluir ${ids.length} produto(s) selecionado(s)? Essa ação não pode ser desfeita.`)) return;
+    this.pendingDeletion = {
+      title: ids.length === 1 ? 'Excluir produto selecionado?' : 'Excluir produtos selecionados?',
+      description: ids.length === 1 ? 'O produto ser? removido do card?pio.' : `Os ${ids.length} produtos ser?o removidos do card?pio.`,
+      run: () => this.removeSelectedProducts(ids)
+    };
+  }
+
+  private removeSelectedProducts(ids: string[]): void {
     this.bulkDeleting = true;
     this.menuService.deleteItems(ids).subscribe({
       next: response => {
@@ -2537,13 +2577,17 @@ export class MenuEditorComponent implements OnInit {
   }
 
   deleteCategory(id: string): void {
-    if (confirm('Deseja excluir esta categoria?')) {
-      this.menuService.deleteCategory(id).subscribe(() => {
-        this.menuService.loadCategories().subscribe();
-        this.menuService.loadItems().subscribe();
-        this.onToast.emit('Categoria excluída.');
-      });
-    }
+    this.pendingDeletion = {
+      title: 'Excluir categoria?',
+      description: 'A categoria ser? removida do card?pio.',
+      run: () => {
+        this.menuService.deleteCategory(id).subscribe(() => {
+          this.menuService.loadCategories().subscribe();
+          this.menuService.loadItems().subscribe();
+          this.onToast.emit('Categoria excluída.');
+        });
+      }
+    };
   }
 
   // ── Items ──
@@ -2680,12 +2724,16 @@ export class MenuEditorComponent implements OnInit {
   }
 
   deleteItem(id: string): void {
-    if (confirm('Remover este produto do cardápio?')) {
-      this.menuService.deleteItem(id).subscribe(() => {
-        this.menuService.loadItems().subscribe();
-        this.onToast.emit('Produto removido.');
-      });
-    }
+    this.pendingDeletion = {
+      title: 'Excluir produto?',
+      description: 'O produto ser? removido do card?pio.',
+      run: () => {
+        this.menuService.deleteItem(id).subscribe(() => {
+          this.menuService.loadItems().subscribe();
+          this.onToast.emit('Produto removido.');
+        });
+      }
+    };
   }
 
   // ── Subcategories ──
@@ -2722,13 +2770,17 @@ export class MenuEditorComponent implements OnInit {
   }
 
   deleteSubcategory(id: string): void {
-    if (confirm('Excluir esta subcategoria? Os itens dela ficarão sem subcategoria.')) {
-      this.menuService.deleteSubcategory(id).subscribe(() => {
-        this.menuService.loadSubcategories().subscribe();
-        this.menuService.loadItems().subscribe();
-        this.onToast.emit('Subcategoria excluída.');
-      });
-    }
+    this.pendingDeletion = {
+      title: 'Excluir subcategoria?',
+      description: 'Os produtos continuar?o na categoria, sem subcategoria.',
+      run: () => {
+        this.menuService.deleteSubcategory(id).subscribe(() => {
+          this.menuService.loadSubcategories().subscribe();
+          this.menuService.loadItems().subscribe();
+          this.onToast.emit('Subcategoria excluída.');
+        });
+      }
+    };
   }
 
   moveSubcategory(sub: Subcategory, direction: 'up' | 'down'): void {

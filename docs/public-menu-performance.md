@@ -1,5 +1,104 @@
 # Cardápio público — UI, UX e performance
 
+## Otimização de 14/12/2026
+
+A comparação parte do commit `1d968fc` com as alterações locais que já existiam no renderer e no editor. Os builds de produção, as fixtures e os testes rodaram no clone local. A migration foi exercitada em PostgreSQL 16 descartável.
+
+### Diagnóstico e implementação
+
+| Área | Diagnóstico confirmado | Alteração |
+| --- | --- | --- |
+| API pública | O catálogo já vem de um snapshot. Depois da leitura, permissões do template e branding ainda exigiam chamadas separadas e sequenciais. | As chamadas legadas agora rodam em paralelo. A RPC opcional já retorna ambas as decisões junto do snapshot, com elegibilidade atual, curtidas atualizadas e filtro de mídia publicada. |
+| Imagens | Logo, capa, Welcome, banners, categorias, produtos e o bloco de imagem podem levar data URIs repetidas no JSON. | Inventário e preparação de variantes WebP privadas, deduplicadas por hash. Uma projeção do snapshot troca imagens verificadas por referências responsivas. O objeto original, o rascunho e o snapshot principal são preservados. |
+| Bootstrap e CSS | A página pública recebia o CSS do Admin e dependia diretamente de serviços de preview. | O Angular carrega o CSS do Admin com suas telas. O preview fornece seus serviços de edição ao renderer compartilhado. |
+| Renderização e interação | A atualização otimista de uma curtida recriava o catálogo, e o banner mantinha um timer mesmo fora da viewport. | Contagens em estado próprio, índice local por categoria e cálculos memoizados. O carrossel pausa fora da viewport ou da aba visível. |
+| Formatação de preços | O perfil do Liquid Glass registrou formatação de moeda entre os pontos quentes durante a montagem do catálogo. | Os preços reutilizam uma instância de `Intl.NumberFormat` com as mesmas opções de moeda e localidade. |
+| Cortina | O renderer monta duas folhas e usa 780 ms para remover o overlay, liberar a interação e devolver o foco. | Os testes verificam 779/780 ms, foco, movimento reduzido, reinicialização e quadros controlados. A abertura continua usando a mesma marcação, CSS e temporização. |
+
+Arquivos centrais do frontend [renderer](../frontend/src/app/components/public-menu-view/public-menu-view.component.ts), [estado público](../frontend/src/app/services/public-menu.service.ts), [diretiva de imagem](../frontend/src/app/components/public-menu-view/menu-image.directive.ts), [contexto do preview](../frontend/src/app/components/public-menu-view/menu-preview-context.ts) e [build Angular](../frontend/angular.json).
+
+Arquivos centrais do backend [controller](../backend/src/controllers/public.controller.ts), [serviço de imagens](../backend/src/services/public-menu-images.ts), [inventário e preparação](../backend/scripts/prepare-public-menu-images.mjs) e [migration aditiva](../supabase/migrations/20261214233037_public_menu_storage_variants.sql).
+
+### Tamanho antes e depois
+
+Valores brutos dos builds e de uma fixture local com 17 referências para o mesmo WebP. O exemplo de imagens mede a serialização do snapshot e o custo total de gerar suas variantes, sem latência de rede nem tráfego de clientes.
+
+| Métrica | Antes | Depois | Variação |
+| --- | ---: | ---: | ---: |
+| Arquivos iniciais do build | 416,48 kB | 400,46 kB | −3,8% |
+| JavaScript inicial | 371,80 kB | 371,80 kB | Estável no arredondamento |
+| Chunk com o renderer e CSS dos templates | 1.066.231 B | 1.050.246 B | −1,5% |
+| CSS global inicial | 44.675 B | 28.653 B | −35,9% |
+| Snapshot sintético com imagens repetidas | 2.124.984 B | 2.398 B | −99,89% |
+| Referências Base64 do snapshot sintético | 17 | 0 | −17 |
+
+O encoder gerou 287.396 B de variantes no total para o único original de 93.708 B. O pipeline usa 160, 320, 640, 1.080 e 1.280 px conforme a dimensão original, sem ampliar a imagem. Cada elemento escolhe a largura via `srcset` quando usa a diretiva pública. Essa soma inclui todas as larguras e serve para estimar armazenamento.
+
+Em Node, a mediana de cinco rodadas de 12.000 preços foi de 2.118,70 ms com `toLocaleString` por preço para 36,00 ms com o formatador reutilizado. O teste comparou a saída para todos os valores usados, incluindo arredondamento, valores negativos e zero. Essa medição isola a função. A montagem completa é medida no navegador.
+
+### Laboratório mobile
+
+Medianas de três navegações por tema e versão, com 70 produtos, Chromium em 390 × 844, cache frio, rede Fast 4G simulada e CPU reduzida em 4×. A rodada mede a revisão do fluxo público com o CSS do painel na ordem original. O ajuste subsequente restaura a sincronização privativa do preview. Os tempos variaram com a carga da máquina compartilhada. O marco de entrada inclui automação e espera até a cortina sair.
+
+| Métrica | Padrão antes → depois | Liquid Glass antes → depois |
+| --- | ---: | ---: |
+| FCP | 4.996 → 4.920 ms | 4.652 → 4.448 ms |
+| LCP | 4.996 → 4.920 ms | 4.652 → 4.448 ms |
+| INP de laboratório | 2.376 → 2.128 ms | 2.616 → 3.680 ms |
+| CLS | 0 → 0 | 0 → 0 |
+| Entrada até catálogo visível | 2.947 → 2.951 ms | 3.345 → 4.673 ms |
+| Abrir detalhes | 940 → 1.191 ms | 1.489 → 1.095 ms |
+| Transferência inicial | 568.048 → 534.359 B | 541.941 → 560.476 B |
+| Requisições iniciais observadas | 16 → 16 | 16 → 16 |
+| Heap JS após abrir detalhes | 11.387.168 → 11.369.240 B | 11.369.588 → 11.401.532 B |
+
+O INP e o tempo de entrada pioraram para Liquid Glass nessa amostra. Os dois temas ficaram acima das metas de LCP e INP. A atribuição dessa diferença ao código ainda precisa de novas medições em ambiente isolado. O heap é uma leitura do processo JS no CDP e cobre o estado após o modal. Os resultados brutos estão em `.tools/public-menu-performance/dec-release-before.json` e `dec-release-after.json`.
+
+Em uma navegação Lighthouse por build no tema Padrão, TBT ficou em 4 → 0 ms e FCP/LCP em 9.807 → 7.571 ms. Essa rodada usa a simulação de rede do Lighthouse, sem a jornada de cliques. Os arquivos são `dec-release-lh-before-lighthouse-default.json` e `dec-release-lh-after-lighthouse-default.json` na mesma pasta.
+
+### Verificação local
+
+- Builds de produção do Angular e do backend aprovados. O executor manteve os avisos preexistentes de orçamento de CSS.
+- Scanner do build público aprovado em 51 arquivos. A verificação conferiu 12 valores privados conhecidos sem expô-los.
+- 53 testes direcionados do backend e 18 testes direcionados do Angular aprovados. A suíte mais ampla do Angular registrou um teste de contraste preexistente em Midnight Ruby, com 4,47:1 diante do mínimo de 4,5:1. O algoritmo e as cores dessa paleta foram preservados.
+- Cadeia de 86 migrations aplicada em PostgreSQL 16 local. A suíte verificou publicação, isolamento por conta, suspensão, despublicação, troca de versão, referências autorizadas e retomada do snapshot principal quando o bucket deixa de ser privado.
+- Comparação visual em Chromium de 23 temas e 114 combinações, incluindo seus layouts disponíveis. As 456 capturas de Welcome, home, categoria e detalhe e os oito quadros da cortina coincidiram pixel a pixel. As mesmas imagens de fixture foram decodificadas antes das capturas. Os diretórios `dec-final-visual-before` e `dec-final-visual-after` guardam PNGs, hashes dos pixels e propriedades computadas da timeline.
+- O teste da cortina distingue os 720 ms da abertura visual, com `cubic-bezier(.65,0,.25,1)`, e os 780 ms do ciclo completo até liberar o cardápio. O teste fixa a posição da animação em 0, 180, 390 e 700 ms nos temas Padrão e Liquid Glass e verifica a remoção do overlay por relógio controlado.
+- Treze cenários de navegador aprovados entre a bateria principal e as reexecuções direcionadas. Eles incluem navegação do painel mobile, edição de pedidos, preview desktop, WhatsApp, entrega por link, pesquisa offline, subcategorias, consentimento, curtidas e navegação por teclado nos módulos. A sincronização original do preview foi restaurada após o teste detectar atraso na atualização do menu lateral do painel em um build intermediário.
+
+### Rollout e rollback das imagens
+
+1. Validar a migration em staging isolado e confirmar que `PURGE_STORAGE_BUCKET` identifica o bucket privado usado pela rotina existente de remoção da conta e aceita `image/webp`. A policy bloqueia leitura e escrita direta dos derivados pelos roles de navegador. [Supabase Storage](https://supabase.com/docs/guides/storage/buckets/fundamentals)
+2. Executar o inventário para uma fixture de staging com `node backend/scripts/prepare-public-menu-images.mjs --business <uuid>`. O script exige refs de staging e produção distintos e `STAGING_SUPABASE_SERVICE_ROLE_KEY` no ambiente. O modo `--fixture <json> --encode` exercita a compressão localmente, sem Storage.
+3. Acrescentar `--apply` somente para preparar essa fixture. O script valida o formato pelo Chromium, preserva proporção e transparência, limita pixels e bytes, envia variantes sem sobrescrever e verifica o hash após download antes de gravar o manifesto. Imagens animadas e formatos que o encoder não processa continuam no caminho legado.
+4. Ativar `PUBLIC_MENU_STORAGE_ENABLED=true` após a verificação. A leitura compacta corresponde ao estabelecimento, bucket privado e timestamp da publicação atual. Uma publicação posterior usa o snapshot legado até a preparação de um novo manifesto.
+5. Para reverter, desativar a flag ou retirar somente o manifesto da versão afetada em ambiente autorizado. Os originais permanecem disponíveis no snapshot principal. O endpoint das variantes verifica o gate no banco inclusive em cache quente. O cache interno guarda até 12 MiB e 120 derivados imutáveis atrás dessa verificação. A resposta pública mantém `no-store`.
+
+O Storage hospedado, a preparação automática após publicação e a limpeza periódica dos manifestos de versões anteriores ainda precisam de validação para produção. Esta fase não fez deploy, backfill remoto nem mudança de infraestrutura.
+
+### Reprodução
+
+```powershell
+# Na pasta frontend do clone, com os dois builds preservados em diretórios separados
+node scripts/audit-public-menu.mjs --phase before --dir "../.tools/public-menu-dec-baseline/browser" --templates default,liquid-glass --products 70 --network fast4g --mobile-only --repeats 3
+node scripts/audit-public-menu.mjs --phase after --dir "../.tools/public-menu-dec-delivery/browser" --templates default,liquid-glass --products 70 --network fast4g --mobile-only --repeats 3
+node scripts/audit-public-menu.mjs --phase visual-before --dir "../.tools/public-menu-dec-baseline/browser" --visual --products 30
+node scripts/audit-public-menu.mjs --phase visual-after --dir "../.tools/public-menu-dec-delivery/browser" --visual --products 30
+
+# Na raiz do clone, após compilar o backend
+node backend/scripts/check-migrations.mjs
+node backend/scripts/prepare-public-menu-images.mjs --fixture ".tools/menu-image-fixture-dec.json" --encode
+npm --prefix backend run test:database
+```
+
+O perfil local emula rede e CPU no Chromium. A API da fixture tem atraso fixo de 200 ms, e as fontes externas são isoladas na captura. A auditoria preserva screenshots e resultados em `.tools/public-menu-performance`. A validação de RUM, latência de Supabase/Vercel, Safari em aparelho físico, FPS sustentado, regiões e cold starts requer ambientes adicionais.
+
+O CSS específico dos 23 templates continua empacotado com o renderer, para preservar a ordem e o escopo dos seletores. O catálogo mantém o carregamento por viewport dos módulos já adiados. Virtualização de cards, redirecionamento de QR na edge e separação adicional de modais ficaram fora desta entrega. Esses caminhos exigem comparação própria de layout, navegação e rastreamento.
+
+---
+
+## Auditoria histórica de 15/10/2026
+
 Auditoria e implementação em 15/10/2026. Escopo: consumidor em `/m/:slug`, renderer compartilhado com o preview e infraestrutura necessária ao carregamento público. As alterações anteriores de Início e Analytics do painel foram preservadas.
 
 **Classificação:** IMPLEMENTADO = código entregue; VALIDADO = comportamento verificado; MEDIDO = número coletado; RECOMENDADO = próxima etapa; NÃO EXECUTADO = sem evidência ou aplicação neste trabalho. Medições de laboratório não representam produção ou CrUX.

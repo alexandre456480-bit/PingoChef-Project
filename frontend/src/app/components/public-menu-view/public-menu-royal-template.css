@@ -230,7 +230,7 @@
     background: var(--royal-satin);
     box-shadow: var(--royal-rim), var(--royal-shadow);
   }
-  :is(.btn-view-item, .btn-chef-view, .btn-combo-view, .btn-best-seller-view, .ranking-card-arrow) {
+  :is(.btn-view-item, .btn-chef-view, .btn-combo-view, .btn-best-seller-view) {
     background: var(--royal-satin);
     color: var(--text-primary);
     box-shadow: var(--royal-rim);

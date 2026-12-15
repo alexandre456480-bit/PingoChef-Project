@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,6 +8,8 @@ import { AdminApiService } from './admin-api.service';
 
 @Component({
   selector:'app-admin-login',standalone:true,imports:[CommonModule,FormsModule],
+  styleUrl: '../../admin.css',
+  encapsulation: ViewEncapsulation.None,
   template:`
     <main class="admin-login-page">
       <section class="admin-login-intro" aria-label="PingoChef Admin">

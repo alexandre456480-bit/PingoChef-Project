@@ -49,7 +49,7 @@ const config = { host: '127.0.0.1', port, user: 'postgres', password, database: 
 let started = false, pool;
 try {
   await run(binaries.initdb, ['-D', dataDirectory, '-U', 'postgres', `--pwfile=${passwordFile}`,
-    '--auth=scram-sha-256', '--encoding=UTF8', '--locale=C'], { windowsHide: true, timeout: 30000 });
+    '--auth=scram-sha-256', '--encoding=UTF8', '--locale=C', '--no-sync'], { windowsHide: true, timeout: 30000 });
   const processHandle = spawn(binaries.postgres, ['-D', dataDirectory, '-h', '127.0.0.1', '-p', String(port)], { windowsHide: true });
   await new Promise((accept, reject) => {
     const timer = setTimeout(() => reject(new Error('Local PostgreSQL startup timeout')), 30000);

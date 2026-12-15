@@ -30,15 +30,17 @@ describe('PublicMenuService hardening', () => {
 
   it('prevents duplicate likes locally and reconciles with the server count', () => {
     service.menuData.set({ items: [{ id: 'item-1', likesCount: 4 }] } as any);
+    const catalog = service.menuData();
 
     service.likeItem('tenant', 'item-1').subscribe();
-    expect(service.menuData()?.items[0].likesCount).toBe(5);
+    expect(service.likeCount(catalog?.items[0])).toBe(5);
     const req = http.expectOne('/api/v1/public/menu/tenant/like/item-1');
     req.flush({ success: true, data: { itemId: 'item-1', likesCount: 5, created: true } });
 
     service.likeItem('tenant', 'item-1').subscribe();
     http.expectNone('/api/v1/public/menu/tenant/like/item-1');
-    expect(service.menuData()?.items[0].likesCount).toBe(5);
+    expect(service.likeCount(catalog?.items[0])).toBe(5);
+    expect(service.menuData()).toBe(catalog);
   });
 
   it('rolls back the optimistic like when the server rejects it', () => {
@@ -50,6 +52,6 @@ describe('PublicMenuService hardening', () => {
 
     expect(service.isItemLiked('item-2')).toBe(false);
     expect(service.isLikePending('item-2')).toBe(false);
-    expect(service.menuData()?.items[0].likesCount).toBe(8);
+    expect(service.likeCount(service.menuData()?.items[0])).toBe(8);
   });
 });

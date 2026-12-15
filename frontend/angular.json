@@ -47,8 +47,7 @@
             ],
             "styles": [
               "src/styles.css",
-              "src/panel-theme.css",
-              "src/admin.css"
+              "src/panel-theme.css"
             ]
           },
           "configurations": {

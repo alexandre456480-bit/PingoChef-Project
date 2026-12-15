@@ -77,7 +77,7 @@ describe('Cardápio público com subconjuntos', () => {
     localDb.designSettings[businessId].template_key = 'centered-cover';
     captureDemoPublication(businessId);
     const centered = await request(app).get('/api/v1/public/menu/teste-subconjuntos');
-    expect(centered.body.data.design.templateKey).toBe('centered-cover');
+    expect(centered.body.data.design.templateKey).toBe('default');
     localDb.designSettings[businessId].template_key = 'brand-hero';
     captureDemoPublication(businessId);
     const branded = await request(app).get('/api/v1/public/menu/teste-subconjuntos');

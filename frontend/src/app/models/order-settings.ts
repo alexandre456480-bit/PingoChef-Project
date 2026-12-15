@@ -10,7 +10,8 @@ export interface OrderSettings {
   button_text: string;
 }
 export const defaultOrderSettings = (): OrderSettings => ({ enabled: false, channel: 'whatsapp', url: '', button_text: 'Fazer pedido' });
-export const formatOrderMoney = (value: number): string => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const orderMoneyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+export const formatOrderMoney = (value: number): string => orderMoneyFormatter.format(value);
 export const ORDER_CHANNELS: { key: OrderSettings['channel']; label: string }[] = [
   { key: 'whatsapp', label: 'WhatsApp' }, { key: 'ifood', label: 'iFood' },
   { key: 'website', label: 'Site próprio' }, { key: 'delivery', label: 'Sistema de delivery' }, { key: 'other', label: 'Outro link' },

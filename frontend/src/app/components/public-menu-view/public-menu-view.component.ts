@@ -4,25 +4,19 @@ import { SocialMenuComponent } from '../social-menu/social-menu.component';
 import { safeSocialLinks } from '../../models/social-links';
 import { DEFAULT_TEMPLATE_KEY, TemplateConfig, resolveMenuTemplate } from '../../constants/menu-templates';
 import { resolveMenuLayout } from '../../constants/menu-layouts';
-import { Component, Input, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, ViewChild, ChangeDetectionStrategy, computed, effect, signal } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, ViewChild, ChangeDetectionStrategy, NgZone, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { Category, MenuItem, MenuService, Subcategory } from '../../services/menu.service';
-import {
-  DesignService,
-  DesignSettings,
-  AVAILABLE_PALETTES,
-  AVAILABLE_FONT_PAIRS,
-  contrastTextColor,
-  HomeBlock
-} from '../../services/design.service';
+import type { Category, MenuItem, Subcategory } from '../../services/menu.service';
+import type { DesignSettings, HomeBlock } from '../../services/design.service';
+import { AVAILABLE_FONT_PAIRS, contrastTextColor, createDefaultMenuDesign } from '../../models/menu-design';
 import { PublicMenuService, PublicBusiness } from '../../services/public-menu.service';
 import { PublicAnalyticsService } from '../../services/public-analytics.service';
 import { CartService } from '../../services/cart.service';
-import { AuthService } from '../../services/auth.service';
+import { MENU_PREVIEW_CONTEXT } from './menu-preview-context';
 import { findCatalogIcon } from '../../constants/icon-catalog';
 import { ProductMediaGalleryComponent } from '../product-media-gallery/product-media-gallery.component';
-import { MenuRevealDirective } from './menu-reveal.directive';
+import { MenuScrollEndDirective } from './menu-scroll-end.directive';
 import { MenuImageDirective, safeMenuImage } from './menu-image.directive';
 import { MenuFontsService, menuFont, menuFontFamily } from '../../services/menu-fonts.service';
 import { DialogFocusDirective } from '../dialog-focus.directive';
@@ -40,7 +34,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
   selector: 'app-public-menu-view',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, SocialMenuComponent, ProductMediaGalleryComponent, MenuRevealDirective, MenuImageDirective, DialogFocusDirective, MenuHomeIconComponent, CartRecommendationComponent, RouterLink, MenuPrivacyComponent],
+  imports: [CommonModule, SocialMenuComponent, ProductMediaGalleryComponent, MenuScrollEndDirective, MenuImageDirective, DialogFocusDirective, MenuHomeIconComponent, CartRecommendationComponent, RouterLink, MenuPrivacyComponent],
   template: `
     <div
       class="menu-viewport"
@@ -264,10 +258,9 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 <ng-container *ngTemplateOutlet="brandIdentityTemplate"></ng-container>
               }
               <div
-                class="showcase-hero-banner"
-                appMenuReveal
-                (mouseenter)="stopBannerTimer()"
-                (mouseleave)="startBannerTimer()">
+                #heroCarousel class="showcase-hero-banner"
+                (mouseenter)="pauseBannerOnHover(true)"
+                (mouseleave)="pauseBannerOnHover(false)">
                 <div class="hero-carousel-track">
                   @if (currentTemplate.key === 'japanese-izakaya' && currentLayout) {
                     <span class="izakaya-hero-keyline" aria-hidden="true"></span>
@@ -316,7 +309,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                 <div class="intro-description-wrapper">
                   <div
                     class="intro-description-card"
-                    appMenuReveal>
+                   >
 
                     <div class="intro-card-body">
                       @if (introCard.title) {
@@ -353,8 +346,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     <div class="home-side-photo">
                       @if (item.imageUrl) { <img [appMenuImage]="item.imageUrl" [alt]="item.name" /> }
                       @else { <span [style.color]="accentColor" aria-hidden="true">&#9733;</span> }
-                      @if (showLikesCount && (item.likesCount || 0) > 0) {
-                        <ng-container *ngTemplateOutlet="rankingLikes; context: { $implicit: item.likesCount }"></ng-container>
+                      @if (showLikesCount && likeCount(item) > 0) {
+                        <ng-container *ngTemplateOutlet="rankingLikes; context: { $implicit: likeCount(item) }"></ng-container>
                       }
                     </div>
                     <div class="home-side-info">
@@ -397,7 +390,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
                 <!-- BLOCO DE CATEGORIAS -->
                 @else if (block.type === 'categories' && showCategoriesBlock) {
-                  <div class="categories-nav-section" appMenuReveal>
+                  <div class="categories-nav-section">
                     @if (templateKey === 'double-showcase') { <h3 class="double-categories-title">Categorias</h3> }
                     <div class="cat-nav-scroll">
                       <!-- Botão Início com Ícone Personalizado de Bistrô/Fachada Gastronômica -->
@@ -456,7 +449,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
                 <!-- BLOCO DE PROMOÇÕES -->
                 @else if (block.type === 'promotion' && showPromoBlock && promoItems.length > 0) {
-                  <div class="showcase-block promo-block" appMenuReveal>
+                  <div class="showcase-block promo-block">
                     <div class="block-header">
                       <div class="block-title-row">
 
@@ -517,8 +510,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @if (firstBlockImageUrl() && block.id === firstVisibleProductBlockId) {
                       <div class="home-first-block-layout" [attr.data-first-block]="block.type">
                         <div class="home-first-block-products">
-                          <div #sideProducts class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0"
-                            (scroll)="sideProducts.parentElement?.classList.toggle('side-products-at-end', sideProducts.scrollTop + sideProducts.clientHeight >= sideProducts.scrollHeight - 2)">
+                          <div appMenuScrollEnd class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0">
                             <ng-container *ngTemplateOutlet="sideProductCards; context: {$implicit: homeSectionItems(block.type)}"></ng-container>
                           </div>
                           @if (homeSectionItems(block.type).length > 2) {
@@ -537,7 +529,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
                 <!-- BLOCO MAIS CURTIDOS -->
                 @else if (block.type === 'most_liked' && showMostLikedBlock && enableLikes && mostLikedItems.length > 0) {
-                  <div class="showcase-block most-liked-block" appMenuReveal>
+                  <div class="showcase-block most-liked-block">
                     <div class="block-header">
                       <div class="block-title-row">
 
@@ -557,8 +549,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                             } @else {
                               <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" class="ranking-fallback" aria-hidden="true"><path [attr.d]="likeHeartPath" /></svg>
                             }
-                            @if ((item.likesCount || 0) > 0) {
-                              <ng-container *ngTemplateOutlet="rankingLikes; context: { $implicit: item.likesCount }"></ng-container>
+                            @if (likeCount(item); as count) {
+                              <ng-container *ngTemplateOutlet="rankingLikes; context: { $implicit: count }"></ng-container>
                             }
                           </div>
                           <div class="row-info">
@@ -566,9 +558,6 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                             <div class="ranking-card-footer">
                               <span class="row-price" [style.color]="accentColor">
                                 {{ item.showPrice === false ? 'Consulte...' : displayPriceLabel(item) }}
-                              </span>
-                              <span class="ranking-card-arrow" aria-hidden="true">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg>
                               </span>
                             </div>
                           </div>
@@ -580,8 +569,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @if (firstBlockImageUrl() && block.id === firstVisibleProductBlockId) {
                       <div class="home-first-block-layout" [attr.data-first-block]="block.type">
                         <div class="home-first-block-products">
-                          <div #sideProducts class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0"
-                            (scroll)="sideProducts.parentElement?.classList.toggle('side-products-at-end', sideProducts.scrollTop + sideProducts.clientHeight >= sideProducts.scrollHeight - 2)">
+                          <div appMenuScrollEnd class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0">
                             <ng-container *ngTemplateOutlet="sideProductCards; context: {$implicit: homeSectionItems(block.type), showLikesCount: true}"></ng-container>
                           </div>
                           @if (homeSectionItems(block.type).length > 2) {
@@ -600,7 +588,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
                 <!-- BLOCO PRATOS DO CHEF / ESPECIALIDADES -->
                 @else if (block.type === 'featured_product' && showFeaturedBlock && featuredItems.length > 0) {
-                  <div class="showcase-block featured-chef-block" appMenuReveal>
+                  <div class="showcase-block featured-chef-block">
                     <div class="block-header">
                       <div class="block-title-row">
 
@@ -648,8 +636,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @if (firstBlockImageUrl() && block.id === firstVisibleProductBlockId) {
                       <div class="home-first-block-layout" [attr.data-first-block]="block.type">
                         <div class="home-first-block-products">
-                          <div #sideProducts class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0"
-                            (scroll)="sideProducts.parentElement?.classList.toggle('side-products-at-end', sideProducts.scrollTop + sideProducts.clientHeight >= sideProducts.scrollHeight - 2)">
+                          <div appMenuScrollEnd class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0">
                             <ng-container *ngTemplateOutlet="sideProductCards; context: {$implicit: homeSectionItems(block.type)}"></ng-container>
                           </div>
                           @if (homeSectionItems(block.type).length > 2) {
@@ -668,7 +655,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
                 <!-- BLOCO COMBOS ESPECIAIS -->
                 @else if (block.type === 'combo' && showCombosBlock && comboItems.length > 0) {
-                  <div class="showcase-block combos-block" appMenuReveal>
+                  <div class="showcase-block combos-block">
                     <div class="block-header">
                       <div class="block-title-row">
 
@@ -743,8 +730,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @if (firstBlockImageUrl() && block.id === firstVisibleProductBlockId) {
                       <div class="home-first-block-layout" [attr.data-first-block]="block.type">
                         <div class="home-first-block-products">
-                          <div #sideProducts class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0"
-                            (scroll)="sideProducts.parentElement?.classList.toggle('side-products-at-end', sideProducts.scrollTop + sideProducts.clientHeight >= sideProducts.scrollHeight - 2)">
+                          <div appMenuScrollEnd class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0">
                             <ng-container *ngTemplateOutlet="sideProductCards; context: {$implicit: homeSectionItems(block.type)}"></ng-container>
                           </div>
                           @if (homeSectionItems(block.type).length > 2) {
@@ -763,7 +749,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
                 <!-- BLOCO MAIS VENDIDOS -->
                 @else if (block.type === 'best_seller' && showBestSellersBlock && bestSellerItems.length > 0) {
-                  <div class="showcase-block best-sellers-block" appMenuReveal>
+                  <div class="showcase-block best-sellers-block">
                     <div class="block-header">
                       <div class="block-title-row">
 
@@ -826,8 +812,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @if (firstBlockImageUrl() && block.id === firstVisibleProductBlockId) {
                       <div class="home-first-block-layout" [attr.data-first-block]="block.type">
                         <div class="home-first-block-products">
-                          <div #sideProducts class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0"
-                            (scroll)="sideProducts.parentElement?.classList.toggle('side-products-at-end', sideProducts.scrollTop + sideProducts.clientHeight >= sideProducts.scrollHeight - 2)">
+                          <div appMenuScrollEnd class="home-first-block-content" role="region" aria-label="Produtos em destaque" tabindex="0">
                             <ng-container *ngTemplateOutlet="sideProductCards; context: {$implicit: homeSectionItems(block.type)}"></ng-container>
                           </div>
                           @if (homeSectionItems(block.type).length > 2) {
@@ -927,7 +912,6 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                       <div class="subcategory-group">
                         <div
                           class="subcategory-header-collapsible"
-                          appMenuReveal
                           (click)="toggleSubcategory(sub.id)"
                           (keydown.enter)="toggleSubcategory(sub.id)"
                           (keydown.space)="$event.preventDefault(); toggleSubcategory(sub.id)"
@@ -951,7 +935,6 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                             @for (item of getItemsBySubcategory(sub.id); track item.id; let idx = $index) {
                               <div
                                 class="product-item-card"
-                                appMenuReveal
                                 [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor"
                                 [style.--card-idx]="idx"
                                 (click)="openProductDetail(item)">
@@ -987,8 +970,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                                       <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="isLiked(item.id) ? '#E11D48' : 'none'" stroke="currentColor" stroke-width="2">
                                         <path [attr.d]="likeHeartPath"/>
                                       </svg>
-                                      @if ((item.likesCount || 0) > 0) {
-                                        <span class="like-counter-val">{{ item.likesCount }}</span>
+                                      @if (likeCount(item); as count) {
+                                        <span class="like-counter-val">{{ count }}</span>
                                       }
                                     </button>
                                   }
@@ -1032,7 +1015,6 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     <div class="subcategory-group">
                       <div
                         class="subcategory-header-collapsible"
-                        appMenuReveal
                         (click)="toggleSubcategory('__other__')"
                         (keydown.enter)="toggleSubcategory('__other__')"
                         (keydown.space)="$event.preventDefault(); toggleSubcategory('__other__')"
@@ -1056,7 +1038,6 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                           @for (item of getItemsWithoutSubcategory(); track item.id; let idx = $index) {
                             <div
                               class="product-item-card"
-                              appMenuReveal
                               [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor"
                               [style.--card-idx]="idx"
                               (click)="openProductDetail(item)">
@@ -1091,8 +1072,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                                     <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="isLiked(item.id) ? '#E11D48' : 'none'" stroke="currentColor" stroke-width="2">
                                       <path [attr.d]="likeHeartPath"/>
                                     </svg>
-                                    @if ((item.likesCount || 0) > 0) {
-                                      <span class="like-counter-val">{{ item.likesCount }}</span>
+                                    @if (likeCount(item); as count) {
+                                      <span class="like-counter-val">{{ count }}</span>
                                     }
                                   </button>
                                 }
@@ -1136,7 +1117,6 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     @for (item of displayItems; track item.id; let idx = $index) {
                       <div
                         class="product-item-card"
-                        appMenuReveal
                         [style.background]="currentTemplate.key === 'liquid-glass' ? null : surfaceColor"
                         [style.--card-idx]="idx"
                         (click)="openProductDetail(item)">
@@ -1172,8 +1152,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                               <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="isLiked(item.id) ? '#E11D48' : 'none'" stroke="currentColor" stroke-width="2">
                                 <path [attr.d]="likeHeartPath"/>
                               </svg>
-                              @if ((item.likesCount || 0) > 0) {
-                                <span class="like-counter-val">{{ item.likesCount }}</span>
+                              @if (likeCount(item); as count) {
+                                <span class="like-counter-val">{{ count }}</span>
                               }
                             </button>
                           }
@@ -1550,7 +1530,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
     }
 
     .welcome-cover, .hero-slide-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-    img[appMenuImage] { transition:opacity 180ms ease; background:color-mix(in srgb,var(--surface-color) 80%,#8a8075 20%); }
+    img[appMenuImage] { background:color-mix(in srgb,var(--surface-color) 80%,#8a8075 20%); }
+    img[appMenuImage]:not([loading='lazy']) { transition:opacity 180ms ease; }
     .menu-image-loading { opacity:0; }
     .menu-image-ready, .menu-image-priority { opacity:1; }
     .menu-image-priority { transition:none !important; }
@@ -1570,11 +1551,9 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
     .module-skeleton .featured-chef-card { min-height:224px; }
     .module-skeleton .combo-card { min-height:276px; }
     .module-skeleton .best-seller-card { min-height:195px; }
-    .skeleton-photo,.skeleton-copy { background:color-mix(in srgb,var(--surface-color) 80%,var(--text-secondary) 20%); animation:moduleBreathe 1.8s ease-in-out infinite alternate; }
+    .skeleton-photo,.skeleton-copy { background:color-mix(in srgb,var(--surface-color) 80%,var(--text-secondary) 20%); }
     .skeleton-copy { display:block; height:14px; border-radius:5px; margin:4px 0; width:88%; }
     .skeleton-copy.short { width:65%; }
-    @keyframes moduleBreathe { from{opacity:.45}to{opacity:.8} }
-    @media(prefers-reduced-motion:reduce) { .skeleton-photo,.skeleton-copy{animation:none} }
     .search-input { min-height:44px; font-size:16px; }
     button:active { transform:scale(.98); }
     .showcase-scrollable { scroll-padding-top:74px; padding-bottom:max(32px,env(safe-area-inset-bottom)); }
@@ -1798,22 +1777,6 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
     }
     .showcase-scrollable::-webkit-scrollbar { display: none; }
 
-    /* Cada seção se abre como uma página; só transform e opacity são animados. */
-    .menu-reveal-pending {
-      opacity: 0;
-      transform: translate3d(0, 14px, 0) rotate(-0.7deg);
-    }
-    .menu-reveal-visible {
-      animation: menuPageReveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-    }
-
-    .items-grid > .menu-reveal-visible:nth-child(4n + 2) { animation-delay: 45ms; }
-    .items-grid > .menu-reveal-visible:nth-child(4n + 3) { animation-delay: 90ms; }
-    .items-grid > .menu-reveal-visible:nth-child(4n + 4) { animation-delay: 135ms; }
-    @keyframes menuPageReveal {
-      from { opacity: 0; transform: translate3d(0, 14px, 0) rotate(-0.7deg); }
-      to { opacity: 1; transform: none; }
-    }
     .catalog-section.category-enter {
       animation: categoryPageIn 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
     }
@@ -2153,16 +2116,11 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
     }
 
     /* Liked ranking */
-    .liked-ranking-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
-      gap: 12px;
-      padding: 4px;
-    }
     .ranking-item-row {
       display: flex;
       flex-direction: column;
       min-width: 0;
+      scroll-snap-align: start;
       overflow: hidden;
       border-radius: var(--template-item-radius, 16px);
       border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
@@ -2216,26 +2174,13 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
     }
     .ranking-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .row-price { font-size: .82rem; font-weight: 800; overflow-wrap: anywhere; }
-    .ranking-card-arrow {
-      display: grid;
-      place-items: center;
-      flex: 0 0 28px;
-      height: 28px;
-      border-radius: var(--template-button-radius, 8px);
-      background: color-mix(in srgb, var(--accent-color) 14%, var(--surface-color));
-      color: var(--text-primary);
-    }
-    .ranking-item-row:is(:hover, :focus-within) .ranking-card-arrow {
-      background: var(--accent-color);
-      color: var(--on-accent);
-    }
-    .menu-viewport[data-menu-theme="pixel"] :is(.ranking-likes, .ranking-card-arrow) { border-radius: 0; }
+    .menu-viewport[data-menu-theme="pixel"] .ranking-likes { border-radius: 0; }
 
     /* Featured Chef Specials Block */
     .featured-chef-block {
       margin-top: 4px;
     }
-    .featured-chef-grid {
+    :is(.featured-chef-grid, .best-sellers-grid, .liked-ranking-list) {
       display: grid;
       grid-template-columns: none;
       grid-auto-flow: column;
@@ -2247,7 +2192,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
       padding: 4px 2px 12px;
       gap: 12px;
     }
-    .featured-chef-grid::-webkit-scrollbar { display: none; }
+    :is(.featured-chef-grid, .best-sellers-grid, .liked-ranking-list)::-webkit-scrollbar { display: none; }
     .featured-chef-card {
       min-width: 0;
       scroll-snap-align: start;
@@ -2424,18 +2369,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
       margin-top: 4px;
     }
     .best-sellers-grid {
-      display: grid;
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(130px, calc((100% - 12px) / 2));
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x proximity;
-      scrollbar-width: none;
-      padding: 4px 2px 12px;
       gap: 10px;
     }
-    .best-sellers-grid::-webkit-scrollbar { display: none; }
     .best-seller-card {
       scroll-snap-align: start;
       border-radius: 14px;
@@ -3286,7 +3221,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
         animation: none !important;
         transition: none !important;
       }
-      .menu-reveal-pending, .menu-reveal-visible, .catalog-section.category-enter {
+      .catalog-section.category-enter {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
@@ -3301,10 +3236,37 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   @ViewChild('menuShell') private menuShell?: ElementRef<HTMLElement>;
   @ViewChild('showcaseScroller') private showcaseScroller?: ElementRef<HTMLElement>;
   @ViewChild('catalogSection') private catalogSection?: ElementRef<HTMLElement>;
+  @ViewChild('heroCarousel') set heroCarousel(element: ElementRef<HTMLElement> | undefined) {
+    this.bannerObserver?.disconnect();
+    this.bannerObserver = undefined;
+    this.bannerHovered = false;
+    this.bannerVisible = false;
+    this.stopBannerTimer();
+    if (!element) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      this.bannerVisible = true;
+      this.startBannerTimer();
+      return;
+    }
+    this.zone.runOutsideAngular(() => {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (this.bannerObserver !== observer) return;
+        this.bannerVisible = entry.isIntersecting;
+        this.startBannerTimer();
+      });
+      this.bannerObserver = observer;
+      observer.observe(element.nativeElement);
+    });
+  }
   /** Se for true, consome os signals em tempo real do painel (DesignService, MenuService, AuthService) */
   private previewMode = signal(false);
+  private readonly previewContext = inject(MENU_PREVIEW_CONTEXT, { optional: true });
+  private readonly defaultDesign = createDefaultMenuDesign();
   @Input() set isPhonePreview(value: boolean) { this.previewMode.set(value); }
-  get isPhonePreview(): boolean { return this.previewMode(); }
+  get isPhonePreview(): boolean { return !!this.previewContext && this.previewMode(); }
+  private get designService() { return this.previewContext!.design; }
+  private get menuService() { return this.previewContext!.menu; }
+  private get authService() { return this.previewContext!.auth; }
 
   /** Se for false (rota pública), recebe os dados carregados da API */
   @Input() publicSlug: string | null = null;
@@ -3337,8 +3299,17 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
 
   // Carousel state
   activeBannerIndex = 0;
-  private bannerTimer: any = null;
-  private previewSyncTimer: any = null;
+  private bannerTimer: ReturnType<typeof setInterval> | null = null;
+  private bannerObserver?: IntersectionObserver;
+  private bannerVisible = false;
+  private bannerHovered = false;
+  private bannerMotion?: MediaQueryList;
+  private previewSyncTimer?: ReturnType<typeof setInterval>;
+  private readonly updateBannerTimer = () => this.startBannerTimer();
+  private readonly restartOnBannerChange = effect(() => {
+    this.heroBanners.length;
+    untracked(this.updateBannerTimer);
+  });
   private lastSyncedPreviewCat: string | null = null;
 
   // Subcategories Accordion State
@@ -3392,13 +3363,26 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   }
   private readonly searchIndex = computed(() => new Map(this.items.map(item =>
     [item.id, normalizeMenuSearch(item.name + ' ' + (item.description || ''))])));
+  private readonly sortedItems = computed(() =>
+    [...this.items].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)));
+  private readonly itemsByCategory = computed(() => {
+    const categories = new Map<string, MenuItem[]>();
+    for (const item of this.sortedItems()) {
+      const items = categories.get(item.categoryId);
+      if (items) items.push(item);
+      else categories.set(item.categoryId, [item]);
+    }
+    return categories;
+  });
   private readonly visibleItems = computed(() => {
-    const query = normalizeMenuSearch(this.searchFilter), category = this.activeCatId;
-    const index = this.searchIndex();
-    return this.items.filter(item => query
-      ? index.get(item.id)?.includes(query)
-      : !category || item.categoryId === category)
-      .sort((a,b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+    const query = normalizeMenuSearch(this.searchFilter);
+    const items = this.sortedItems();
+    if (query) {
+      const index = this.searchIndex();
+      return items.filter(item => index.get(item.id)?.includes(query));
+    }
+    const category = this.activeCatId;
+    return category ? this.itemsByCategory().get(category) ?? [] : items;
   });
   private readonly groupedItems = computed(() => {
     const subcategories = this.activeCatId ? this.subcategories.filter(sub => sub.categoryId === this.activeCatId)
@@ -3414,16 +3398,18 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   });
   private readonly highlights = computed(() => {
     const items = this.items;
-    const explicit = items.filter(item => item.highlightType === 'most_liked');
-    const organic = items.filter(item => item.highlightType !== 'most_liked' && (item.likesCount || 0) > 0)
-      .sort((a,b) => (b.likesCount || 0) - (a.likesCount || 0));
     return {
       promotion: items.filter(item => item.highlightType === 'promotion' || (item.promotionalPrice && item.promotionalPrice < item.price)),
-      liked: [...explicit, ...organic].slice(0,4),
       featured: items.filter(item => item.highlightType === 'chef' || (item.isHighlighted && (!item.highlightType || item.highlightType === 'none'))),
       combo: items.filter(item => item.highlightType === 'combo'),
       bestseller: items.filter(item => item.highlightType === 'best_seller'),
     };
+  });
+  private readonly rankedLikes = computed(() => {
+    const explicit = this.items.filter(item => item.highlightType === 'most_liked');
+    const organic = this.items.filter(item => item.highlightType !== 'most_liked' && this.likeCount(item) > 0)
+      .sort((a, b) => this.likeCount(b) - this.likeCount(a));
+    return [...explicit, ...organic].slice(0, 4);
   });
 
   toggleSubcategory(subcategoryId: string): void {
@@ -3439,15 +3425,13 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private designService: DesignService,
-    private menuService: MenuService,
-    private authService: AuthService,
     private publicMenuService: PublicMenuService,
     public cartService: CartService,
     private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef,
     private analytics: PublicAnalyticsService,
-    private fonts: MenuFontsService
+    private fonts: MenuFontsService,
+    private zone: NgZone
   ) {
     effect(() => {
       const design = this.isPhonePreview ? this.designService.draft() : this.publicMenuService.menuData()?.design;
@@ -3474,39 +3458,46 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     if (this.publicSlug) {
       this.cartService.setSlug(this.publicSlug);
     }
-    this.startBannerTimer();
-
-    // Sincronização em tempo real da categoria no preview do celular com o editor
+    this.bannerMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    this.zone.runOutsideAngular(() => {
+      document.addEventListener('visibilitychange', this.updateBannerTimer);
+      this.bannerMotion?.addEventListener?.('change', this.updateBannerTimer);
+    });
     if (this.isPhonePreview) {
       this.previewSyncTimer = setInterval(() => {
-        const pCat = this.designService.previewCategory();
-        if (pCat !== this.lastSyncedPreviewCat) {
-          this.lastSyncedPreviewCat = pCat;
-          this.activeCatId = pCat;
-          this.activeBannerIndex = 0;
-          this.startBannerTimer();
-          this.cdr.markForCheck();
-        }
+        const category = this.designService.previewCategory();
+        if (category === this.lastSyncedPreviewCat) return;
+        this.lastSyncedPreviewCat = category;
+        this.activeCatId = category;
+        this.activeBannerIndex = 0;
+        this.startBannerTimer();
+        this.cdr.markForCheck();
       }, 80);
     }
   }
 
   ngOnDestroy(): void {
     this.stopBannerTimer();
+    this.bannerObserver?.disconnect();
+    this.bannerObserver = undefined;
+    document.removeEventListener('visibilitychange', this.updateBannerTimer);
+    this.bannerMotion?.removeEventListener?.('change', this.updateBannerTimer);
+    clearInterval(this.previewSyncTimer);
     if (this.categoryFrame) cancelAnimationFrame(this.categoryFrame);
     this.openingTimers.forEach(clearTimeout);
-    if (this.previewSyncTimer) {
-      clearInterval(this.previewSyncTimer);
-      this.previewSyncTimer = null;
-    }
   }
 
   startBannerTimer(): void {
     this.stopBannerTimer();
-    if (this.viewState === 'welcome' || this.heroBanners.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    this.bannerTimer = setInterval(() => {
-      this.nextBanner();
-    }, 6000); // 6 segundos para cada slide da hero section
+    if (this.viewState === 'welcome' || !this.bannerVisible || this.bannerHovered ||
+        document.hidden || this.bannerMotion?.matches || this.heroBanners.length < 2) return;
+    this.bannerTimer = this.zone.runOutsideAngular(() =>
+      setInterval(() => this.zone.run(() => this.nextBanner()), 6000));
+  }
+
+  pauseBannerOnHover(paused: boolean): void {
+    this.bannerHovered = paused;
+    this.startBannerTimer();
   }
 
   stopBannerTimer(): void {
@@ -3519,7 +3510,7 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   nextBanner(): void {
     const count = this.heroBanners.length;
     if (count > 1) {
-      this.activeBannerIndex = (this.activeBannerIndex + 1) % count;
+      this.activeBannerIndex = (this.currentBannerIndex + 1) % count;
       this.cdr.markForCheck();
     } else {
       this.activeBannerIndex = 0;
@@ -3539,7 +3530,8 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
 
   // ── COMPUTED DATA DEPENDING ON MODE ──
 
-  get business(): Partial<PublicBusiness> {
+  get business(): Partial<PublicBusiness> { return this.businessData(); }
+  private readonly businessData = computed<Partial<PublicBusiness>>(() => {
     if (this.isPhonePreview) {
       const b = this.authService.currentBusiness();
       return {
@@ -3567,7 +3559,7 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
       welcomeBgImage: '',
       welcomeBgColor: '#0F0F12'
     };
-  }
+  });
 
   get businessName(): string {
     return this.business.name || 'Cardápio Digital';
@@ -3620,7 +3612,6 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     return designData?.categoryHeroConfigs ||
            (designData?.customConfig as any)?.category_hero_configs ||
            (designData?.customConfig as any)?.categoryHeroConfigs ||
-           this.designService.draft().categoryHeroConfigs ||
            {};
   }
 
@@ -3681,7 +3672,8 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     return false;
   }
 
-  get heroBanners(): string[] {
+  get heroBanners(): string[] { return this.activeHeroBanners(); }
+  private readonly activeHeroBanners = computed(() => {
     if (this.activeCatId) {
       const catConfig = this.getCategoryHeroConfig(this.activeCatId);
       // Se a categoria tem banners próprios cadastrados e habilitados, exibe os banners dela
@@ -3700,15 +3692,10 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
       return banners;
     }
     return this.coverImageUrl ? [this.coverImageUrl] : [];
-  }
+  });
 
   get currentBannerIndex(): number {
-    const len = this.heroBanners.length;
-    if (len <= 0) return 0;
-    if (this.activeBannerIndex >= len) {
-      this.activeBannerIndex = 0;
-    }
-    return this.activeBannerIndex;
+    return this.activeBannerIndex < this.heroBanners.length ? this.activeBannerIndex : 0;
   }
 
   sanitizeBannerUrl(url: string | null | undefined): string {
@@ -3754,7 +3741,7 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     if (this.isPhonePreview) {
       return this.designService.draft();
     }
-    return this.publicMenuService.menuData()?.design || this.designService.draft();
+    return this.publicMenuService.menuData()?.design || this.defaultDesign;
   }
 
   get visualTemplate(): TemplateConfig {
@@ -3773,13 +3760,12 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
       : 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
   }
 
-  get currentTemplate(): TemplateConfig {
-    return resolveMenuTemplate(this.design);
-  }
+  private readonly activeTemplate = computed(() => resolveMenuTemplate(this.design));
+  get currentTemplate(): TemplateConfig { return this.activeTemplate(); }
 
-  get currentLayout() {
-    return resolveMenuLayout(this.currentTemplate, this.design.customConfig?.['layout_style']);
-  }
+  private readonly activeLayout = computed(() =>
+    resolveMenuLayout(this.currentTemplate, this.design.customConfig?.['layout_style']));
+  get currentLayout() { return this.activeLayout(); }
 
   get structuralTemplate(): TemplateConfig {
     return this.currentLayout ?? this.currentTemplate;
@@ -3944,7 +3930,7 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     if (cfg?.enable_likes !== undefined) {
       return cfg.enable_likes === true || cfg.enable_likes === 'true';
     }
-    return this.designService.enableLikes();
+    return true;
   }
 
   private readonly orderConfiguration = computed(() => safeOrderSettings(this.isPhonePreview
@@ -3968,14 +3954,18 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     if (cfg?.enable_cart !== undefined) {
       return cfg.enable_cart === true || cfg.enable_cart === 'true';
     }
-    return this.designService.enableCart();
+    return true;
   }
 
   // ── FILTERED DATA ──
 
   get promoItems(): MenuItem[] { return this.highlights().promotion; }
 
-  get mostLikedItems(): MenuItem[] { return this.highlights().liked; }
+  get mostLikedItems(): MenuItem[] { return this.rankedLikes(); }
+
+  likeCount(item: MenuItem): number {
+    return this.isPhonePreview ? item.likesCount ?? 0 : this.publicMenuService.likeCount(item);
+  }
 
   get featuredItems(): MenuItem[] { return this.highlights().featured; }
 
@@ -4106,7 +4096,10 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   }
 
   get selectedProductLikesCount(): number {
-    return this.items.find(item => item.id === this.selectedProduct?.id)?.likesCount ?? this.selectedProduct?.likesCount ?? 0;
+    if (!this.selectedProduct) return 0;
+    return this.likeCount(this.isPhonePreview
+      ? this.items.find(item => item.id === this.selectedProduct?.id) ?? this.selectedProduct
+      : this.selectedProduct);
   }
 
   onLikeClick(event: Event, itemId: string): void {

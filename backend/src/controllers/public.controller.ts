@@ -157,7 +157,13 @@ export const getPublicMenuController = async (req: Request, res: Response, next:
       && design.custom_config?.enable_cart !== false;
     const productRecommendations = cartRecommendationsEnabled
       ? publicProductRecommendations(menu.recommendations, items, categories) : [];
-    const templateKey = await publicTemplateKey(business.id, design.template_key);
+    const [templateKey, showBranding] = await Promise.all([
+      publicTemplateKey(business.id, design.template_key, menu.allow_paid_template),
+      typeof menu.remove_branding === 'boolean' ? !menu.remove_branding : showPingoChefBranding(business.id)
+    ]);
+    const coverImage = publicImage(business.cover_image_url);
+    const welcomeImage = business.welcome_bg_image === business.cover_image_url
+      ? coverImage : publicImage(business.welcome_bg_image);
     return res.status(200).json({
       success: true,
       data: {
@@ -166,9 +172,9 @@ export const getPublicMenuController = async (req: Request, res: Response, next:
           slug: business.slug,
           description: business.description || '',
           logoUrl: publicImage(business.logo_url) || '',
-          coverImageUrl: publicImage(business.cover_image_url) || publicImage(business.welcome_bg_image) || '',
+          coverImageUrl: coverImage || welcomeImage || '',
           welcomeBgType: business.welcome_bg_type || 'image',
-          welcomeBgImage: publicImage(business.welcome_bg_image) || publicImage(business.cover_image_url) || '',
+          welcomeBgImage: welcomeImage || coverImage || '',
           welcomeBgColor: business.welcome_bg_color || '#0F0F12',
           welcomeBgAccentColor: business.welcome_bg_accent_color || null,
           phone: business.phone || null,
@@ -192,7 +198,7 @@ export const getPublicMenuController = async (req: Request, res: Response, next:
         categories: categories.map(category => ({...category, imageUrl: publicImage(category.imageUrl)})),
         subcategories,
         cartRecommendationsEnabled,
-        showPingoChefBranding: await showPingoChefBranding(business.id),
+        showPingoChefBranding: showBranding,
         productRecommendations,
         items: items.map(item => ({...item, imageUrl: publicImage(item.imageUrl)}))
       }

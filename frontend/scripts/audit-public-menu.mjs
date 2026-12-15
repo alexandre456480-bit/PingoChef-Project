@@ -14,9 +14,13 @@ const root = resolve(process.argv.includes('--dir') ? arg('--dir') : 'dist/front
 const out = resolve('../.tools/public-menu-performance');
 const onlyServe = process.argv.includes('--serve');
 const repeats = Number(process.argv.includes('--repeats') ? arg('--repeats') : '3');
+const templates = process.argv.includes('--templates') ? arg('--templates').split(',') : ['modern', 'minimal'];
+const productCount = Number(process.argv.includes('--products') ? arg('--products') : 60);
+const visual = process.argv.includes('--visual');
 const image = await readFile(resolve('public/logo_img.webp'));
 const publicRoot = resolve('public');
-export function fixture(template = 'modern', origin = '') {
+export function fixture(template = 'modern', origin = '', count = 60, layout = '') {
+  const asset = name => `${origin}/__audit/${visual ? 'visual-fixture' : name}.webp`;
   return {
     success: true,
     data: {
@@ -24,16 +28,16 @@ export function fixture(template = 'modern', origin = '') {
         name: 'Bistrô Aurora',
         slug: 'audit',
         description: 'Sabores preparados na hora.',
-        logoUrl: `${origin}/__audit/logo.webp`,
-        coverImageUrl: `${origin}/__audit/cover.webp`,
+        logoUrl: asset('logo'),
+        coverImageUrl: asset('cover'),
         welcomeBgType: 'image',
-        welcomeBgImage: `${origin}/__audit/cover.webp`,
+        welcomeBgImage: asset('cover'),
       },
       design: {
         templateKey: template,
         fontHeading: template === 'minimal' ? 'Playfair Display' : 'Outfit',
         fontBody: 'Inter',
-        heroBanners: [`${origin}/__audit/cover.webp`, `${origin}/__audit/cover-2.webp`],
+        heroBanners: [asset('cover'), asset('cover-2')],
         palette: {
           colors: {
             primary: '#672138',
@@ -54,7 +58,11 @@ export function fixture(template = 'modern', origin = '') {
           'combo',
           'best_seller',
         ].map((type, position) => ({ id: type, type, enabled: true, position })),
-        customConfig: { enable_likes: true, enable_cart: false, intro_card: { enabled: false } },
+        customConfig: {
+          enable_likes: true, enable_cart: visual,
+          ...(layout ? { layout_style: layout } : {}),
+          intro_card: { enabled: false }
+        },
       },
       categories: Array.from({ length: 6 }, (_, i) => ({
         id: `cat-${i}`,
@@ -64,14 +72,14 @@ export function fixture(template = 'modern', origin = '') {
         iconType: 'none',
       })),
       subcategories: [],
-      items: Array.from({ length: 60 }, (_, i) => ({
+      items: Array.from({ length: count }, (_, i) => ({
         id: `item-${i}`,
         categoryId: `cat-${i % 6}`,
         name: i ? `Prato artesanal ${i}` : 'Açaí da casa',
         description: 'Ingredientes frescos, preparados na hora para você.',
         price: 29.9,
         promotionalPrice: i % 5 === 0 ? 24.9 : null,
-        imageUrl: `${origin}/__audit/product-${i}.webp`,
+        imageUrl: asset(`product-${i}`),
         isAvailable: true,
         isHighlighted: true,
         highlightType: ['promotion', 'chef', 'combo', 'best_seller', 'most_liked'][i % 5],
@@ -99,13 +107,17 @@ const mime = {
   '.css': 'text/css',
   '.html': 'text/html',
   '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.avif': 'image/avif',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
-    const template = /audit-minimal/.test(req.headers.referer || '') ? 'minimal' : 'modern';
     if (url.pathname.startsWith('/api/')) {
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'application/json');
@@ -119,8 +131,8 @@ const server = createServer(async (req, res) => {
         return;
       }
       await new Promise((r) => setTimeout(r, 200));
-      const templateKey = url.pathname.includes('minimal') ? 'minimal' : template;
-      res.end(JSON.stringify(fixture(templateKey, `http://127.0.0.1:${server.address().port}`)));
+      const [templateKey = 'default', layout] = url.pathname.split('/').at(-1).replace(/^audit-/, '').split('--');
+      res.end(JSON.stringify(fixture(templateKey, `http://127.0.0.1:${server.address().port}`, productCount, layout)));
       return;
     }
     let bytes, extension;
@@ -139,7 +151,8 @@ const server = createServer(async (req, res) => {
       extension = extname(path);
     }
     res.setHeader('Content-Type', mime[extension] || 'application/octet-stream');
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', visual && url.pathname === '/__audit/visual-fixture.webp'
+      ? 'public, max-age=600' : 'no-store');
     if (
       req.headers['accept-encoding']?.includes('gzip') &&
       ['.js', '.css', '.html'].includes(extension)
@@ -153,10 +166,19 @@ const server = createServer(async (req, res) => {
     res.end();
   }
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const port = process.argv.includes('--port') ? Number(arg('--port')) : 0;
+await new Promise((r, reject) => {
+  server.once('error', reject);
+  server.listen(port, '127.0.0.1', r);
+});
 const base = `http://127.0.0.1:${server.address().port}`;
 console.log(JSON.stringify({ event: 'lab_server', base, root, phase }));
 if (onlyServe) await new Promise(() => {});
+else if (visual) {
+  const { auditPublicMenuVisuals } = await import('./audit-public-menu-visual.mjs');
+  try { await auditPublicMenuVisuals(chromium, base, out, phase); }
+  finally { server.close(); }
+}
 else if (process.argv.includes('--lighthouse')) {
   const { launch } = await import(
     pathToFileURL(
@@ -167,7 +189,7 @@ else if (process.argv.includes('--lighthouse')) {
     pathToFileURL(resolve('../.tools/public-audit-tools/node_modules/lighthouse/core/index.js'))
   );
   await mkdir(out, { recursive: true });
-  for (const template of ['modern', 'minimal']) {
+  for (const template of templates) {
     const chrome = await launch({
       chromePath: chromium.executablePath(),
       chromeFlags: ['--headless', '--no-sandbox'],
@@ -229,7 +251,7 @@ else if (process.argv.includes('--lighthouse')) {
     slow4g: { latency: 200, downloadThroughput: 200_000, uploadThroughput: 93_750 },
   };
   const cases = [];
-  for (const template of ['modern', 'minimal']) {
+  for (const template of templates) {
     for (const network of Object.keys(profiles))
       for (let run = 0; run < repeats; run++)
         cases.push({ template, network, width: 390, height: 844, run });
@@ -312,6 +334,7 @@ else if (process.argv.includes('--lighthouse')) {
     }
     const enterStart = await page.evaluate(() => performance.now());
     await page.locator('.btn-enter-menu').click();
+    await page.locator('.entry-transition-layer').waitFor({ state: 'detached' });
     await page.waitForFunction(
       () =>
         document
@@ -340,10 +363,11 @@ else if (process.argv.includes('--lighthouse')) {
     await page
       .locator('.product-item-card')
       .first()
-      .getByRole('button', { name: 'Ver', exact: true })
+      .getByRole('button', { name: /^Ver detalhes de / })
       .click();
     await page.locator('.product-modal-sheet').waitFor({ state: 'visible' });
     const detailMs = await page.evaluate((start) => performance.now() - start, productStart);
+    const { usedSize: heapBytes } = await cdp.send('Runtime.getHeapUsage');
     const stages = await page.evaluate(() => window.__stages);
     if (process.argv.includes('--diagnose'))
       await writeFile(
@@ -367,10 +391,12 @@ else if (process.argv.includes('--lighthouse')) {
       stages,
       menuEntryMs: Math.round(menuVisible - enterStart),
       detailMs: Math.round(detailMs),
+      heapBytes,
       initialRequests: initial.length,
       initialTransferBytes: initial.reduce((n, r) => n + r.bytes, 0),
       initialImageBytes: initial.filter((r) => r.type === 'Image').reduce((n, r) => n + r.bytes, 0),
-      menuPayloadBytes: Buffer.byteLength(JSON.stringify(fixture(scenario.template, base))),
+      menuPayloadBytes: Buffer.byteLength(JSON.stringify(fixture(scenario.template, base, productCount))),
+      products: productCount,
       requests,
       failures,
     };

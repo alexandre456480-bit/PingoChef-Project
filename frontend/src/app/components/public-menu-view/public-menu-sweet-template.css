@@ -255,7 +255,7 @@
     box-shadow: var(--sweet-rim), var(--sweet-shadow);
   }
   :is(.btn-view-item, .btn-chef-view, .btn-combo-view, .btn-best-seller-view,
-      .ranking-card-arrow, .home-side-like, .item-like-btn) {
+      .home-side-like, .item-like-btn) {
     color: var(--text-primary);
     border-color: var(--sweet-edge);
     background-color: var(--sweet-tint);

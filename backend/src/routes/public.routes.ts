@@ -8,6 +8,8 @@ import { z } from 'zod';
 import { ownerError } from '../services/owner-session.service';
 import { collectPublicVitals } from '../controllers/public-vitals.controller';
 import { publicPrivacy } from '../controllers/public-privacy.controller';
+import { MENU_IMAGE_HASH } from '../constants/menu-images';
+import { readMenuImage } from '../services/public-menu-images';
 
 const router = Router();
 // Eligibility and denial responses must never be retained by an intermediary.
@@ -51,6 +53,17 @@ const likeLimiter = rateLimit({
 
 // Endpoints abertos sem autenticação para o cardápio público do cliente final
 router.get('/menu/:slug', getPublicMenuController as any);
+router.get('/menu/:slug/images/:asset/:width.webp', (req, res, next) => {
+  const { slug, asset, width } = req.params;
+  const pixels = Number(width);
+  if (!/^[a-z0-9-]{1,100}$/.test(slug) || !MENU_IMAGE_HASH.test(asset) ||
+      !/^\d{1,4}$/.test(width) || pixels < 1 || pixels > 1280 || Object.keys(req.query).length) {
+    return res.sendStatus(404);
+  }
+  void readMenuImage(slug, asset, pixels).then(bytes =>
+    bytes ? res.type('image/webp').send(bytes) : res.sendStatus(404)
+  ).catch(() => next(ownerError(503, 'PUBLIC_MENU_IMAGE_UNAVAILABLE')));
+});
 router.all('/menu/:slug/privacy', rateLimit({ windowMs: 60_000, limit: 120 }), (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'POST') return res.sendStatus(405);
   void publicPrivacy(req, res).catch(next);

@@ -1,6 +1,7 @@
 import { isDemoMode, localDb } from '../config/localDb';
 import { supabaseAdmin } from '../config/supabase';
 import { demoRecommendations, ProductRecommendation } from './product-recommendations.service';
+import { menuImageBucket } from './public-menu-images';
 
 interface PublishedMenu {
   business: { id: string; slug: string } & Record<string, any>;
@@ -10,6 +11,8 @@ interface PublishedMenu {
   items: Record<string, any>[];
   media: Record<string, any>[];
   recommendations: ProductRecommendation[];
+  allow_paid_template?: boolean;
+  remove_branding?: boolean;
 }
 interface PublishedItem {
   name: string;
@@ -56,7 +59,10 @@ export async function readPublishedMenu(slug: string): Promise<PublishedMenu | n
     const likes = new Map(localDb.items.filter(row => row.business_id === menu.business.id).map(row => [row.id, row.likes_count]));
     return { ...menu, items: menu.items.map(row => ({ ...row, likes_count: likes.get(row.id) ?? 0 })) };
   }
-  const { data, error } = await supabaseAdmin.rpc('get_published_menu', { p_slug: slug });
+  const bucket = menuImageBucket();
+  const { data, error } = bucket
+    ? await supabaseAdmin.rpc('get_published_menu_with_images', { p_slug: slug, p_bucket: bucket })
+    : await supabaseAdmin.rpc('get_published_menu', { p_slug: slug });
   if (error) throw new Error('PUBLIC_MENU_DATABASE_UNAVAILABLE');
   return data;
 }

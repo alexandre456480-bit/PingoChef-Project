@@ -262,7 +262,7 @@
     mask: var(--soft-band) center / 100% 100% no-repeat;
     pointer-events: none;
   }
-  :is(.btn-view-item, .btn-chef-view, .btn-combo-view, .btn-best-seller-view, .ranking-card-arrow,
+  :is(.btn-view-item, .btn-chef-view, .btn-combo-view, .btn-best-seller-view,
       .home-side-like, .item-like-btn) {
     border-color: var(--soft-edge);
     box-shadow: inset 0 0 0 1px var(--soft-edge);

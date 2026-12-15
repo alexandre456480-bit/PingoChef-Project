@@ -56,6 +56,7 @@ export class PublicMenuService {
   menuData = signal<PublicMenuResponse | null>(null);
   likedItemIds = signal<Set<string>>(new Set());
   pendingLikeIds = signal<Set<string>>(new Set());
+  private readonly likeCounts = signal(new Map<string, number>());
   private loadVersion = 0;
 
   constructor(private http: HttpClient) {
@@ -67,6 +68,7 @@ export class PublicMenuService {
     this.loading.set(true);
     this.error.set(null);
     this.menuData.set(null);
+    this.likeCounts.set(new Map());
 
     return this.http.get<{ success: boolean; data: PublicMenuResponse }>(`${this.apiUrl}/menu/${encodeURIComponent(slug)}`).pipe(
       tap((res) => {
@@ -100,7 +102,8 @@ export class PublicMenuService {
       return of(null);
     }
 
-    const previousCount = this.menuData()?.items.find(item => item.id === itemId)?.likesCount || 0;
+    const version = this.loadVersion;
+    const previousCount = this.likeCount(this.menuData()?.items.find(item => item.id === itemId));
     currentLikes.add(itemId);
     this.likedItemIds.set(currentLikes);
     this.saveLikedItemsToStorage();
@@ -109,14 +112,16 @@ export class PublicMenuService {
 
     return this.http.post<LikeApiResponse>(`${this.apiUrl}/menu/${encodeURIComponent(slug)}/like/${encodeURIComponent(itemId)}`, {},
       { headers: this.privacy.allows(slug) ? {} : { 'X-PC-Essential-Only': '1' } }).pipe(
-      tap((response) => this.setItemLikesCount(itemId, response.data.likesCount)),
+      tap((response) => {
+        if (version === this.loadVersion) this.setItemLikesCount(itemId, response.data.likesCount);
+      }),
       catchError((err) => {
         console.warn('Erro ao sincronizar like no servidor:', err);
         const rolledBackLikes = new Set(this.likedItemIds());
         rolledBackLikes.delete(itemId);
         this.likedItemIds.set(rolledBackLikes);
         this.saveLikedItemsToStorage();
-        this.setItemLikesCount(itemId, previousCount);
+        if (version === this.loadVersion) this.setItemLikesCount(itemId, previousCount);
         return of(null);
       }),
       finalize(() => {
@@ -135,13 +140,12 @@ export class PublicMenuService {
     return this.pendingLikeIds().has(itemId);
   }
 
+  likeCount(item: Pick<MenuItem, 'id' | 'likesCount'> | undefined): number {
+    return item ? this.likeCounts().get(item.id) ?? item.likesCount ?? 0 : 0;
+  }
+
   private setItemLikesCount(itemId: string, likesCount: number): void {
-    const currentData = this.menuData();
-    if (!currentData) return;
-    this.menuData.set({
-      ...currentData,
-      items: currentData.items.map(item => item.id === itemId ? { ...item, likesCount } : item)
-    });
+    this.likeCounts.update(counts => new Map(counts).set(itemId, likesCount));
   }
 
   private loadLikedItemsFromStorage(): void {

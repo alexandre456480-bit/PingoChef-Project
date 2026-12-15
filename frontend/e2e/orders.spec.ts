@@ -31,7 +31,7 @@ async function fixture(page: Page) {
   return { settings: (value: any) => settings = value, current: () => settings, writes: () => writes, template: (key: string) => templateKey = key, cart: (value: boolean) => cartEnabled = value, primary: (color: string) => primaryColor = color };
 }
 async function company(page: Page) {
-  await page.goto('/dashboard');
+  await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.dashboard-shell')).toBeVisible({ timeout: 20_000 });
   const nav = page.locator('[data-tour="nav-empresa"]');
   if (!(await nav.isVisible())) await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
