@@ -210,7 +210,7 @@ import { PUBLIC_MENU_PATH_LABEL } from '../../../../constants/public-menu';
                 <div class="bg-color-box">
                   <label for="welcomeColorPicker" class="hex-label">Cor do fundo</label>
                   <div class="color-picker-row">
-                    <div class="color-input-wrap">
+                    <div class="color-input-wrap" [style.background-color]="form.welcome_bg_color">
                       <input
                         type="color"
                         [(ngModel)]="form.welcome_bg_color"
@@ -219,7 +219,6 @@ import { PUBLIC_MENU_PATH_LABEL } from '../../../../constants/public-menu';
                         class="native-color-picker"
                         id="welcomeColorPicker"
                       />
-                      <label for="welcomeColorPicker" class="color-swatch-display" [style.background-color]="form.welcome_bg_color"></label>
                     </div>
 
                     <div class="hex-input-group">
@@ -238,10 +237,9 @@ import { PUBLIC_MENU_PATH_LABEL } from '../../../../constants/public-menu';
 
                   <label for="welcomeAccentColorPicker" class="hex-label">Cor dos detalhes e do botão</label>
                   <div class="color-picker-row">
-                    <div class="color-input-wrap">
+                    <div class="color-input-wrap" [style.background-color]="form.welcome_bg_accent_color">
                       <input type="color" id="welcomeAccentColorPicker" name="welcomeAccentColor" class="native-color-picker"
                         [(ngModel)]="form.welcome_bg_accent_color" (ngModelChange)="onLiveAccentColorChange($event)" />
-                      <label for="welcomeAccentColorPicker" class="color-swatch-display" [style.background-color]="form.welcome_bg_accent_color"></label>
                     </div>
                     <div class="hex-input-group">
                       <label for="welcomeAccentHex" class="hex-label">Código HEX</label>
@@ -738,6 +736,7 @@ import { PUBLIC_MENU_PATH_LABEL } from '../../../../constants/public-menu';
     }
     .color-input-wrap {
       position: relative;
+      flex-shrink: 0;
       width: 48px;
       height: 48px;
       border-radius: 12px;
@@ -748,17 +747,14 @@ import { PUBLIC_MENU_PATH_LABEL } from '../../../../constants/public-menu';
     }
     .native-color-picker {
       position: absolute;
+      inset: 0;
+      margin: 0;
       opacity: 0;
       width: 100%;
       height: 100%;
       cursor: pointer;
     }
-    .color-swatch-display {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
+    .color-input-wrap:focus-within { outline: 2px solid var(--panel-accent); outline-offset: 2px; }
     .hex-input-group {
       display: flex;
       flex-direction: column;

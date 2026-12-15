@@ -1,5 +1,6 @@
 import { expect as baseExpect, Page, test } from '@playwright/test';
 import { analyticsReport, AnalyticsPlan } from './analytics-fixture';
+import { togglePanelTheme } from './helpers/panel-theme';
 
 const expect = baseExpect.configure({ timeout: 20_000 });
 test.setTimeout(90_000);
@@ -148,6 +149,14 @@ test('Home uses real response values and fits every requested width in both them
     await expect(art).toHaveJSProperty('complete', true);
     expect(await art.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     if (width < 640) {
+      const publicationFits = await home.locator('.publication-kpi').evaluate(card => {
+        const bounds = card.getBoundingClientRect();
+        return Array.from(card.querySelectorAll('.kpi-copy > *')).every(node => {
+          const text = node.getBoundingClientRect();
+          return text.left > bounds.left && text.right < bounds.right;
+        });
+      });
+      expect(publicationFits).toBe(true);
       const bounds = await home.evaluate((el) => ({
         picture: el.querySelector('.hero-art')!.getBoundingClientRect().toJSON(),
         paragraph: el.querySelector('.welcome p')!.getBoundingClientRect().toJSON(),
@@ -172,7 +181,7 @@ test('Home uses real response values and fits every requested width in both them
   expect(await home.locator('.hero-art').evaluate((el) => getComputedStyle(el).animationName)).toBe(
     'none',
   );
-  await page.getByRole('button', { name: /tema claro/i }).click();
+  await togglePanelTheme(page);
   await expect(page.locator('.dashboard-shell')).toHaveAttribute('data-panel-theme', 'light');
   await page.screenshot({ path: `../.tools/home-${info.project.name}-360-light.png` });
   expect(errors).toEqual([]);

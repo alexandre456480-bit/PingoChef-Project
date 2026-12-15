@@ -124,8 +124,8 @@ test('sections collapse with keyboard without losing draft colors or typography,
 test('expanded controls fit narrow screens in light and dark panel themes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const editor = await openDesign(page);
-  const summaries = await editor.locator('details > summary').all();
-  for (const summary of summaries.slice(1)) await summary.click();
+  const summaries = await editor.locator('details.design-section > summary').all();
+  for (const summary of summaries) await summary.click();
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await togglePanelTheme(page);
     await expect(page.locator('.dashboard-shell')).toHaveAttribute('data-panel-theme', theme);
@@ -135,5 +135,13 @@ test('expanded controls fit narrow screens in light and dark panel themes', asyn
       return rect.left < bounds.left - 1 || rect.right > bounds.right + 1;
     }).map(node => node.className));
     expect(overflow).toEqual([]);
+    const blockActions = editor.locator('.block-right-actions');
+    await expect(blockActions.first()).toBeVisible();
+    const overflowingActions = await blockActions.evaluateAll(actions => actions.filter(action => {
+      const row = action.closest('.block-item')!.getBoundingClientRect();
+      const bounds = action.getBoundingClientRect();
+      return bounds.left < row.left || bounds.right > row.right;
+    }).length);
+    expect(overflowingActions).toBe(0);
   }
 });

@@ -813,8 +813,13 @@ summary {
   .kpi-copy strong {
     font-size: 26px;
   }
+  .publication-kpi .kpi-copy {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
   .kpi-copy .status-value {
-    font-size: 17px;
+    font-size: clamp(14px, 4vw, 17px);
   }
   .kpi-copy > span {
     font-size: 12px;

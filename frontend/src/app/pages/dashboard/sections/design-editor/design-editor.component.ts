@@ -152,7 +152,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
           </div>
           <div>
             <h2 class="section-title">Paleta de Cores</h2>
-            <p class="section-sub">{{ palettes.length }} paletas harmônicas em temas claros e escuros, ou personalize as 7 cores do seu cardápio.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
@@ -288,7 +287,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
               <h2 class="section-title">Tipografia</h2>
               <span class="safe-badge">Até 2 fontes distintas</span>
             </div>
-            <p class="section-sub">Personalize uma fonte com personalidade para os Títulos e outra ergonômica para o Corpo.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
@@ -444,7 +442,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
           </div>
           <div>
             <h2 class="section-title">Blocos da Página</h2>
-            <p class="section-sub">Ative ou desative seções e organize a ordem exata das vitrines de produtos na página principal.</p>
+            <p class="section-sub">Organize a ordem exata das vitrines de produtos na página principal.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
@@ -601,7 +599,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="m6.5 14 4 7h-8l4-7ZM14 14h7v7h-7z"/></svg>
           </div>
           <div><h2 class="section-title">Ícones da Página Inicial</h2>
-            <p class="section-sub">Personalize os títulos das vitrines e o botão Início, ou escolha exibir somente o texto.</p></div>
+            <p class="section-sub">Personalize os títulos das vitrines e o botão Início.</p></div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <app-home-icons-editor />
@@ -619,7 +617,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
           </div>
           <div>
             <h2 class="section-title">Recursos do Cardápio</h2>
-            <p class="section-sub">Personalize se os clientes podem curtir produtos e fazer pedidos via carrinho.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
@@ -769,12 +766,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
                 class="intro-textarea"></textarea>
             </div>
 
-            <div class="intro-behavior-hint">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-              </svg>
-              <span>Esta mensagem permanece fixa no topo da página inicial do cardápio e é recolhida quando o cliente filtra por qualquer categoria.</span>
-            </div>
           </div>
 
           <!-- Coluna 2: Live Preview Translúcido Dinâmico -->
@@ -834,7 +825,7 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
           </div>
           <div>
             <div class="title-with-pill">
-              <h2 class="section-title">Banners da Hero Section</h2>
+              <h2 class="section-title">Banners Do Cardápio</h2>
               <span class="hero-image-count">{{ currentHeroBanners.length }}/{{ currentMaxBanners }} imagens</span>
             </div>
           </div>
@@ -2100,23 +2091,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       border-color: #F47B20;
       box-shadow: 0 0 0 2px rgba(244, 123, 32, 0.2);
     }
-    .intro-behavior-hint {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 10px 12px;
-      background: rgba(244, 123, 32, 0.06);
-      border: 1px solid rgba(244, 123, 32, 0.15);
-      border-radius: 10px;
-      color: #D26E2D;
-      font-size: 0.76rem;
-      line-height: 1.4;
-    }
-    .intro-behavior-hint svg {
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
     /* Live Preview Box */
     .intro-live-preview-box {
       display: flex;
@@ -2623,6 +2597,12 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       .fonts-selection-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 680px) {
+      .block-item { flex-wrap:wrap; gap:8px; padding:10px; }
+      .block-left { flex:1 1 125px; min-width:0; gap:6px; }
+      .block-left > :not(.block-info) { flex-shrink:0; }
+      .block-info { min-width:0; flex-wrap:wrap; gap:4px; }
+      .block-label { overflow-wrap:anywhere; }
+      .block-right-actions { margin-inline-start:auto; gap:8px; }
       .templates-grid { gap: 10px; }
       .templates-grid > button {
         box-sizing: border-box;

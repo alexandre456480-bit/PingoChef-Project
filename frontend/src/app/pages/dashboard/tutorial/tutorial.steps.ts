@@ -33,7 +33,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     note: 'Na lista, arraste pelos seis pontos para reorganizar os produtos ou use Excluir vários para selecionar itens.' },
   { id: 'design', section: 'design', target: 'design', title: 'Personalize cada detalhe', mascot: 2,
     description: 'Abra Template. O tema define o visual e o estilo organiza a posição e o formato dos elementos. Confira as combinações na prévia. O Free inclui todos os estilos e os temas Vitrine Viva e Vidro Líquido.',
-    note: 'Para montar o Início, ajuste os Blocos da Página, a descrição de apresentação e os Banners da Hero Section.' },
+    note: 'Para montar o Início, ajuste os Blocos da Página, a descrição de apresentação e os Banners Do Cardápio.' },
   { id: 'design-save', section: 'design', target: 'design-save', title: 'Guarde suas escolhas', mascot: 3,
     description: 'Use Salvar Alterações (Salvar e Sincronizar no celular) para guardar o Design. O público continua vendo a última versão publicada.' },
   { id: 'preview', section: 'design', prepare: 'preview', target: ctx => ctx.mobile ? 'preview-mobile' : 'preview-desktop', placement: 'left',

@@ -47,4 +47,11 @@ test('campos da empresa ficam dentro do cartão em larguras estreitas', async ({
       expect(field.right).toBeLessThanOrEqual(field.cardRight + 1);
     }
   }
+
+  await summaries.filter({ hasText: 'Fundo da Página de Entrada' }).click();
+  await editor.getByRole('button', { name: 'Duas Cores Personalizadas' }).click();
+  await editor.locator('[name="wColorHex"]').fill('#2168A7');
+  await editor.locator('[name="welcomeAccentHex"]').fill('#CC431E');
+  await expect(editor.locator('.color-input-wrap').nth(0)).toHaveCSS('background-color', 'rgb(33, 104, 167)');
+  await expect(editor.locator('.color-input-wrap').nth(1)).toHaveCSS('background-color', 'rgb(204, 67, 30)');
 });
