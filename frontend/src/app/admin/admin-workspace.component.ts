@@ -12,6 +12,7 @@ import { AdminInvitesComponent } from './admin-invites.component';
 import { AdminAnalyticsComponent } from './admin-analytics.component';
 import { AdminOperationsComponent } from './admin-operations.component';
 import { AdminSuggestionsComponent } from './admin-suggestions.component';
+import { AdminConversionsComponent } from './admin-conversions.component';
 import { filterFromParams, presetFilter } from './admin-filter';
 
 @Component({
@@ -20,7 +21,7 @@ import { filterFromParams, presetFilter } from './admin-filter';
   encapsulation: ViewEncapsulation.None,
   imports:[CommonModule,RouterLink,AdminFilterComponent,AdminOverviewComponent,AdminClientsComponent,
     AdminClientDetailComponent,AdminInvitesComponent,AdminAnalyticsComponent,AdminOperationsComponent,
-    AdminSuggestionsComponent],
+    AdminSuggestionsComponent,AdminConversionsComponent],
   template:`
     <div class="admin-shell">
       <aside class="admin-sidebar" [class.open]="menuOpen()" aria-label="Navegação administrativa">
@@ -55,6 +56,7 @@ import { filterFromParams, presetFilter } from './admin-filter';
             @case('invites'){<app-admin-invites/>}
             @case('suggestions'){<app-admin-suggestions/>}
             @case('analytics'){<app-admin-analytics [data]="report()" [filter]="filter" [loading]="loading()" [error]="error()"/>}
+            @case('conversions'){ @defer (on immediate) { <app-admin-conversions/> } }
             @default{<app-admin-operations [section]="section" [data]="report()" [filter]="filter" [loading]="loading()" [error]="error()"/>}
           }
         </div>
@@ -79,7 +81,8 @@ export class AdminWorkspaceComponent {
     {title:'VISÃO GERAL',items:[{path:'overview',label:'Painel',icon:'◫'}]},
     {title:'GESTÃO',items:[{path:'clients',label:'Clientes',icon:'▣'},{path:'invites',label:'Convites',icon:'✉'},
       {path:'suggestions',label:'Sugestões',icon:'▱'}]},
-    {title:'NEGÓCIO',items:[{path:'subscriptions',label:'Assinaturas',icon:'◈'},{path:'analytics',label:'Analytics',icon:'▥'}]},
+    {title:'NEGÓCIO',items:[{path:'subscriptions',label:'Assinaturas',icon:'◈'},{path:'analytics',label:'Analytics',icon:'▥'},
+      {path:'conversions',label:'Conversões',icon:'↗'}]},
     {title:'INFRAESTRUTURA',items:[{path:'usage',label:'Uso e custos',icon:'◉'},{path:'storage',label:'Storage',icon:'▤'}]},
     {title:'SISTEMA',items:[{path:'security',label:'Segurança',icon:'◇'},{path:'audit',label:'Auditoria',icon:'☷'},{path:'settings',label:'Configurações',icon:'⚙'}]}
   ];

@@ -1,0 +1,98 @@
+<div class="conversion-report">
+  <form class="admin-filter" (ngSubmit)="load()">
+    <div class="admin-filter-top"><div><strong>Desempenho de /formulario</strong>
+      <p>Clique para o WhatsApp mede intenção. Leads recebidos e clientes convertidos são resultados apurados fora deste relatório.</p></div>
+      <span class="admin-filter-zone">Horário de Brasília</span></div>
+    <div class="admin-filter-controls">
+      <label>Período<select [(ngModel)]="period" name="period">@for (option of periods; track option[0]) {
+        <option [value]="option[0]">{{ option[1] }}</option>
+      }</select></label>
+      @if (period === 'custom') {
+        <label>De<input type="date" name="from" [(ngModel)]="from" required></label>
+        <label>Até<input type="date" name="to" [(ngModel)]="to" required></label>
+      }
+      <label>Origem<select name="source" [(ngModel)]="source"><option value="">Todas</option>
+        @for (item of sources(); track item) { <option [value]="item">{{ label('source', item) }}</option> }
+      </select></label>
+      <label>Campanha<select name="campaign" [(ngModel)]="campaign"><option value="">Todas</option>
+        @for (item of campaigns(); track item) { <option [value]="item">{{ item }}</option> }
+      </select></label>
+      <label>Dispositivo<select name="device" [(ngModel)]="device"><option value="">Todos</option>
+        <option value="mobile">Celular</option><option value="tablet">Tablet</option><option value="desktop">Computador</option>
+      </select></label>
+      <button type="submit" class="admin-button">Aplicar</button>
+      <button type="button" class="admin-button" [disabled]="!report() || loading() || !!error()" (click)="exportCsv()">Exportar CSV</button>
+    </div>
+  </form>
+  @if (loading()) {
+    <p class="admin-state" role="status">Carregando conversões…</p>
+  } @else if (error()) {
+    <p class="admin-state admin-state-error" role="alert">{{ error() }} <button type="button" (click)="load()">Tentar novamente</button></p>
+  } @else if (report(); as data) {
+    @if (!data.current.views) {
+      <p class="admin-state">Sem visitas com estatísticas permitidas para estes filtros.</p>
+    }
+    <section class="admin-metrics-grid" aria-label="Indicadores de conversão">
+      @for (metric of metrics; track metric.key) {
+        <article class="admin-kpi"><span>{{ metric.label }}</span>
+          <strong>{{ data.current[metric.key] | number:'1.0-1' }}{{ metric.unit }}</strong>
+          @if (data.previous[metric.key] > 0) {
+            <small>{{ percentage(data.current[metric.key] - data.previous[metric.key], data.previous[metric.key]) | number:'1.0-1' }}% vs. período anterior</small>
+          }
+        </article>
+      }
+    </section>
+    <section class="admin-card">
+      <h2>Funil de conversão</h2>
+      <p><small>Sessões únicas que avançaram na ordem das etapas, dentro do intervalo selecionado.</small></p>
+      <div class="scroll-table"><table><thead><tr><th>Etapa</th><th>Sessões</th><th>Avanço</th><th>Abandono</th></tr></thead>
+        <tbody>@for (stage of stages; track stage; let i = $index) {
+          @let previous = i ? data.current.funnel[i - 1] : 0;
+          <tr [attr.title]="stage + ' · ' + data.current.funnel[i] + ' sessões'" tabindex="0">
+            <th scope="row">{{ stage }}</th>
+            <td>{{ data.current.funnel[i] | number }} <progress class="spark" [max]="data.current.views || 1" [value]="data.current.funnel[i]" [attr.aria-label]="stage"></progress></td>
+            <td>{{ previous ? ((percentage(data.current.funnel[i], previous) | number:'1.0-1') + '%') : '—' }}</td>
+            <td>{{ previous ? ((percentage(previous - data.current.funnel[i], previous) | number:'1.0-1') + '%') : '—' }}</td>
+          </tr>
+        }</tbody></table></div>
+    </section>
+    <div class="admin-chart-grid">
+      <app-admin-chart title="Visitantes por dia" description="Visitantes estimados em cada dia." metric="visitors" [series]="chartSeries()" [filter]="filter"/>
+      <app-admin-chart title="Cliques para o WhatsApp por dia" description="Conversões atribuídas ao dia de entrada na página." metric="clicks" [series]="chartSeries()" [filter]="filter"/>
+      @for (section of sections; track section[0]) {
+        <section class="admin-card">
+          <h3>{{ section[1] }}</h3>
+          @if (breakdowns().get(section[0]); as rows) {
+            @if (!rows.length) { <p class="admin-state">Sem dados no período selecionado.</p> }
+            @else {
+              <div class="scroll-table"><table><thead><tr>
+                <th>{{ section[0] === 'schedule' ? 'Faixa' : 'Grupo' }}</th>
+                @if (section[0] !== 'schedule') { <th>{{ section[0] === 'cta_click' ? 'Cliques' : 'Sessões' }}</th> }
+                @if (section[0] !== 'cta_click' && section[0] !== 'scroll_depth') { <th>Cliques para o WhatsApp</th> }
+              </tr></thead><tbody>
+                @for (row of rows; track row.label) {
+                  <tr tabindex="0" [attr.title]="label(section[0], row.label) + ' · ' + (row.clicks || row.visits)">
+                    <th scope="row">{{ label(section[0], row.label) }}</th>
+                    @if (section[0] !== 'schedule') {
+                      <td>{{ row.visits | number }}
+                        <progress class="spark" [value]="row.visits"
+                          [max]="(section[0] === 'cta_click' ? data.current.ctas : data.current.views) || 1"
+                          [attr.aria-label]="(section[0] === 'cta_click' ? 'Cliques' : 'Sessões') + ' · ' + label(section[0], row.label)"></progress>
+                      </td>
+                    }
+                    @if (section[0] !== 'cta_click' && section[0] !== 'scroll_depth') {
+                      <td>{{ row.clicks | number }}
+                        <progress class="spark" [value]="row.clicks" [max]="data.current.clicked || 1"
+                          [attr.aria-label]="'Cliques para o WhatsApp · ' + label(section[0], row.label)"></progress>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody></table></div>
+            }
+          }
+        </section>
+      }
+    </div>
+  }
+</div>

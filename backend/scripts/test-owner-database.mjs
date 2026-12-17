@@ -28,6 +28,7 @@ import { verifyIndexRecovery } from './verify-index-recovery.mjs';
 import { verifyVideoSecurity } from './verify-video-security.mjs';
 import { verifyPrivateBeta } from './verify-private-beta.mjs';
 import { verifyOwnerSetup } from './verify-owner-setup.mjs';
+import { verifyConversions } from './verify-conversions.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const toolsRoot = resolve(root, '.tools');
@@ -170,6 +171,7 @@ try {
   await verifyIndexRecovery(pool);
   await verifyVideoSecurity(pool, config);
   await verifyPublicMenuReads(pool);
+  await verifyConversions(pool);
   await verifyPrivateBeta(pool);
   await verifyOwnerSetup(pool);
 } finally {

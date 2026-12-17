@@ -11,6 +11,7 @@ import type { RequestHandler } from 'express';
 import { getCommercialReport, getInfrastructureReport, getPurgeJobs } from '../controllers/admin-phase3-read.controller';
 import { getVideoSecurityReport, setVideoSecurityState } from '../controllers/video-security-admin.controller';
 import { listAppSuggestions } from '../controllers/app-suggestions.controller';
+import { getConversions } from '../controllers/conversion.controller';
 import { registrationSettings } from '../controllers/admin-operations.controller';
 import { invitationDetail, invitationStats } from '../controllers/admin-read.controller';
 
@@ -35,6 +36,7 @@ router.patch('/businesses/:id/lifecycle', criticalLimiter, requireAdmin, require
   changeBusinessLifecycle);
 router.get('/overview', requireAdmin, getOverview);
 router.get('/dashboard', requireAdmin, getDashboard);
+router.get('/conversions', requireAdmin, getConversions);
 router.get('/commercial', requireAdmin, getCommercialReport);
 router.get('/infrastructure', requireAdmin, getInfrastructureReport);
 router.get('/video-security', requireAdmin, getVideoSecurityReport);

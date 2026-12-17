@@ -1,0 +1,215 @@
+<header #navbar class="conversion-header" [class.over-hero]="heroVisible()">
+  <div class="wrap">
+    <a routerLink="/inicio" aria-label="PingoChef — início"><img src="/pingo-chef-logo-principal.webp" width="60" height="60" alt="PingoChef"></a>
+    @if (ctaInNavbar()) {
+      <a class="cta navbar-cta" href="#solicitar-acesso" (click)="goToForm($event, 'hero')">Quero testar por 15 dias</a>
+    }
+  </div>
+</header>
+<main>
+  <section #hero class="hero" aria-labelledby="conversion-title">
+    <div class="carousel-atmosphere" aria-hidden="true">
+      @for (particle of particles; track $index) {
+        <span class="carousel-particle" [attr.data-shape]="particle.shape"
+          [style.--x.%]="particle.x" [style.--y.%]="particle.y" [style.--size.px]="particle.size"
+          [style.--delay.s]="particle.delay" [style.--duration.s]="particle.duration"></span>
+      }
+    </div>
+    <div class="hero-inner wrap">
+      <p class="eyebrow hero-eyebrow">15 dias gratuitos · Acesso antecipado</p>
+      <div class="menu-carousel" role="region" aria-label="Carrossel de cardápios">
+        <button class="menu-arrow menu-arrow-prev" type="button" aria-label="Cardápio anterior" (click)="moveMenus(-1)">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <div class="menus" (touchstart)="startMenuSwipe($event)" (touchend)="endMenuSwipe($event)" (touchcancel)="cancelMenuSwipe()">
+          @for (menu of menus(); track menu.image) {
+            <div class="menu-preview" [attr.data-offset]="menu.offset"
+              [attr.aria-hidden]="menu.offset < -1 || menu.offset > 1 ? 'true' : null">
+              <img [src]="menu.image" [width]="menu.width" [height]="menu.height" [alt]="menu.alt"
+                [attr.loading]="menu.offset < -1 || menu.offset > 1 ? 'lazy' : 'eager'"
+                [attr.fetchpriority]="menu.offset === 0 ? 'high' : 'auto'" decoding="async">
+            </div>
+          }
+        </div>
+        <button class="menu-arrow menu-arrow-next" type="button" aria-label="Próximo cardápio" (click)="moveMenus(1)">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <span class="menu-position" aria-live="polite">Cardápio {{ menuPosition() }}</span>
+      </div>
+      <div class="hero-copy">
+        <h1 id="conversion-title">Transforme seu cardápio em uma <em>vitrine que vende.</em></h1>
+        <a #heroCta class="cta" [class.cta-docked]="ctaInNavbar()" href="#solicitar-acesso" (click)="goToForm($event, 'hero')">Quero testar por 15 dias</a>
+        <p class="fine">Sem cartão · Sem compromisso · Sem cobrança automática</p>
+      </div>
+    </div>
+  </section>
+
+  @if (tracking.available() && tracking.preference() === null) {
+    <aside class="consent wrap" aria-label="Privacidade">
+      <p>Podemos coletar estatísticas de navegação? Sua escolha é opcional.</p>
+      <div><button type="button" (click)="tracking.setPreference('declined')">Só essenciais</button>
+        <button type="button" (click)="tracking.setPreference('accepted')">Permitir estatísticas</button></div>
+    </aside>
+  }
+
+  <section class="contrast section">
+    <div class="wrap two-cols">
+      <div landingReveal><h2 data-enter="title">Seu cardápio desperta desejo ou apenas mostra preços?</h2>
+        <p class="lead" data-enter="copy" data-enter-delay="90">Você investe na qualidade dos seus produtos e na identidade da sua marca. Seu cardápio deveria transmitir tudo isso também.</p></div>
+      <div class="comparison">
+        @for (card of comparison; track card.title; let first = $first) {
+          <div class="comparison-card" [class.comparison-featured]="card.featured"
+            landingReveal data-enter="swing" [attr.data-enter-delay]="first ? 0 : 165">
+            <span class="comparison-icon" aria-hidden="true"><svg [lucideIcon]="card.icon" [size]="26"></svg></span>
+            <h3>{{ card.title }}</h3>
+            <ul role="list">
+              @for (feature of card.features; track feature; let last = $last) {
+                <li [class.autonomy]="card.featured && last">
+                  <svg [lucideIcon]="card.featured ? icons.check : icons.minus" [size]="16" aria-hidden="true"></svg>
+                  {{ feature }}
+                </li>
+              }
+            </ul>
+          </div>
+          @if (first) {
+            <svg class="comparison-arrow" viewBox="0 0 58 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"
+              landingReveal data-enter="trace" data-enter-delay="65" aria-hidden="true">
+              <path d="M5 34C17 10 36 10 51 24M39 25l12-1-2-12"/>
+            </svg>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section benefits">
+    <div class="wrap benefits-panel">
+      <div class="benefits-intro">
+        <img class="benefits-mascot" src="/landing/conversion-chef.webp" width="1536" height="1024" loading="lazy" decoding="async"
+          landingReveal data-enter="peek" alt="">
+        <h2 landingReveal data-enter="title">Muito além de um <em>cardápio digital.</em></h2>
+        <button class="benefits-preview" type="button" landingReveal data-enter="swing" data-enter-delay="100"
+          aria-haspopup="dialog" (click)="openGuide(guideDialog, guidePlayer)">
+          <img src="/landing/conversion-guide-poster.webp" width="800" height="450" loading="lazy" decoding="async" alt="">
+          <span class="guide-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="guide-label">Assistir ao guia do painel</span>
+        </button>
+      </div>
+      <dl>
+        @for (benefit of benefits; track benefit.title; let index = $index) {
+          <div class="benefit-row" [class.benefit-desktop-only]="benefit.desktopOnly"
+            landingReveal data-enter="glide" [attr.data-enter-delay]="index * 55">
+            <dt><span class="feature-icon"><svg [lucideIcon]="benefit.icon" [size]="22" aria-hidden="true"></svg></span>{{ benefit.title }}</dt>
+            <dd>{{ benefit.description }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section steps" aria-labelledby="steps-title">
+    <div class="wrap">
+      <h2 id="steps-title" landingReveal data-enter="title">Seu novo cardápio <em>em 3 passos.</em></h2>
+      <div class="step-route">
+        <svg class="step-route-wide" viewBox="0 0 900 104" preserveAspectRatio="none" landingReveal data-enter="trace" aria-hidden="true">
+          <path d="M150 24 C270 24 314 88 450 88 S630 24 750 24" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <ol role="list">
+          <li landingReveal>
+            <svg class="step-route-link" viewBox="0 0 28 100" preserveAspectRatio="none" data-enter="trace" data-enter-delay="90" aria-hidden="true">
+              <path d="M0 0 C0 42 28 58 28 100" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <span class="step-number" data-enter="piece" aria-hidden="true">1</span>
+            <div class="step-copy" data-enter="copy" data-enter-delay="55"><h3>Solicite seu acesso</h3><p>Preencha seus dados e envie a mensagem pelo WhatsApp.</p></div>
+          </li>
+          <li landingReveal>
+            <svg class="step-route-link" viewBox="0 0 28 100" preserveAspectRatio="none" data-enter="trace" data-enter-delay="170" aria-hidden="true">
+              <path d="M28 0 C28 42 0 58 0 100" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <span class="step-number" data-enter="piece" data-enter-delay="80" aria-hidden="true">2</span>
+            <div class="step-copy" data-enter="copy" data-enter-delay="135"><h3>Receba seu convite</h3><p>Após a validação, você recebe um código individual para criar a sua conta.</p></div>
+          </li>
+          <li landingReveal>
+            <span class="step-number" data-enter="piece" data-enter-delay="235" aria-hidden="true">3</span>
+            <div class="step-copy" data-enter="copy" data-enter-delay="285"><h3>Experimente por 15 dias</h3><p>Crie, personalize e publique seu cardápio. A equipe informa os recursos do convite antes da ativação.</p></div>
+          </li>
+        </ol>
+      </div>
+      <p class="steps-note" landingReveal data-enter="copy"><strong>Gostou? Continue. Não gostou? Sem compromisso.</strong></p>
+    </div>
+  </section>
+
+  <section class="access section" id="solicitar-acesso" #access>
+    <div class="wrap two-cols">
+      <div landingReveal>
+        <p class="eyebrow" data-enter="copy">Acesso antecipado</p>
+        <h2 #accessTitle tabindex="-1" data-enter="title" data-enter-delay="45">Seu próximo cardápio começa aqui.</h2>
+        <p class="lead" data-enter="copy" data-enter-delay="115">Dê o primeiro passo para transformar seu cardápio em uma vitrine digital. Solicite seus 15 dias gratuitos.</p>
+        <img class="mascot" src="/assets/mascots/pingochef_atendimento.webp" width="180" height="180" loading="lazy" decoding="async"
+          data-enter="piece" data-enter-delay="160" alt="">
+      </div>
+      <form #request="ngForm" (ngSubmit)="submit(request)" landingReveal data-enter="copy" novalidate>
+        <label for="contact-name">Nome</label>
+        <input id="contact-name" name="name" autocomplete="name" required pattern=".*\S.*" maxlength="80"
+          placeholder="Como podemos chamar você?" [(ngModel)]="fields.name" (ngModelChange)="inputChanged(request)" #name="ngModel"
+          [attr.aria-invalid]="(name.touched || request.submitted) && name.invalid" aria-describedby="contact-name-error">
+        <small class="field-error" id="contact-name-error">@if ((name.touched || request.submitted) && name.invalid) { Informe seu nome. }</small>
+        <label for="contact-business">Nome do estabelecimento</label>
+        <input id="contact-business" name="business" autocomplete="organization" required pattern=".*\S.*" maxlength="100"
+          placeholder="Qual é o nome do seu negócio?" [(ngModel)]="fields.business" (ngModelChange)="inputChanged(request)" #business="ngModel"
+          [attr.aria-invalid]="(business.touched || request.submitted) && business.invalid" aria-describedby="contact-business-error">
+        <small class="field-error" id="contact-business-error">@if ((business.touched || request.submitted) && business.invalid) { Informe o nome do estabelecimento. }</small>
+        <label for="contact-social">Rede social <span>(opcional)</span></label>
+        <input id="contact-social" name="social" maxlength="150" autocapitalize="off" placeholder="@seuestabelecimento"
+          [(ngModel)]="fields.social" (ngModelChange)="inputChanged(request)">
+        <label for="contact-city">Cidade</label>
+        <input id="contact-city" name="city" autocomplete="address-level2" required pattern=".*\S.*" maxlength="90"
+          placeholder="Ex.: Goiânia - GO" [(ngModel)]="fields.city" (ngModelChange)="inputChanged(request)" #city="ngModel"
+          [attr.aria-invalid]="(city.touched || request.submitted) && city.invalid" aria-describedby="contact-city-error">
+        <small class="field-error" id="contact-city-error">@if ((city.touched || request.submitted) && city.invalid) { Informe sua cidade. }</small>
+        <button class="cta submit" type="submit" [disabled]="sending()"><img src="/assets/social/whatsapp.svg" width="22" height="22" alt="">Solicitar acesso pelo WhatsApp</button>
+        @if (whatsappUrl(); as link) {
+          <p class="followup" role="status">Confirme o envio no WhatsApp. <a [href]="link" target="_blank" rel="noopener noreferrer">Abrir o WhatsApp novamente</a></p>
+        }
+        <p class="fine">Analisaremos sua solicitação e, após a aprovação, enviaremos seu código exclusivo de acesso.</p>
+        <p class="fine"><strong>15 dias gratuitos · Sem cartão · Sem compromisso.</strong></p>
+        <p class="fine">Os dados preenchidos compõem a mensagem de solicitação no WhatsApp. <a routerLink="/privacy">Política de privacidade</a></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="wrap section faq">
+    <h2 landingReveal data-enter="title">Perguntas frequentes</h2>
+    @for (item of questions; track item[0]) {
+      <details landingReveal data-enter="copy"><summary>{{ item[0] }}</summary><p>{{ item[1] }}</p></details>
+    }
+  </section>
+  <section class="wrap section closing" landingReveal>
+    <h2 data-enter="title">Seus produtos merecem mais do que uma lista de preços.</h2>
+    <p class="lead" data-enter="copy" data-enter-delay="80">Descubra uma nova maneira de apresentar seu estabelecimento. Experimente o PingoChef durante 15 dias.</p>
+    <a class="cta" href="#solicitar-acesso" (click)="goToForm($event, 'final')" data-enter="stamp" data-enter-delay="145">Solicitar meu acesso gratuito</a>
+    <p class="fine" data-enter="copy" data-enter-delay="170">Sem compromisso. A decisão é sua.</p>
+  </section>
+</main>
+
+<dialog class="guide-dialog" #guideDialog aria-labelledby="guide-title" (close)="guidePlayer.pause()">
+  <div class="guide-dialog-header">
+    <h2 id="guide-title">Guia do painel</h2>
+    <button type="button" aria-label="Fechar vídeo" (click)="guideDialog.close()">×</button>
+  </div>
+  <video #guidePlayer controls playsinline preload="none" aria-label="Vídeo guia do painel"></video>
+</dialog>
+
+<footer class="footer"><div class="wrap">
+  <strong>PingoChef</strong>
+  <a routerLink="/terms">Termos de uso</a><a routerLink="/privacy">Política de privacidade</a>
+  @if (tracking.available()) {
+    <details #preferences>
+      <summary>Preferências de privacidade</summary>
+      <p>Com sua autorização, medimos o uso desta página. Os campos do formulário ficam fora das estatísticas.</p>
+      <div><button type="button" (click)="tracking.setPreference('declined'); preferences.open = false">Só essenciais</button>
+        <button type="button" (click)="tracking.setPreference('accepted'); preferences.open = false">Permitir estatísticas</button></div>
+    </details>
+  }
+</div></footer>
+

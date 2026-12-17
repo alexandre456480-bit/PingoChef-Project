@@ -43,6 +43,37 @@ const entrances = {
     ],
     duration: 470,
   },
+  swing: {
+    frames: [
+      { opacity: 0, translate: 'var(--entry-x, 0px) 25px', rotate: 'var(--entry-angle, 10deg)', scale: '.94' },
+      { opacity: 1, translate: '0 -4px', rotate: '0deg', scale: '1.015', offset: .8 },
+      { opacity: 1, translate: '0 0', rotate: '0deg', scale: '1' },
+    ],
+    duration: 640,
+  },
+  peek: {
+    frames: [
+      { opacity: 0, transform: 'translateY(32px) scale(.96 .88)', clipPath: 'inset(-6% -8% 18%)' },
+      { opacity: 1, transform: 'translateY(-8px) scale(.99 1.035)', clipPath: 'inset(-8%)', offset: .68 },
+      { opacity: 1, transform: 'translateY(2px) scale(1.02 .98)', clipPath: 'inset(-8%)', offset: .86 },
+      { opacity: 1, transform: 'none', clipPath: 'inset(-8%)' },
+    ],
+    duration: 680,
+  },
+  trace: {
+    frames: [
+      { clipPath: 'var(--trace-start, inset(-18% 100% -18% -18%))' },
+      { clipPath: 'inset(-18%)' },
+    ],
+    duration: 660,
+  },
+  glide: {
+    frames: [
+      { opacity: 0, translate: '-18px 6px' },
+      { opacity: 1, translate: '0 0' },
+    ],
+    duration: 420,
+  },
 } satisfies Record<string, { frames: Keyframe[]; duration: number }>;
 
 @Injectable()

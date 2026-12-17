@@ -6,6 +6,16 @@ import { API_BASE_URL } from '../constants/api';
 export interface AdminEnvelope<T> { success: boolean; data: T; pagination?: { page: number; limit: number; total: number } }
 export interface AdminFilter { from: string; to: string; timezone: string; granularity: 'hour'|'day'|'week'|'month'|'year'; comparison: 'none'|'previous'|'year'; preset: string }
 export interface AdminSeriesPoint { bucket: string; metric: string; value: number }
+export interface ConversionMetrics {
+  views: number; visitors: number; ctas: number; started: number; completed: number;
+  clicked: number; conversionRate: number; abandonRate: number; avgSeconds: number; funnel: number[];
+}
+export interface ConversionReport {
+  current: ConversionMetrics; previous: ConversionMetrics;
+  series: { bucket: string; visitors: number; clicks: number }[];
+  breakdowns: { section: string; label: string; visits: number; clicks: number }[];
+  sources: string[]; campaigns: string[];
+}
 export interface AdminDashboard {
   filter: AdminFilter & { compareFrom: string|null; compareTo: string|null };
   snapshot: Record<string, number>;
@@ -114,6 +124,10 @@ export class AdminApiService {
   dashboard(filter: AdminFilter): Observable<AdminDashboard> {
     const { preset: _preset, ...query } = filter;
     return this.http.get<AdminEnvelope<AdminDashboard>>(`${this.base}/dashboard`,
+      this.options(this.params(query))).pipe(map(result => result.data));
+  }
+  conversions(query: { from: string; to: string; source: string; campaign: string; device: string }): Observable<ConversionReport> {
+    return this.http.get<AdminEnvelope<ConversionReport>>(`${this.base}/conversions`,
       this.options(this.params(query))).pipe(map(result => result.data));
   }
   commercial(filter:AdminFilter):Observable<AdminCommercialReport>{

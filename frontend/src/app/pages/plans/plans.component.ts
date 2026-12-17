@@ -6,6 +6,7 @@ import { CommercialService, PlanCard } from '../../services/commercial.service';
 import { PlanArtComponent } from './plan-art.component';
 import { PLAN_DETAILS } from './plan-details';
 import { LandingRevealDirective } from '../landing/landing-reveal.directive';
+import { CAROUSEL_PARTICLES } from './carousel-particles';
 @Component({
   selector: 'app-plans',
   standalone: true,
@@ -138,14 +139,7 @@ import { LandingRevealDirective } from '../landing/landing-reveal.directive';
 })
 export class PlansComponent implements OnInit {
   readonly embedded = input(false);
-  readonly particles = Array.from({ length: 30 }, (_, index) => ({
-    x: 3 + (index * 37) % 94,
-    y: 6 + (index * 29) % 87,
-    size: index % 5 === 0 ? 14 : 3 + (index % 6),
-    shape: index % 5 === 0 ? 'spark' : index % 3 === 0 ? 'diamond' : 'dot',
-    delay: -(index * 1.31 % 9),
-    duration: 6 + index % 5
-  }));
+  readonly particles = CAROUSEL_PARTICLES;
   carouselIndex = 0;
   carouselDrag = 0;
   private touchStart?: { x: number; y: number };

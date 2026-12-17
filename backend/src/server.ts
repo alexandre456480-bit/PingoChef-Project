@@ -24,6 +24,7 @@ import { validateDeploymentEnvironment } from './config/deployment.config';
 import { mapEntitlementDatabaseError } from './services/entitlement.service';
 import analyticsRoutes from './routes/analytics.routes';
 import { requireAnalyticsJson } from './controllers/menu-analytics.controller';
+import { allowConversionCollection, recordConversions } from './controllers/conversion.controller';
 import qrRoutes from './routes/qr.routes';
 import { sharedRateLimit } from './middleware/shared-rate-limit.middleware';
 import { authenticateJwt, type AuthenticatedRequest } from './middleware/auth.middleware';
@@ -122,6 +123,8 @@ const authLimiter = rateLimit({
 
 app.use(globalLimiter);
 
+app.post('/api/v1/public/conversions/events', allowConversionCollection, requireAnalyticsJson,
+  express.json({ limit: '4kb' }), sharedRateLimit('landing-conversions', 40, 60), recordConversions);
 app.use('/api/v1/public/menu/:slug/events', requireAnalyticsJson, express.json({ limit: '16kb' }));
 app.use('/api/v1/public/menu/:slug/vitals', requireAnalyticsJson, express.json({ limit: '2kb' }));
 app.use('/api/v1/public/menu/:slug/privacy', requireAnalyticsJson, express.json({ limit: '1kb' }));

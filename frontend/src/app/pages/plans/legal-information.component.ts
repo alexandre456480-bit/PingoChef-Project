@@ -45,6 +45,18 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
           curtidas confirmadas continuam sendo contabilizadas pelo servidor. Mídias continuam
           sendo processadas pelos serviços de infraestrutura mencionados acima.
         </p>
+        <h2>Solicitação de acesso antecipado</h2>
+        <p>
+          Na página de solicitação, os campos preenchidos compõem uma mensagem para o WhatsApp.
+          Ao abrir o link, os dados da mensagem são encaminhados ao WhatsApp para que você confirme
+          o envio. Usamos a mensagem recebida para analisar sua solicitação e responder sobre o convite.
+        </p>
+        <p>
+          Com sua autorização, medimos as visitas e interações com essa página. Usamos identificadores
+          aleatórios, tipo de dispositivo e informações de campanha, sem incluir os campos do formulário.
+          Mantemos esses eventos por até 185 dias. Você pode alterar sua escolha em Preferências de privacidade,
+          no rodapé da página de solicitação.
+        </p>
         <h2>Contato</h2>
         <p>
           Para dúvidas sobre dados ou solicitação de exclusão, contate

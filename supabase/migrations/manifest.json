@@ -342,5 +342,9 @@
   {
     "file": "20261214233037_public_menu_storage_variants.sql",
     "sha256": "2a675ccfbd540ae06ebf5131eb1773ed9297a4ac284efeb45562850fa1e79641"
+  },
+  {
+    "file": "20261216000000_conversion_analytics.sql",
+    "sha256": "2861c3abe3845355d7615fe599f401c4a55fbbdabbb88b6c47eaad975a11cc04"
   }
 ]
