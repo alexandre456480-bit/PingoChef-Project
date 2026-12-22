@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuFontsService } from './services/menu-fonts.service';
+import { updateInstitutionalMetadata } from './institutional-metadata';
 import { AuthService } from './services/auth.service';
 import { isTemporarySessionError, OwnerSessionState } from './services/owner-session-state.service';
 import { finalize, take } from 'rxjs';
@@ -29,10 +30,14 @@ export class App {
       onCleanup(() => retries.forEach(timer => clearTimeout(timer)));
     });
     const fonts = inject(MenuFontsService);
+    const document = inject(DOCUMENT);
     const isPublic = (url: string) => /^\/(m|c|q)\//.test(url);
-    fonts.platform(isPublic(inject(DOCUMENT).location.pathname));
+    fonts.platform(isPublic(document.location.pathname));
     inject(Router).events.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(event => {
-      if (event instanceof NavigationEnd) fonts.platform(isPublic(event.urlAfterRedirects));
+      if (event instanceof NavigationEnd) {
+        fonts.platform(isPublic(event.urlAfterRedirects));
+        updateInstitutionalMetadata(document, event.urlAfterRedirects);
+      }
     });
   }
 

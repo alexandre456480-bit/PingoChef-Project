@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, OnInit, afterNextRender, computed, inject, Injector, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, take } from 'rxjs';
@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideArrowRight, LucideCheck, LucideDynamicIcon, LucideImage, LucideStore, LucideType, LucidePalette, LucideUtensils, LucideLayoutTemplate, LucideUpload, LucidePencil } from '@lucide/angular';
 import { API_BASE_URL } from '../../constants/api';
 import { AVAILABLE_TEMPLATES } from '../../constants/menu-templates';
+import { buildPublicMenuUrl } from '../../constants/public-menu';
 import { AuthService } from '../../services/auth.service';
 import { AVAILABLE_PALETTES, DesignService, PaletteColors, PaletteConfig } from '../../services/design.service';
 import { ImageCropService } from '../../services/image-crop.service';
@@ -13,7 +14,7 @@ import { imageSaveError } from '../../services/image-payload.service';
 import { DialogFocusDirective } from '../../components/dialog-focus.directive';
 
 const steps = [
-  { label: 'Nome', title: 'Como se chama seu negócio?', icon: LucideStore },
+  { label: 'Nome e link', title: 'Como se chama seu negócio?', icon: LucideStore },
   { label: 'Descrição', title: 'Apresente seu estabelecimento', icon: LucideType },
   { label: 'Logo', title: 'Dê um rosto ao cardápio', icon: LucideImage },
   { label: 'Cores', title: 'Escolha as cores da sua marca', icon: LucidePalette },
@@ -64,6 +65,8 @@ export class OwnerSetupComponent implements OnInit {
     { key: 'textSecondary', label: 'Textos' },
   ];
   name = '';
+  slug = '';
+  readonly slugTaken = signal(false);
   description = '';
   productName = '';
   productPrice = '';
@@ -73,6 +76,7 @@ export class OwnerSetupComponent implements OnInit {
   ngOnInit() {
     this.step.set(this.auth.account()?.onboarding?.setupStep ?? 0);
     this.name = this.business()?.name ?? '';
+    this.slug = this.business()?.slug ?? '';
     this.description = this.business()?.description ?? '';
     this.logo.set(this.business()?.logo_url ?? null);
     if (this.step() >= 3) void this.loadDesign();
@@ -131,10 +135,20 @@ export class OwnerSetupComponent implements OnInit {
     return parts ? Number(parts[1]) * 100 + Number((parts[2] ?? '').padEnd(2, '0')) : 0;
   }
 
+  updateSlug(value: string): void {
+    this.slug = value.toLowerCase();
+    this.slugTaken.set(false);
+  }
+
+  previewUrl(): string {
+    return buildPublicMenuUrl(this.slug.trim() || 'meu-restaurante');
+  }
+
   canContinue(): boolean {
     if (this.saving() || this.cropping()) return false;
     switch (this.step()) {
-      case 0: return this.name.trim().length >= 2 && this.name.trim().length <= 100;
+      case 0: return this.name.trim().length >= 2 && this.name.trim().length <= 100
+        && /^[a-z0-9-]{2,50}$/.test(this.slug.trim()) && !this.slugTaken();
       case 1: return !!this.description.trim() && this.description.trim().length <= 500;
       case 2: return !!this.logo();
       case 3: return this.designReady();
@@ -168,6 +182,10 @@ export class OwnerSetupComponent implements OnInit {
       this.advanceCard(data.step, !skip);
     } catch (error) {
       if (!this.destroyRef.destroyed) {
+        if (step === 0 && error instanceof HttpErrorResponse && error.error?.error?.code === 'SLUG_ALREADY_EXISTS') {
+          this.slugTaken.set(true);
+          return;
+        }
         this.error.set(imageSaveError(error, skip
           ? 'Não foi possível pular esta etapa. Tente novamente.'
           : 'Não foi possível salvar esta etapa. Tente novamente.'));
@@ -188,7 +206,7 @@ export class OwnerSetupComponent implements OnInit {
     if (step < 3) {
       const business = this.business();
       const updates = [
-        { name: this.name.trim() },
+        { name: this.name.trim(), slug: this.slug.trim() },
         { description: this.description.trim() },
         { logo_url: this.logo() },
       ];

@@ -290,6 +290,7 @@
   }
   & .settings-confirm .settings-actions, & .settings-devices .settings-actions { margin-top: 8px; }
   & .settings-form { display: grid; gap: 10px; max-width: 520px; }
+  & .settings-recovery-link { color: var(--pc-link); text-decoration: underline; }
   & .settings-form label { display: grid; gap: 4px; font-weight: 600; }
   & .settings-form :is(input:not([type='checkbox']), textarea, select) {
     width: 100%;

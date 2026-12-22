@@ -62,7 +62,8 @@ export class QrEntryComponent implements OnInit {
             return;
           }
           void this.router.navigate(['/m', r.data.slug], {
-            queryParams: { source: 'qr', qr: r.data.qrId },
+            queryParams: { ...this.route.snapshot.queryParams, source: 'qr', qr: r.data.qrId },
+            fragment: this.route.snapshot.fragment ?? undefined,
             replaceUrl: true,
           });
         },

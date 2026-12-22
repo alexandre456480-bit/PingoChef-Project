@@ -30,7 +30,13 @@ import { AuthService } from '../../services/auth.service';
             <div class="form-group"><label class="form-label" for="business-slug">Identificador do cardápio</label><input id="business-slug" class="form-input-capsule" name="slug" [(ngModel)]="registration.slug" pattern="[a-z0-9-]{3,50}" required /></div>
           }
           <button class="btn-wave-primary" type="submit" [disabled]="busy || !ready">{{ busy ? 'Aguarde...' : 'Continuar' }}</button>
-        </form><div class="auth-bottom-links"><a routerLink="/login">Voltar para o login</a></div>
+        </form><div class="auth-bottom-links">
+          @if (mode === 'reset' && error && !ready) {
+            <a routerLink="/forgot-password">Solicitar novo link</a>
+          } @else {
+            <a routerLink="/login">Voltar para o login</a>
+          }
+        </div>
       </main></section></div>`
 })
 export class AccountAccessComponent implements OnInit {
@@ -38,12 +44,23 @@ export class AccountAccessComponent implements OnInit {
   registration = { fullName: '', businessName: '', slug: '' };
   message = ''; error = ''; busy = false; ready = false;
   accountEmail = '';
+  private readonly invalidRecovery: boolean;
   constructor(private auth: AuthService, route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef) {
     this.mode = route.snapshot.data['mode'];
+    const recovery = route.snapshot.queryParamMap.get('recovery');
+    this.invalidRecovery = recovery === 'invalid' || recovery === 'invalid_or_used';
     this.title = this.mode === 'forgot' ? 'Recuperar senha' : this.mode === 'reset' ? 'Definir nova senha' : 'Concluir cadastro';
   }
   ngOnInit(): void {
-    if (this.mode === 'forgot') { this.ready = true; return; }
+    if (this.mode === 'forgot') {
+      this.email = this.auth.currentUser()?.email ?? '';
+      this.ready = true;
+      return;
+    }
+    if (this.mode === 'reset' && this.invalidRecovery) {
+      this.error = 'Este link está inválido, expirou ou já foi usado. Solicite um novo.';
+      return;
+    }
     const session = this.mode === 'reset' ? this.auth.recoverySession() : this.auth.restore();
     session.pipe(finalize(() => this.cdr.markForCheck())).subscribe({ next: (response:any) => { this.accountEmail = response.data?.email || ''; this.ready = true; }, error: () => { this.error = 'A sessão expirou. Solicite um novo link ou entre novamente.'; } });
   }
@@ -56,7 +73,7 @@ export class AccountAccessComponent implements OnInit {
     action.pipe(finalize(() => this.cdr.markForCheck())).subscribe({ next: () => {
       this.busy = false;
       if (this.mode === 'complete') this.router.navigate(['/dashboard']);
-      else if (this.mode === 'reset') this.router.navigate(['/login']);
+      else if (this.mode === 'reset') this.router.navigate(['/login'], { queryParams: { password: 'changed' } });
       else this.message = 'Se o endereço puder receber esta solicitação, enviaremos as instruções por e-mail.';
     }, error: (response: any) => { this.busy = false; this.error = response.error?.error?.message || 'Não foi possível concluir. Tente novamente.'; } });
   }

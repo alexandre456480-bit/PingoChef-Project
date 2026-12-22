@@ -252,15 +252,16 @@ export const ownerForgotPassword = handler(async (req, res) => {
 export const ownerRecover = handler(async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   const tokenHash = z.string().min(32).max(256).regex(/^[A-Za-z0-9_-]+$/).safeParse(req.query.token_hash);
-  const destination = new URL('/reset-password', ownerOrigins()[0]);
-  if (!tokenHash.success || isDemoMode()) { destination.searchParams.set('recovery', 'invalid'); return res.redirect(303, destination.toString()); }
+  // Keep the reset page on the WEB host that receives the host-only cookie.
+  const destination = '/reset-password';
+  if (!tokenHash.success || isDemoMode()) return res.redirect(303, `${destination}?recovery=invalid`);
   const { data, error } = await createPasswordAuthClient().auth.verifyOtp({ token_hash: tokenHash.data, type: 'recovery' });
   if (error || !data.user || !data.session) {
-    destination.searchParams.set('recovery', 'invalid_or_used'); return res.redirect(303, destination.toString());
+    return res.redirect(303, `${destination}?recovery=invalid_or_used`);
   }
   await rejectAdmin(data.user.id);
   await createOwnerSession(req, res, data.user.id, data.session, 'recovery');
-  return res.redirect(303, destination.toString());
+  return res.redirect(303, destination);
 });
 export const ownerRecoverySession = handler(async (req, res) => {
   const session = await resolveOwnerSession(req, 'recovery');

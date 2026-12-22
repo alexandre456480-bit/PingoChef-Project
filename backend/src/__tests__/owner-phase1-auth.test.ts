@@ -278,10 +278,13 @@ describe('Owner BFF session and authentication boundaries',()=>{
     expect(()=>decryptOwnerTokens(encrypted,'b'.repeat(64))).toThrow();
     expect(()=>decryptOwnerTokens(encrypted.slice(0,-5),'a'.repeat(64))).toThrow();
   });
-  it('recovery cookie cannot call /me or owner operations; reset revokes owner sessions',async()=>{
+  it('keeps recovery on the link origin; recovery cannot call /me and reset revokes owner sessions',async()=>{
     const api=app();const old=await login(api);
-    const callback=await request(api).get('/api/v1/auth/recover?token_hash='+('a'.repeat(64)));
+    process.env.FRONTEND_ORIGINS='https://pingochef.com,https://pingochef-web-drab.vercel.app,'+origin;
+    const callback=await request(api).get('/api/v1/auth/recover?token_hash='+('a'.repeat(64)))
+      .set('Host','pingochef-web-drab.vercel.app');
     const cookie=callback.headers['set-cookie'][0].split(';')[0];expect(callback.status).toBe(303);
+    expect(callback.headers.location).toBe('/reset-password');
     expect((await request(api).get('/api/v1/auth/me').set('Cookie',cookie)).status).toBe(403);
     const recovery=await request(api).get('/api/v1/auth/recovery-session').set('Cookie',cookie);
     const reset=await request(api).post('/api/v1/auth/reset-password').set('Origin',origin).set('Cookie',cookie).set('X-CSRF-Token',recovery.body.data.csrfToken).send({password:'NewPassword123!'});

@@ -2,14 +2,14 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, Injector, OnInit, Output, afterNextRender, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LucideDynamicIcon, LucideEye, LucideEyeOff, LucideMonitor, LucideSmartphone, LucideTablet } from '@lucide/angular';
 import { finalize } from 'rxjs';
 import { AuthService, OwnerDevice } from '../../../../services/auth.service';
 
 @Component({
   selector: 'app-settings-security',
-  imports: [FormsModule, DatePipe, LucideDynamicIcon],
+  imports: [FormsModule, DatePipe, LucideDynamicIcon, RouterLink],
   template: `
     <section class="settings-card">
       <h3>Senha de acesso</h3>
@@ -44,6 +44,7 @@ import { AuthService, OwnerDevice } from '../../../../services/auth.service';
             </button>
             <button type="button" class="settings-button" [disabled]="busy" (click)="cancelPassword()">Cancelar</button>
           </div>
+          @if (!busy) { <p><a class="settings-recovery-link" routerLink="/forgot-password">Esqueci minha senha</a></p> }
         </form>
       }
     </section>

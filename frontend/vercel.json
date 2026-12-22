@@ -2,6 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
+      "source": "/(.*)",
+      "missing": [{ "type": "host", "value": "pingochef\\.com" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/:privateRoute(api|admin|dashboard|login|register|forgot-password|reset-password|complete-registration|confirm-email|verify-email|primeiros-passos|q)/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/:pwaFile(ngsw[.]json|ngsw-worker[.]js|pingochef-worker[.]js|safety-worker[.]js|worker-basic[.]min[.]js|manifest[.]webmanifest)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate" }]
     },
@@ -34,7 +43,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://pingochef-api.vercel.app/api/:path*"
+      "destination": "https://api.pingochef.com/api/:path*"
     },
     {
       "source": "/(.*)",

@@ -1,10 +1,10 @@
 import express from 'express';
 import request from 'supertest';
-import { createUserClient } from '../config/supabase';
+import { createUserClient, supabaseAdmin } from '../config/supabase';
 import businessRoutes from '../routes/business.routes';
 import { disabledOrders, orderSettingsSchema, publicOrderSettings } from '../utils/order-settings';
 
-jest.mock('../config/supabase', () => ({ isSupabaseConfigured: true, supabaseAdmin: {}, createUserClient: jest.fn() }));
+jest.mock('../config/supabase', () => ({ isSupabaseConfigured: true, supabaseAdmin: { from: jest.fn() }, createUserClient: jest.fn() }));
 jest.mock('../middleware/auth.middleware', () => ({ authenticateJwt: (req: any, _res: any, next: any) => {
   req.businessId = 'tenant'; req.userId = 'owner'; req.accessToken = 'owner-token'; next();
 } }));
@@ -20,6 +20,7 @@ beforeEach(() => {
   const query = { select, update, eq, neq: jest.fn().mockReturnThis(), maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }) };
   select.mockReturnValue(query); update.mockReturnValue(query); eq.mockReturnValue(query);
   (createUserClient as jest.Mock).mockReturnValue({ from: () => query });
+  (supabaseAdmin.from as jest.Mock).mockReturnValue(query);
 });
 it('saves owner-scoped orders, reloads them, supports disabling and preserves omitted settings', async () => {
   const api = app();

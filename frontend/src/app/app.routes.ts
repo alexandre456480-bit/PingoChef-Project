@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Router, Routes } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { inject } from '@angular/core';
 import { authGuard } from './guards/auth.guard';
@@ -30,6 +30,7 @@ export const routes: Routes = [
   { path: 'm/:slug/privacidade', title: 'Privacidade no cardápio | PingoChef', loadComponent: () => import('./pages/public-menu/visitor-privacy.component').then(m => m.VisitorPrivacyComponent) },
   { path: 'm/:slug', loadComponent:()=>import('./pages/public-menu/public-menu.component').then(m=>m.PublicMenuComponent) },
   { path: 'q/:identifier', loadComponent:()=>import('./pages/public-menu/qr-entry.component').then(m=>m.QrEntryComponent) },
-  { path: 'c/:slug', redirectTo: 'm/:slug', pathMatch: 'full' },
+  { path: 'c/:slug', pathMatch: 'full', redirectTo: ({ params, queryParams, fragment }) =>
+    inject(Router).createUrlTree(['/m', params['slug']], { queryParams, fragment: fragment ?? undefined }) },
   { path: '**', redirectTo: 'login' }
 ];

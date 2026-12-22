@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, switchMap, catchError, of, finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SITE_ORIGIN } from '../constants/site';
 import { AdminApiService, AdminInvitation, InvitationPlanCode } from './admin-api.service';
 
 @Component({
@@ -231,7 +232,7 @@ export class AdminInvitesComponent {
     try { await navigator.clipboard.writeText(value); this.copyStatus = 'Copiado.'; }
     catch { this.copyStatus = 'Não foi possível copiar automaticamente.'; }
   }
-  copyMessage() { void this.copy(`Você foi convidado para o PingoChef. Acesse https://pingochef.com/plans, inicie o cadastro pelo Free e use o código ${this.freshCode}.${this.freshBenefit}`); }
+  copyMessage() { void this.copy(`Você foi convidado para o PingoChef. Acesse ${SITE_ORIGIN}/plans, inicie o cadastro pelo Free e use o código ${this.freshCode}.${this.freshBenefit}`); }
   revoke(row: AdminInvitation) {
     if (!window.confirm(`Revogar o convite ${row.code_hint || 'selecionado'}?`)) return;
     this.api.revokeInvitation(row.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({

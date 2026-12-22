@@ -153,9 +153,10 @@ Depois que o backend possuir uma URL HTTPS estável:
 As migrations em `supabase/migrations` devem ser aplicadas em ordem antes da
 primeira implantação do backend.
 
-O domínio público atual é `https://pingochef-web-drab.vercel.app`; a API é
-`https://pingochef-api.vercel.app`. Mantenha `PUBLIC_MENU_ORIGIN`, as allowlists,
-o callback de e-mail e os links do painel alinhados ao domínio público.
+Os domínios oficiais são `https://pingochef.com` (WEB) e `https://api.pingochef.com` (API).
+O navegador continua chamando `/api/v1` na origem do WEB. Consulte o
+[roteiro de migração de domínios](docs/pingochef-migracao-dominios.md) para configuração,
+compatibilidade com links antigos e rollback.
 `backend/vercel.json` inclui a fonte usada para exportar QR PNG/SVG. O endpoint
 autenticado `GET /api/v1/internal/operations/ready` verifica banco, Supabase Auth e renderização PNG.
 

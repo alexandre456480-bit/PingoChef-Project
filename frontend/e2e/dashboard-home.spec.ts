@@ -226,7 +226,7 @@ test('completed onboarding is compact and all Home navigation targets remain usa
   await page.goto('/dashboard');
   home = page.locator('app-dashboard-home');
   const link = home.getByRole('link', { name: 'Abrir cardápio' });
-  await expect(link).toHaveAttribute('href', 'https://pingochef-web-drab.vercel.app/m/pingo-test');
+  await expect(link).toHaveAttribute('href', 'https://pingochef.com/m/pingo-test');
   await expect(link).toHaveAttribute('target', '_blank');
   await home.getByRole('button', { name: 'Criar produto', exact: true }).click();
   await expect(page.locator('app-menu-editor')).toBeVisible();

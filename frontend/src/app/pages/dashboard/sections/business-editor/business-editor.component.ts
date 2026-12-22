@@ -99,20 +99,25 @@ import { PUBLIC_MENU_PATH_LABEL } from '../../../../constants/public-menu';
 
               <div class="form-field" style="--i:3">
                 <div class="label-row">
-                  <label>Slug da URL Pública <span class="required-star">*</span></label>
+                  <label for="business-public-slug">Endereço do cardápio <span class="required-star">*</span></label>
                 </div>
                 <div class="input-addon">
                   <span class="addon-prefix" [title]="publicMenuPathLabel">{{ publicMenuPathLabel }}</span>
                   <input
                     type="text"
+                    id="business-public-slug"
                     [(ngModel)]="form.slug"
+                    (ngModelChange)="slugError = ''"
                     name="bSlug"
+                    [disabled]="isSaving"
+                    [attr.aria-invalid]="!!slugError"
+                    aria-describedby="business-public-slug-feedback"
                     placeholder="meu-restaurante"
                     required
                     class="field-input addon-field"
                   />
                 </div>
-                <span class="field-hint">Endereço direto do seu cardápio para os clientes</span>
+                <span class="field-hint" id="business-public-slug-feedback" aria-live="polite">{{ slugError || 'Endereço direto do seu cardápio para os clientes' }}</span>
               </div>
 
               <div class="form-field full" style="--i:4">
@@ -855,6 +860,7 @@ export class BusinessEditorComponent implements OnInit {
 
   logoPreview: string | null = null;
   isSaving = false;
+  slugError = '';
 
   constructor(private authService: AuthService, private imageCrop: ImageCropService, private cdr: ChangeDetectorRef) {}
 
@@ -1018,6 +1024,11 @@ export class BusinessEditorComponent implements OnInit {
       },
       error: (err: any) => {
         this.isSaving = false;
+        if (err.error?.error?.code === 'SLUG_ALREADY_EXISTS') {
+          this.slugError = 'Este endereço já está em uso por outro estabelecimento. Escolha outro.';
+          this.cdr.markForCheck();
+          return;
+        }
         this.cdr.markForCheck();
         console.error('[BusinessEditor] Erro ao salvar:', err);
 

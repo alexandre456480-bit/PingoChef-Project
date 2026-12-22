@@ -26,6 +26,17 @@
                   <label for="setup-name">Nome do estabelecimento</label>
                   <input id="setup-name" name="name" [(ngModel)]="name" autocomplete="organization"
                     placeholder="Como seus clientes conhecem você?" maxlength="100" required>
+                  <label for="setup-slug">Endereço do cardápio</label>
+                  <input id="setup-slug" name="slug" [ngModel]="slug" (ngModelChange)="updateSlug($event)"
+                    placeholder="meu-restaurante" autocomplete="off" autocapitalize="none" spellcheck="false"
+                    maxlength="50" required [disabled]="saving()" [attr.aria-invalid]="slugTaken()"
+                    aria-describedby="setup-link-preview setup-slug-help">
+                  <div class="setup-link-preview" id="setup-link-preview">
+                    <span>Prévia do link público</span>
+                    <strong>{{ previewUrl() }}</strong>
+                  </div>
+                  <small id="setup-slug-help">Use de 2 a 50 letras minúsculas, números ou hífens.</small>
+                  @if (slugTaken()) { <p class="feedback" role="alert">Este endereço já está em uso por outro estabelecimento. Escolha outro.</p> }
                 }
                 @case (1) {
                   <label for="setup-description">Descrição</label>

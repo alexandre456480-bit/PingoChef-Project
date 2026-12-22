@@ -6,7 +6,7 @@ import { localDb, isDemoMode } from '../config/localDb';
 import { orderSettingsSchema } from '../utils/order-settings';
 import { socialLinksSchema } from '../utils/social-links';
 import { templateRequiresPaidPlan } from '../constants/menu-template';
-import { captureDemoPublication } from '../services/published-menu.service';
+import { captureDemoPublication, demoPublishedSlug } from '../services/published-menu.service';
 
 export const publishBusinessMenuController = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
@@ -96,6 +96,16 @@ const updateBusinessSchema = z.object({
   social_links: socialLinksSchema.optional(),
   order_settings: orderSettingsSchema.optional()
 }).strict();
+
+function slugConflictResponse(res: Response) {
+  return res.status(409).json({
+    success: false,
+    error: {
+      code: 'SLUG_ALREADY_EXISTS',
+      message: 'Este endereço já está em uso por outro estabelecimento. Escolha outro.',
+    },
+  });
+}
 
 /**
  * Consulta os dados do estabelecimento do usuário autenticado
@@ -213,28 +223,15 @@ export const updateBusinessController = async (req: AuthenticatedRequest, res: R
     if (isSupabaseConfigured) {
       const client = req.accessToken ? createUserClient(req.accessToken) : supabaseAdmin;
 
-      // 1. Verificar se o slug já está em uso por outro estabelecimento
-      const { data: existingSlug, error: slugErr } = await client
-        .from('businesses')
-        .select('id')
+      // An old address can still be live while its owner edits a new draft.
+      const { data: publishedSlug, error: slugErr } = await supabaseAdmin
+        .from('published_menus')
+        .select('business_id')
         .eq('slug', sanitizedSlug)
-        .neq('id', businessId)
+        .neq('business_id', businessId)
         .maybeSingle();
-
-      if (slugErr) {
-        console.error('[Business Audit]', { event: 'business_slug_check_failed' });
-      }
-
-      if (existingSlug) {
-        return res.status(409).json({
-          success: false,
-          error: {
-            code: 'SLUG_ALREADY_EXISTS',
-            message: 'Este slug de URL pública já está sendo utilizado por outro estabelecimento.',
-            timestamp: new Date().toISOString()
-          }
-        });
-      }
+      if (slugErr) throw slugErr;
+      if (publishedSlug) return slugConflictResponse(res);
 
       // 2. Atualizar dados no Supabase
       const updatePayload: any = {
@@ -267,6 +264,9 @@ export const updateBusinessController = async (req: AuthenticatedRequest, res: R
       const { data: updated, error: updateErr } = await query.select().maybeSingle();
 
       if (updateErr) {
+        if (updateErr.code === '23505' && updateErr.message.includes('businesses_slug_key')) {
+          return slugConflictResponse(res);
+        }
         console.error('[Business Audit]', { event: 'business_update_failed' });
         return res.status(500).json({
           success: false,
@@ -309,16 +309,11 @@ export const updateBusinessController = async (req: AuthenticatedRequest, res: R
     }
 
     // Verificar slug em memória
-    const slugConflict = localDb.businesses.find(b => b.slug === sanitizedSlug && b.id !== businessId);
+    const slugConflict = localDb.businesses.some(b =>
+      b.id !== businessId && (b.slug === sanitizedSlug || demoPublishedSlug(b.id) === sanitizedSlug),
+    );
     if (slugConflict) {
-      return res.status(409).json({
-        success: false,
-        error: {
-          code: 'SLUG_ALREADY_EXISTS',
-          message: 'Este slug de URL pública já está sendo utilizado por outro estabelecimento.',
-          timestamp: new Date().toISOString()
-        }
-      });
+      return slugConflictResponse(res);
     }
 
     // Atualiza o objeto no banco local

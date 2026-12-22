@@ -577,6 +577,25 @@ test('settings saves the profile, follows system appearance and revokes an indiv
   await expect(page.locator('app-tutorial-overlay')).toBeVisible();
   expect(posts.find(post => post.path === 'business/tutorial')?.body).toEqual({ action: 'restart', step: 'welcome', version: 1 });
 });
+test('settings sends recovery instructions only after the owner confirms their email', async ({ page }) => {
+  await mockApi(page);
+  const emails: string[] = [];
+  await page.route('**/api/v1/auth/forgot-password', route => {
+    emails.push(route.request().postDataJSON().email);
+    return route.fulfill({ status: 202, json: { success: true, data: {} } });
+  });
+  await page.goto('/dashboard');
+  await settings(page);
+  await page.getByRole('button', { name: 'Segurança', exact: true }).click();
+  await page.getByRole('button', { name: 'Alterar senha', exact: true }).click();
+  await page.getByRole('link', { name: 'Esqueci minha senha' }).click();
+  await expect(page.getByLabel('E-mail', { exact: true })).toHaveValue('owner@example.test');
+  expect(emails).toEqual([]);
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('enviaremos as instruções por e-mail');
+  expect(emails).toEqual(['owner@example.test']);
+});
+
 test('password change and account deletion require explicit form validation', async ({ page }) => {
   const { posts } = await mockApi(page);
   await page.goto('/dashboard');

@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import platforms from "../constants/social-platforms.json";
 import request from "supertest";
-import { createUserClient } from "../config/supabase";
+import { createUserClient, supabaseAdmin } from "../config/supabase";
 import businessRoutes from "../routes/business.routes";
 import { publicSocialLinks, socialLinksSchema } from "../utils/social-links";
 
 jest.mock("../config/supabase", () => ({
   isSupabaseConfigured: true,
-  supabaseAdmin: {},
+  supabaseAdmin: { from: jest.fn() },
   createUserClient: jest.fn(),
 }));
 jest.mock("../middleware/auth.middleware", () => ({
@@ -56,6 +56,7 @@ beforeEach(() => {
   update.mockReturnValue(query);
   eq.mockReturnValue(query);
   (createUserClient as jest.Mock).mockReturnValue({ from: () => query });
+  (supabaseAdmin.from as jest.Mock).mockReturnValue(query);
 });
 
 it("persists links through the existing owner-scoped update, preserving old-client omission", async () => {
