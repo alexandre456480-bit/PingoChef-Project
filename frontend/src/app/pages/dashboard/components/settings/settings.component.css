@@ -209,6 +209,13 @@
     color: var(--settings-danger);
     background: color-mix(in srgb, var(--settings-danger) 7%, var(--pc-surface));
   }
+  & .settings-button.settings-whatsapp {
+    border-color: #11673d;
+    background: #147844;
+    color: #fff;
+  }
+  & .settings-button.settings-whatsapp:hover { border-color: #0a5230; background: #10683a; }
+  & .settings-whatsapp img { flex: none; filter: brightness(0) invert(1); }
   & .settings-danger { border-color: color-mix(in srgb, var(--settings-danger) 32%, var(--pc-border)); }
   & .settings-danger .settings-icon { color: var(--settings-danger); }
   & .settings-plan-hero {

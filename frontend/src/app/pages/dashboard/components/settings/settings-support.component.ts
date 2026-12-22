@@ -33,6 +33,11 @@ import { settingsSupportEmail, settingsSupportLink } from './settings-contact';
       <h3>Falar com suporte</h3>
       <p>{{ email }}</p>
       <div class="settings-actions">
+        <a class="settings-button settings-whatsapp" href="https://wa.me/5562981051592"
+          target="_blank" rel="noopener noreferrer">
+          <img src="/assets/social/whatsapp.svg" width="18" height="18" alt="">
+          Conversar no WhatsApp
+        </a>
         <a class="settings-button" [href]="contact">Entrar em contato</a>
         <button class="settings-button" type="button" (click)="copyEmail()">Copiar endereço</button>
       </div>
