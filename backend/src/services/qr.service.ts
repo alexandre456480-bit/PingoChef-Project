@@ -175,6 +175,14 @@ function roundedModule(x: number, y: number, size: number, corners: boolean[]) {
   return `M${x + a} ${y}H${x + size - b}Q${x + size} ${y} ${x + size} ${y + b}V${y + size - c}Q${x + size} ${y + size} ${x + size - c} ${y + size}H${x + d}Q${x} ${y + size} ${x} ${y + size - d}V${y + a}Q${x} ${y} ${x + a} ${y}z`;
 }
 
+function scanInk(color: string, shade = 1) {
+  const channels = [1, 3, 5].map(offset => parseInt(color.slice(offset, offset + 2), 16));
+  const brightness = channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+  // Limit brightness against the white background without changing the saved color.
+  const scale = Math.min(1, 90 / (brightness || 1)) * shade;
+  return '#' + channels.map(value => Math.round(value * scale).toString(16).padStart(2, '0')).join('');
+}
+
 // All downloads use the same raster-safe renderer and a logo area free of functional patterns.
 export function renderQr(
   url: string,
@@ -203,34 +211,46 @@ export function renderQr(
   const inLogo = (row: number, col: number) => !!area && row >= area.start && row < area.start + area.side && col >= area.start && col < area.start + area.side;
   const darkAt = (row: number, col: number) => row >= 0 && col >= 0 && row < n && col < n && !inLogo(row, col) && !!code.modules.get(row, col);
   const inFinder = (row: number, col: number) => (row < 7 && (col < 7 || col >= n - 7)) || (row >= n - 7 && col < 7);
+  const corners = [[-1, -1], [-1, 1], [1, 1], [1, -1]];
   for (let row = 0; row < n; row++)
     for (let col = 0; col < n; col++) {
-      if (!darkAt(row, col) || inFinder(row, col)) continue;
-      if (code.modules.isReserved(row, col))
+      if (inLogo(row, col) || inFinder(row, col)) continue;
+      const dark = !!code.modules.get(row, col);
+      if (code.modules.isReserved(row, col)) {
+        if (!dark) continue;
         modules += `M${xy(col)} ${xy(row)}h${scale}v${scale}h-${scale}z`;
-      else {
+      } else if (dark) {
         const top = darkAt(row - 1, col), right = darkAt(row, col + 1),
           bottom = darkAt(row + 1, col), left = darkAt(row, col - 1);
         modules += roundedModule(xy(col), xy(row), scale, [!top && !left, !top && !right, !bottom && !right, !bottom && !left]);
+      } else {
+        // Round the inside of connected shapes without changing any module centre.
+        for (const [dy, dx] of corners) {
+          if (!darkAt(row + dy, col) || !darkAt(row, col + dx) || !darkAt(row + dy, col + dx)) continue;
+          const x = xy(col + Number(dx > 0)), y = xy(row + Number(dy > 0));
+          const r = scale / 4, inwardX = -dx * r, inwardY = -dy * r;
+          modules += `M${x} ${y}h${inwardX}q${-inwardX} 0 ${-inwardX} ${inwardY}z`;
+        }
       }
     }
-  // Shade toward a darker tone so the gradient never weakens the selected contrast.
-  const endColor = '#' + [1, 3, 5].map(offset => Math.round(parseInt(c.color.slice(offset, offset + 2), 16) * .7).toString(16).padStart(2, '0')).join('');
+  const startColor = scanInk(c.color), endColor = scanInk(c.color, .68);
   const ink = 'url(#qr-ink)';
+  // Keep the finder colour uniform so readers can locate the rounded marker at small sizes.
   const finders = [[0, 0], [n - 7, 0], [0, n - 7]].map(([col, row]) =>
-    `<rect x="${xy(col)}" y="${xy(row)}" width="${7 * scale}" height="${7 * scale}" rx="${scale}" fill="${ink}"/><rect x="${xy(col + 1)}" y="${xy(row + 1)}" width="${5 * scale}" height="${5 * scale}" rx="${scale / 2}" fill="#FFFFFF"/><rect x="${xy(col + 2)}" y="${xy(row + 2)}" width="${3 * scale}" height="${3 * scale}" rx="${scale * .6}" fill="${ink}"/>`
+    `<rect x="${xy(col)}" y="${xy(row)}" width="${7 * scale}" height="${7 * scale}" rx="${scale}" fill="${endColor}"/><rect x="${xy(col + 1)}" y="${xy(row + 1)}" width="${5 * scale}" height="${5 * scale}" rx="${scale / 2}" fill="#FFFFFF"/><rect x="${xy(col + 2)}" y="${xy(row + 2)}" width="${3 * scale}" height="${3 * scale}" rx="${scale * .6}" fill="${endColor}"/>`
   ).join('');
   let image = '', clip = '';
   if (area) {
-    const x = xy(area.start), side = area.side * scale, inner = side - 2 * scale;
-    clip = `<clipPath id="qr-logo-clip"><rect x="${x + scale}" y="${x + scale}" width="${inner}" height="${inner}" rx="${scale}"/></clipPath>`;
-    image = `<rect x="${x}" y="${x}" width="${side}" height="${side}" rx="${scale * 2}" fill="#FFFFFF" stroke="#E7DED8" stroke-width="1"/><image href="${c.logoPng}" x="${x + scale}" y="${x + scale}" width="${inner}" height="${inner}" preserveAspectRatio="xMidYMid meet" clip-path="url(#qr-logo-clip)"/>`;
+    const x = xy(area.start), side = area.side * scale, gap = scale, inner = side - 2 * gap;
+    const inset = x + gap;
+    clip = `<clipPath id="qr-logo-clip"><rect x="${inset}" y="${inset}" width="${inner}" height="${inner}" rx="${inner * .24}"/></clipPath>`;
+    image = `<rect x="${x + 1}" y="${x + 1}" width="${side - 2}" height="${side - 2}" rx="${side * .25}" fill="#FFFFFF" stroke="${startColor}" stroke-opacity=".22"/><image href="${c.logoPng}" x="${inset}" y="${inset}" width="${inner}" height="${inner}" preserveAspectRatio="xMidYMid meet" clip-path="url(#qr-logo-clip)"/>`;
   }
   const fontSize = Math.min(
     22,
     (width - 48) / Math.max(1, c.caption.length * 0.65),
   );
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="qr-ink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c.color}"/><stop offset="1" stop-color="${endColor}"/></linearGradient>${clip}</defs><rect width="100%" height="100%" fill="#FFFFFF"/>${c.frame === "card" ? `<rect x="4" y="4" width="${width - 8}" height="${height - 8}" rx="20" fill="none" stroke="${ink}" stroke-width="3"/>` : ""}<path d="${modules}" fill="${ink}"/>${finders}${image}${c.caption ? `<text x="${width / 2}" y="${width + 16}" text-anchor="middle" font-family="Outfit" font-size="${fontSize}" fill="${c.color}">${xml(c.caption)}</text>` : ""}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="qr-ink" gradientUnits="userSpaceOnUse" x1="${xy(0)}" y1="${xy(0)}" x2="${xy(n)}" y2="${xy(n)}"><stop stop-color="${startColor}"/><stop offset="1" stop-color="${endColor}"/></linearGradient>${clip}</defs><rect width="100%" height="100%" fill="#FFFFFF"/>${c.frame === "card" ? `<rect x="4" y="4" width="${width - 8}" height="${height - 8}" rx="20" fill="none" stroke="${ink}" stroke-width="3"/>` : ""}<path d="${modules}" fill="${ink}"/>${finders}${image}${c.caption ? `<text x="${width / 2}" y="${width + 16}" text-anchor="middle" font-family="Outfit" font-size="${fontSize}" fill="${startColor}">${xml(c.caption)}</text>` : ""}</svg>`;
   const fontPath = [
     resolve(__dirname, "../../assets/fonts/Outfit.ttf"),
     resolve(process.cwd(), "assets/fonts/Outfit.ttf"),

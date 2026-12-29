@@ -140,11 +140,10 @@ async function mock(
   return requests;
 }
 async function qrSection(page: Page) {
-  const nav = page.locator('app-sidebar .nav-item').filter({ hasText: 'QR Code' });
-  await expect(nav).toBeAttached();
+  await expect(page.locator('.dashboard-shell')).toBeVisible({ timeout: 20_000 });
   const menu = page.getByRole('button', { name: 'Abrir menu', exact: true });
   if (await menu.isVisible()) await menu.click();
-  await nav.click();
+  await page.getByRole('navigation').getByRole('button', { name: /^QR Code\b/ }).click();
 }
 test('three saved QR codes disable creation while allowing deletion', async ({ page }) => {
   await mock(page, 'PRO');
@@ -274,6 +273,13 @@ for (const plan of ['MEDIUM', 'PRO'] as const)
     );
     const dimensions = await page.locator('.qr-image').boundingBox();
     expect(dimensions!.width).toBeLessThanOrEqual(info.project.use.viewport!.width);
+    const layout = await page.locator('.qr-layout').evaluate((element) => {
+      const area = element.closest('.qr-section')!;
+      return { width: area.clientWidth, overflow: element.scrollWidth - element.clientWidth,
+        columns: getComputedStyle(element).gridTemplateColumns.split(' ').length };
+    });
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+    expect(layout.columns).toBe(layout.width >= 700 ? 2 : 1);
     const linkColor = await page.locator('.menu-link').evaluate((el) => getComputedStyle(el).color);
     expect(linkColor).toBe('rgb(255, 248, 230)');
     await togglePanelTheme(page);
