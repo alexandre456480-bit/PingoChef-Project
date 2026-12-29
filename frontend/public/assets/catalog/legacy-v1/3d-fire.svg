@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="fireOuter" cx="50%" cy="80%" r="80%">
+          <stop offset="0%" stop-color="#FBBF24"/>
+          <stop offset="40%" stop-color="#F97316"/>
+          <stop offset="100%" stop-color="#DC2626"/>
+        </radialGradient>
+      </defs>
+      <!-- Main Flame -->
+      <path d="M32 6C32 6 46 22 46 38C46 50 38 58 32 58C26 58 18 50 18 38C18 24 32 6 32 6Z" fill="url(#fireOuter)"/>
+      <!-- Inner Flame -->
+      <path d="M32 26C32 26 40 36 40 44C40 50 36 54 32 54C28 54 24 50 24 44C24 36 32 26 32 26Z" fill="#FEF08A"/>
+    </svg>

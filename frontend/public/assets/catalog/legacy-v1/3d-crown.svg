@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="crownGrad" cx="30%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FDE047"/>
+          <stop offset="60%" stop-color="#EAB308"/>
+          <stop offset="100%" stop-color="#A16207"/>
+        </radialGradient>
+      </defs>
+      <!-- Crown Base -->
+      <path d="M12 48L18 22L28 36L32 16L36 36L46 22L52 48H12Z" fill="url(#crownGrad)"/>
+      <!-- Jewels -->
+      <circle cx="18" cy="20" r="3" fill="#EF4444"/>
+      <circle cx="32" cy="14" r="3.5" fill="#3B82F6"/>
+      <circle cx="46" cy="20" r="3" fill="#10B981"/>
+      <rect x="14" y="46" width="36" height="6" rx="2" fill="#CA8A04"/>
+    </svg>

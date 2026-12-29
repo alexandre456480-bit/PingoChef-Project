@@ -346,5 +346,9 @@
   {
     "file": "20261216000000_conversion_analytics.sql",
     "sha256": "2861c3abe3845355d7615fe599f401c4a55fbbdabbb88b6c47eaad975a11cc04"
+  },
+  {
+    "file": "20261229000000_add_claymorphism_template.sql",
+    "sha256": "3e7a3cdc7ccb3e3fd198bcd25e8353933a27108c6504a2c52be2e8cdbe2a1f63"
   }
 ]

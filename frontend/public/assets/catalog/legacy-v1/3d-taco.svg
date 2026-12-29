@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="tacoShell" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FCD34D"/>
+          <stop offset="100%" stop-color="#B45309"/>
+        </linearGradient>
+        <linearGradient id="tacoMeat" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#92400E"/>
+          <stop offset="100%" stop-color="#451A03"/>
+        </linearGradient>
+      </defs>
+      <!-- Shadow -->
+      <ellipse cx="32" cy="56" rx="22" ry="4" fill="#000" opacity="0.15"/>
+      <!-- Taco Shell -->
+      <path d="M8 44C8 26 18 12 32 12C46 12 56 26 56 44C56 48 46 52 32 52C18 52 8 48 8 44Z" fill="url(#tacoShell)"/>
+      <!-- Meat fill -->
+      <path d="M16 40C16 30 22 20 32 20C42 20 48 30 48 40C48 42 42 44 32 44C22 44 16 42 16 40Z" fill="url(#tacoMeat)"/>
+      <!-- Lettuce -->
+      <path d="M14 36C18 34 20 38 24 36C28 34 30 38 34 36C38 34 40 38 44 36C48 34 50 38 50 36" stroke="#22C55E" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <!-- Tomato chunks -->
+      <circle cx="24" cy="32" r="3" fill="#EF4444"/>
+      <circle cx="32" cy="30" r="3" fill="#DC2626"/>
+      <circle cx="40" cy="32" r="3" fill="#EF4444"/>
+      <!-- Cheese shred -->
+      <path d="M20 38Q24 34 28 38T36 38T44 36" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>

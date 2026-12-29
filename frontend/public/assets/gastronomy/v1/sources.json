@@ -1,0 +1,20 @@
+{
+  "Food Icon Pack Classic": {
+    "repository": "https://github.com/michaelbollin/food-icons",
+    "version": "v1.0.0",
+    "sha256": "63f6f7f82752aa1498f69f6dc68bef9378a40b13a0cf6570f12b2bbdafaab1a0",
+    "license": "CC BY 4.0"
+  },
+  "iconito": {
+    "version": "1.2.0",
+    "license": "MIT"
+  },
+  "fluent-emoji-flat": {
+    "version": "1.2.6",
+    "license": "MIT"
+  },
+  "lucide": {
+    "version": "1.2.170",
+    "license": "ISC"
+  }
+}

@@ -21,7 +21,7 @@ export interface TemplateConfig {
 
 export const DEFAULT_TEMPLATE_KEY = 'default';
 
-export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
+const defaultTemplate: TemplateConfig = {
   key: DEFAULT_TEMPLATE_KEY,
   supportsLayouts: true,
   name: 'Padrão',
@@ -38,6 +38,15 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [{
   buttonRadius: 12,
   itemRadius: 16,
   itemImageSize: 84
+};
+
+export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [defaultTemplate, {
+  ...defaultTemplate,
+  key: 'claymorphism',
+  name: 'Claymorphism',
+  category: 'thematic',
+  description: 'Superfícies macias, relevos e detalhes artesanais inspirados em massinha.',
+  idealFor: 'Uma apresentação tátil que acompanha a identidade da sua marca.',
 }, {
   key: 'centered-cover',
   name: 'Capa Central',

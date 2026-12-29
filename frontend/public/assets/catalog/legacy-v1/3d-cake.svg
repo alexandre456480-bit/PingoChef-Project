@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="cakePink" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FDA4AF"/>
+          <stop offset="100%" stop-color="#E11D48"/>
+        </linearGradient>
+        <linearGradient id="cakeFrosting" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#FDE68A"/>
+        </linearGradient>
+      </defs>
+      <!-- Shadow -->
+      <ellipse cx="32" cy="58" rx="20" ry="4" fill="#000" opacity="0.15"/>
+      <!-- Bottom tier -->
+      <rect x="12" y="38" width="40" height="18" rx="4" fill="url(#cakePink)"/>
+      <ellipse cx="32" cy="38" rx="20" ry="5" fill="#FB7185"/>
+      <!-- Top tier -->
+      <rect x="18" y="22" width="28" height="16" rx="4" fill="url(#cakePink)"/>
+      <ellipse cx="32" cy="22" rx="14" ry="4" fill="#FDA4AF"/>
+      <!-- Frosting drip -->
+      <path d="M18 24C20 28 22 26 24 30C26 26 28 28 30 24C32 28 34 26 36 30C38 26 40 28 42 24C44 28 46 26 46 24" stroke="url(#cakeFrosting)" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <!-- Candle -->
+      <rect x="30" y="12" width="4" height="10" rx="1" fill="#FBBF24"/>
+      <!-- Flame -->
+      <path d="M32 8C32 8 34 10 34 12C34 13 33 14 32 14C31 14 30 13 30 12C30 10 32 8 32 8Z" fill="#F97316"/>
+      <ellipse cx="32" cy="11" rx="1" ry="1.5" fill="#FEF08A"/>
+    </svg>

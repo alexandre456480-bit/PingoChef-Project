@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="boxGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#EF4444"/>
+          <stop offset="100%" stop-color="#991B1B"/>
+        </linearGradient>
+        <linearGradient id="fryGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FDE047"/>
+          <stop offset="100%" stop-color="#CA8A04"/>
+        </linearGradient>
+      </defs>
+      <!-- Fries Sticks -->
+      <rect x="18" y="10" width="6" height="26" rx="2" fill="url(#fryGrad)" transform="rotate(-10 21 23)"/>
+      <rect x="25" y="6" width="6.5" height="30" rx="2" fill="url(#fryGrad)" transform="rotate(-3 28 21)"/>
+      <rect x="33" y="8" width="6" height="28" rx="2" fill="url(#fryGrad)" transform="rotate(8 36 22)"/>
+      <rect x="40" y="12" width="6" height="24" rx="2" fill="url(#fryGrad)" transform="rotate(15 43 24)"/>
+      <!-- Box -->
+      <path d="M14 26L18 56C18 58 20 60 22 60H42C44 60 46 58 46 56L50 26C50 24 48 24 46 25C42 27 37 28 32 28C27 28 22 27 18 25C16 24 14 24 14 26Z" fill="url(#boxGrad)"/>
+      <path d="M26 36C26 32 30 30 32 30C34 30 38 32 38 36V44C38 45 37 46 36 46H28C27 46 26 45 26 44V36Z" fill="#FBBF24" opacity="0.9"/>
+    </svg>

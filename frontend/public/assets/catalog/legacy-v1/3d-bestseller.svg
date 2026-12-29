@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="bsGold" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FFFBEB"/>
+          <stop offset="25%" stop-color="#FDE047"/>
+          <stop offset="65%" stop-color="#F59E0B"/>
+          <stop offset="100%" stop-color="#B45309"/>
+        </radialGradient>
+        <linearGradient id="bsBase" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#451A03"/>
+          <stop offset="50%" stop-color="#78350F"/>
+          <stop offset="100%" stop-color="#271103"/>
+        </linearGradient>
+      </defs>
+      <!-- Trophy Shadow -->
+      <ellipse cx="32" cy="59" rx="18" ry="4" fill="#000" opacity="0.25"/>
+      <!-- Trophy Base -->
+      <path d="M20 54H44L46 58H18L20 54Z" fill="url(#bsBase)"/>
+      <rect x="22" y="48" width="20" height="6" rx="2" fill="url(#bsGold)"/>
+      <path d="M28 42H36L34 48H30L28 42Z" fill="url(#bsGold)"/>
+      <!-- Trophy Handles -->
+      <path d="M12 18C12 28 20 32 26 34V30C22 28 16 26 16 18H12Z" fill="url(#bsGold)"/>
+      <path d="M52 18C52 28 44 32 38 34V30C42 28 48 26 48 18H52Z" fill="url(#bsGold)"/>
+      <!-- Cup Body -->
+      <path d="M16 12H48C48 28 42 38 32 40C22 38 16 28 16 12Z" fill="url(#bsGold)"/>
+      <!-- Star Medallion #1 inside Cup -->
+      <circle cx="32" cy="24" r="9" fill="#FFFBEB" opacity="0.3"/>
+      <polygon points="32 17 34.5 22 40 22.8 36 26.7 37 32 32 29.4 27 32 28 26.7 24 22.8 29.5 22" fill="#FEF08A"/>
+      <!-- Rim highlight -->
+      <ellipse cx="32" cy="12" rx="16" ry="3" fill="#FEF08A"/>
+    </svg>

@@ -2,9 +2,10 @@ import { CdkDrag, CdkDragHandle, CdkDropList, CdkDragDrop, moveItemInArray } fro
 import { Component, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MenuService, Category, MenuItem, Subcategory } from '../../../../services/menu.service';
-import { ICON_CATALOG, ICON_GROUPS, CatalogIcon, findCatalogIcon } from '../../../../constants/icon-catalog';
+import { hasMenuIcon } from '../../../../constants/menu-icon-reference';
+import { MenuSymbolComponent } from '../../../../components/menu-symbol/menu-symbol.component';
+import { IconLibraryComponent } from '../../../../components/icon-library/icon-library.component';
 import { AuthService } from '../../../../services/auth.service';
 import { ProductRecommendationsEditorComponent } from './product-recommendations-editor.component';
 import { DialogFocusDirective } from '../../../../components/dialog-focus.directive';
@@ -15,7 +16,7 @@ import { ProductFlavor } from '../../../../models/product-flavors';
 @Component({
   selector: 'app-menu-editor',
   standalone: true,
-  imports: [CdkDrag, CdkDragHandle, CdkDropList, CommonModule, FormsModule, ProductRecommendationsEditorComponent, ProductFlavorsEditorComponent, DialogFocusDirective],
+  imports: [CdkDrag, CdkDragHandle, CdkDropList, CommonModule, FormsModule, ProductRecommendationsEditorComponent, ProductFlavorsEditorComponent, DialogFocusDirective, MenuSymbolComponent, IconLibraryComponent],
   styleUrls: ['./product-item-editor.css', './category-order.css', './product-order.css'],
   template: `
     <div class="menu-container" #productPreviewHost>
@@ -54,8 +55,8 @@ import { ProductFlavor } from '../../../../models/product-flavors';
                 <div class="chip-icon img-wrap">
                   <img [src]="cat.imageUrl" [alt]="cat.name" class="chip-custom-img" />
                 </div>
-              } @else if (cat.iconType !== 'none' && getCategoryIconSvg(cat)) {
-                <div class="chip-icon svg-wrap" [innerHTML]="getCategoryIconSvg(cat)"></div>
+              } @else if (cat.iconType !== 'none' && hasMenuIcon(cat.iconKey || cat.icon)) {
+                <div class="chip-icon svg-wrap"><app-menu-symbol [iconKey]="cat.iconKey || cat.icon" [size]="20" /></div>
               }
               <span class="chip-label">{{ cat.name }}@if (!cat.isActive) { <small class="category-hidden-label">Oculta</small> }</span>
               </button>
@@ -279,10 +280,11 @@ import { ProductFlavor } from '../../../../models/product-flavors';
     <!-- Modal: Category -->
     @if (showCategoryModal) {
       <div class="modal-overlay" (click)="showCategoryModal = false">
-        <div class="modal-card category-modal" (click)="$event.stopPropagation()">
+        <div class="modal-card category-modal" role="dialog" aria-modal="true" aria-labelledby="category-modal-title" tabindex="-1"
+          appDialogFocus [dialogFocusEnabled]="!iconPickerOpen" (dialogEscape)="showCategoryModal = false" (click)="$event.stopPropagation()">
           <div class="modal-top">
-            <h3 class="modal-title">{{ editingCategoryId ? 'Editar Categoria' : 'Nova Categoria' }}</h3>
-            <button class="modal-close" (click)="showCategoryModal = false">
+            <h3 id="category-modal-title" class="modal-title">{{ editingCategoryId ? 'Editar Categoria' : 'Nova Categoria' }}</h3>
+            <button type="button" class="modal-close" aria-label="Fechar editor de categoria" (click)="showCategoryModal = false">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
@@ -311,68 +313,12 @@ import { ProductFlavor } from '../../../../models/product-flavors';
                 </button>
               </div>
 
-              <!-- MODO: CATÁLOGO DE ÍCONES (2D e 3D) -->
               @if (catForm.mode === 'catalog') {
-                <div class="catalog-picker-box">
-                  <div class="catalog-toolbar">
-                    <div class="search-input-wrap">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                      <input type="text" [(ngModel)]="iconSearchQuery" (ngModelChange)="iconPageSize = 96" name="iconSearch" aria-label="Buscar ícones de categoria" placeholder="Pesquisar por nome ou tag (ex: burger, chopp, pizza)..." class="catalog-search-input" />
-                      @if (iconSearchQuery) {
-                        <button type="button" class="clear-search-btn" aria-label="Limpar busca de ícones" (click)="iconSearchQuery = ''; iconPageSize = 96">✕</button>
-                      }
-                    </div>
-
-                    <div class="type-filter-group">
-                      <button type="button" class="type-btn" [class.active]="iconFilterType === 'all'" (click)="iconFilterType = 'all'; iconPageSize = 96">
-                        Todos
-                      </button>
-                      <button type="button" class="type-btn" [class.active]="iconFilterType === '2d'" (click)="iconFilterType = '2d'; iconPageSize = 96">
-                        Ícones 2D
-                      </button>
-                      <button type="button" class="type-btn" [class.active]="iconFilterType === '3d'" (click)="iconFilterType = '3d'; iconPageSize = 96">
-                        Ícones 3D
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Grupos de ícones -->
-                  <div class="groups-filter-scroll">
-                    <button type="button" class="grp-chip" [class.active]="selectedIconGroup === 'all'" (click)="selectedIconGroup = 'all'; iconPageSize = 96">Todos</button>
-                    @for (grp of iconGroups; track grp) {
-                      <button type="button" class="grp-chip" [class.active]="selectedIconGroup === grp" (click)="selectedIconGroup = grp; iconPageSize = 96">{{ grp }}</button>
-                    }
-                  </div>
-
-                  <!-- Grid de Ícones com Scroll -->
-                  <div class="icons-grid-container">
-                    @for (icon of filteredIcons.slice(0, iconPageSize); track icon.id) {
-                      <button
-                        type="button"
-                        class="icon-select-card"
-                        [class.selected]="catForm.iconKey === icon.id"
-                        [attr.aria-label]="icon.name + ' · ' + icon.type.toUpperCase()"
-                        [attr.aria-pressed]="catForm.iconKey === icon.id"
-                        (click)="selectCatalogIcon(icon)"
-                        [title]="icon.name">
-                        <div class="icon-visual" [innerHTML]="getSafeSvg(icon.svg)"></div>
-                        <span class="icon-name-label">{{ icon.name }}</span>
-                        <span class="icon-kind-badge" [class.is-3d]="icon.type === '3d'">{{ icon.type === '3d' ? '3D' : '2D' }}</span>
-                        @if (catForm.iconKey === icon.id) {
-                          <div class="selected-indicator">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                          </div>
-                        }
-                      </button>
-                    } @empty {
-                      <div class="empty-icons-msg">
-                        Nenhum ícone encontrado para "{{ iconSearchQuery }}". Tente outro termo.
-                      </div>
-                    }
-                  </div>
-                  @if (iconPageSize < filteredIcons.length) {
-                    <button type="button" class="grp-chip" (click)="iconPageSize = iconPageSize + 96">Mostrar mais ícones ({{ iconPageSize }} de {{ filteredIcons.length }})</button>
-                  }
+                <div class="category-icon-choice">
+                  <span class="category-icon-preview">
+                    <app-menu-symbol [iconKey]="catForm.iconKey" [size]="25" />
+                  </span>
+                  <button type="button" class="btn-ghost" (click)="iconPickerOpen = true">Escolher ícone</button>
                 </div>
               }
 
@@ -452,8 +398,8 @@ import { ProductFlavor } from '../../../../models/product-flavors';
               <span class="preview-header-label">Prévia de como aparecerá no Cardápio:</span>
               <div class="chip-preview-sample" [attr.data-display-mode]="catForm.displayMode">
                 @if (catForm.displayMode !== 'icon_only' || catForm.mode !== 'none') {
-                  @if (catForm.mode === 'catalog' && selectedIconSvg) {
-                    <div class="sample-icon-svg" [innerHTML]="selectedIconSvg"></div>
+                  @if (catForm.mode === 'catalog' && hasMenuIcon(catForm.iconKey)) {
+                    <div class="sample-icon-svg"><app-menu-symbol [iconKey]="catForm.iconKey" [size]="24" /></div>
                   } @else if (catForm.mode === 'image' && catForm.imageUrl) {
                     <img [src]="catForm.imageUrl" alt="Chip Icon" class="sample-icon-img" />
                   }
@@ -471,6 +417,17 @@ import { ProductFlavor } from '../../../../models/product-flavors';
           </form>
         </div>
       </div>
+    }
+
+    @if (showCategoryModal && iconPickerOpen) {
+      @defer (on immediate) {
+        <app-icon-library [context]="catForm.name" [initial]="catForm.iconKey"
+          (selection)="applyCategoryIcon($event.key)" (dismissed)="iconPickerOpen = false" />
+      } @loading (after 150ms) {
+        <span class="icon-library-loading" role="status">Abrindo biblioteca…</span>
+      } @error {
+        <button type="button" class="icon-library-loading" (click)="iconPickerOpen = false">Não foi possível abrir. Fechar</button>
+      }
     }
 
     <!-- Modal: Item -->
@@ -1390,182 +1347,37 @@ import { ProductFlavor } from '../../../../models/product-flavors';
       color: #F47B20;
       box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     }
-    .catalog-picker-box {
-      background: #141417;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      padding: 14px;
+    .category-icon-choice {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
-    }
-    .catalog-toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .search-input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .search-input-wrap svg {
-      position: absolute;
-      left: 12px;
-      color: #71717A;
-    }
-    .catalog-search-input {
-      width: 100%;
-      background: #1A1A1E;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 8px 32px 8px 36px;
-      color: #FFF;
-      font-size: 0.82rem;
-      outline: none;
-      box-sizing: border-box;
-    }
-    .catalog-search-input:focus {
-      border-color: #F47B20;
-    }
-    .clear-search-btn {
-      position: absolute;
-      right: 10px;
-      background: none;
-      border: none;
-      color: #71717A;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-    .type-filter-group {
-      display: flex;
-      gap: 6px;
-    }
-    .type-btn {
-      flex: 1;
-      background: #1E1E22;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
-      color: #A1A1AA;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 6px 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .type-btn.active {
-      background: #F47B20;
-      color: #FFF;
-      border-color: #F47B20;
-    }
-    .groups-filter-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .grp-chip {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 20px;
-      color: #A1A1AA;
-      font-size: 0.72rem;
-      padding: 3px 10px;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .grp-chip.active {
-      background: rgba(244, 123, 32, 0.2);
-      border-color: rgba(244, 123, 32, 0.4);
-      color: #F47B20;
-    }
-    .icons-grid-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 10px;
-      max-height: 220px;
-      overflow-y: auto;
-      padding: 4px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
-    }
-    .icon-select-card {
-      background: #1C1C20;
-      border: 1.5px solid rgba(255, 255, 255, 0.06);
+      padding: 8px;
+      border: 1px solid var(--panel-border);
       border-radius: 12px;
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.2s;
+      background: var(--panel-surface-muted);
     }
-    .icon-select-card:hover {
-      border-color: rgba(244, 123, 32, 0.4);
-      transform: translateY(-2px);
-      background: #24242A;
+    .category-icon-preview {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+      background: var(--panel-surface);
     }
-    .icon-select-card.selected {
-      border-color: #F47B20;
-      background: rgba(244, 123, 32, 0.1);
-      box-shadow: 0 0 12px rgba(244, 123, 32, 0.2);
+    .icon-library-loading {
+      position: fixed;
+      z-index: 12000;
+      inset: auto auto 18px 50%;
+      transform: translateX(-50%);
+      padding: 12px 16px;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      background: var(--panel-surface);
+      color: var(--panel-text);
     }
-    .icon-visual {
-      width: 38px;
-      height: 38px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .icon-visual svg {
-      width: 100%;
-      height: 100%;
-    }
-    .icon-name-label {
-      font-size: 0.68rem;
-      color: #D4D4D8;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 90px;
-    }
-    .icon-kind-badge {
-      font-size: 0.58rem;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #A1A1AA;
-    }
-    .icon-kind-badge.is-3d {
-      background: linear-gradient(135deg, #F47B20, #E11D48);
-      color: #FFF;
-    }
-    .selected-indicator {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 16px;
-      height: 16px;
-      background: #F47B20;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFF;
-    }
-    .empty-icons-msg {
-      grid-column: 1 / -1;
-      padding: 24px;
-      text-align: center;
-      color: #71717A;
-      font-size: 0.8rem;
-    }
+
     .custom-image-box {
       background: #141417;
       border: 1px solid rgba(255, 255, 255, 0.06);
@@ -2297,12 +2109,8 @@ export class MenuEditorComponent implements OnInit {
   selectedCategoryId: string | null = null;
   searchQuery = '';
 
-  // Icon catalog
-  iconGroups = ICON_GROUPS;
-  iconFilterType: 'all' | '2d' | '3d' = 'all';
-  iconSearchQuery = '';
-  iconPageSize = 96;
-  selectedIconGroup = 'all';
+  readonly hasMenuIcon = hasMenuIcon;
+  iconPickerOpen = false;
 
   // Modal state
   showCategoryModal = false;
@@ -2394,7 +2202,6 @@ export class MenuEditorComponent implements OnInit {
   constructor(
     public menuService: MenuService,
     private auth:AuthService,
-    private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef,
     private imageCrop: ImageCropService
   ) {}
@@ -2403,45 +2210,17 @@ export class MenuEditorComponent implements OnInit {
     this.menuService.loadSubcategories().subscribe();
   }
 
-  get filteredIcons(): CatalogIcon[] {
-    let list = ICON_CATALOG;
-    if (this.iconFilterType !== 'all') {
-      list = list.filter(i => i.type === this.iconFilterType);
-    }
-    if (this.selectedIconGroup !== 'all') {
-      list = list.filter(i => i.group === this.selectedIconGroup);
-    }
-    if (this.iconSearchQuery.trim()) {
-      const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      const terms = normalize(this.iconSearchQuery.trim()).split(/\s+/);
-      list = list.filter(i => terms.every(term => normalize([i.name, i.group, i.source || '', ...i.tags].join(' ')).includes(term)));
-    }
-    return list;
-  }
-
-  get selectedIconSvg(): SafeHtml | null {
-    if (!this.catForm.iconKey) return null;
-    const icon = findCatalogIcon(this.catForm.iconKey);
-    return icon ? this.sanitizer.bypassSecurityTrustHtml(icon.svg) : null;
-  }
-
-  getSafeSvg(svgStr: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(svgStr);
-  }
-
-  getCategoryIconSvg(cat: Category): SafeHtml | null {
-    if (cat.iconType === 'none') return null;
-    const icon = findCatalogIcon(cat.iconKey || cat.icon);
-    return icon ? this.sanitizer.bypassSecurityTrustHtml(icon.svg) : null;
-  }
-
   setCategoryMode(mode: 'catalog' | 'image' | 'none'): void {
     this.catForm.mode = mode;
   }
 
-  selectCatalogIcon(icon: CatalogIcon): void {
-    this.catForm.iconKey = icon.id;
-    this.catForm.iconType = icon.type;
+  applyCategoryIcon(key: string | null | undefined): void {
+    this.iconPickerOpen = false;
+    if (key === null) this.setCategoryMode('none');
+    else if (key) {
+      this.catForm.iconKey = key;
+      this.catForm.iconType = key.startsWith('3d-') ? '3d' : '2d';
+    }
   }
 
   onImageError(event: Event): void {
@@ -2497,10 +2276,7 @@ export class MenuEditorComponent implements OnInit {
   openCategoryModal(cat?: Category): void {
     if(!cat && this.auth.account()?.usage?.categories >= this.auth.account()?.entitlements?.MAX_CATEGORIES){this.onToast.emit('Limite de categorias atingido. Compare os planos acima ou edite uma categoria existente.');return;}
     this.editingCategoryId = cat?.id || null;
-    this.iconSearchQuery = '';
-    this.iconPageSize = 96;
-    this.iconFilterType = 'all';
-    this.selectedIconGroup = 'all';
+    this.iconPickerOpen = false;
 
     if (cat) {
       let mode: 'catalog' | 'image' | 'none' = 'catalog';

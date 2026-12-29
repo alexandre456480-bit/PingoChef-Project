@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="breadCrust" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#FBBF24"/>
+          <stop offset="50%" stop-color="#D97706"/>
+          <stop offset="100%" stop-color="#92400E"/>
+        </radialGradient>
+      </defs>
+      <!-- Shadow -->
+      <ellipse cx="32" cy="56" rx="22" ry="5" fill="#000" opacity="0.15"/>
+      <!-- Bread loaf body -->
+      <path d="M10 40C10 28 18 16 32 16C46 16 54 28 54 40C54 48 44 52 32 52C20 52 10 48 10 40Z" fill="url(#breadCrust)"/>
+      <!-- Score marks -->
+      <path d="M22 24Q28 30 34 24" stroke="#92400E" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/>
+      <path d="M30 22Q36 28 42 22" stroke="#92400E" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/>
+      <!-- Flour dust highlights -->
+      <ellipse cx="26" cy="28" rx="4" ry="2" fill="#FFFBEB" opacity="0.5" transform="rotate(-20 26 28)"/>
+      <ellipse cx="38" cy="26" rx="5" ry="2" fill="#FFFBEB" opacity="0.4" transform="rotate(15 38 26)"/>
+      <!-- Steam -->
+      <path d="M28 12Q26 8 29 4" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+      <path d="M36 10Q34 6 37 2" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+    </svg>

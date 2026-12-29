@@ -1,4 +1,4 @@
-import { findCatalogIcon } from './icon-catalog';
+import { hasMenuIcon } from './menu-icon-reference';
 
 export const HOME_ICON_SECTIONS = [
   { key: 'home', label: 'Início', description: 'Botão que volta à página inicial.' },
@@ -17,5 +17,5 @@ export function homeIconChoice(config: unknown, section: HomeIconSection): HomeI
   const icons = (config as Record<string, unknown>)['home_icons'];
   if (!icons || typeof icons !== 'object' || Array.isArray(icons) || !Object.hasOwn(icons, section)) return undefined;
   const choice = (icons as Record<string, unknown>)[section];
-  return choice === null ? null : typeof choice === 'string' && findCatalogIcon(choice) ? choice : undefined;
+  return choice === null ? null : typeof choice === 'string' && hasMenuIcon(choice) ? choice : undefined;
 }

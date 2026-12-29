@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="acaiBowlG" cx="35%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#F8FAFC"/>
+          <stop offset="100%" stop-color="#CBD5E1"/>
+        </radialGradient>
+        <radialGradient id="acaiPurple" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#7C3AED"/>
+          <stop offset="100%" stop-color="#3B0764"/>
+        </radialGradient>
+      </defs>
+      <!-- Bowl -->
+      <path d="M10 28C10 46 20 54 32 54C44 54 54 46 54 28H10Z" fill="url(#acaiBowlG)"/>
+      <ellipse cx="32" cy="28" rx="22" ry="7" fill="#E2E8F0"/>
+      <!-- Açaí surface -->
+      <ellipse cx="32" cy="28" rx="20" ry="6" fill="url(#acaiPurple)"/>
+      <!-- Banana slices -->
+      <ellipse cx="24" cy="26" rx="4" ry="2.5" fill="#FDE68A" transform="rotate(-10 24 26)"/>
+      <ellipse cx="32" cy="24" rx="4" ry="2.5" fill="#FDE68A"/>
+      <ellipse cx="40" cy="26" rx="4" ry="2.5" fill="#FDE68A" transform="rotate(10 40 26)"/>
+      <!-- Strawberry -->
+      <circle cx="28" cy="28" r="3" fill="#EF4444"/>
+      <circle cx="36" cy="28" r="3" fill="#DC2626"/>
+      <!-- Granola sprinkle -->
+      <circle cx="22" cy="30" r="1.5" fill="#D97706" opacity="0.7"/>
+      <circle cx="42" cy="30" r="1.5" fill="#D97706" opacity="0.7"/>
+      <circle cx="32" cy="32" r="1.5" fill="#CA8A04" opacity="0.7"/>
+    </svg>

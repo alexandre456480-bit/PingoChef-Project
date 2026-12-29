@@ -1,0 +1,134 @@
+<dialog #dialog class="library" aria-labelledby="icon-library-title"
+  (cancel)="$event.preventDefault(); close()" (click)="closeOnBackdrop($event)">
+  <header class="library-header">
+    <div class="heading-row">
+      <div>
+        <h2 id="icon-library-title">Escolha um ícone</h2>
+        <p class="context">{{ context().trim() || 'Nova categoria' }}</p>
+      </div>
+      <button type="button" class="icon-button" aria-label="Fechar seleção de ícone" (click)="close()">
+        <svg [lucideIcon]="icons.LucideX" size="20" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <div class="toolbar">
+      <div class="search-box">
+        <svg [lucideIcon]="icons.LucideSearch" size="18" aria-hidden="true"></svg>
+        <input #search type="search" aria-label="Buscar no catálogo" placeholder="Pesquisar ícones…"
+          [value]="query()" (input)="setQuery(search.value)" maxlength="100">
+        @if (query()) {
+          <button type="button" class="icon-button clear" aria-label="Limpar busca" (click)="setQuery(''); search.focus()">
+            <svg [lucideIcon]="icons.LucideX" size="16" aria-hidden="true"></svg>
+          </button>
+        }
+      </div>
+      <div class="styles" role="group" aria-label="Estilo dos ícones">
+        @for (option of styles; track option[0]) {
+          <button type="button" [attr.aria-pressed]="style() === option[0]" (click)="setStyle(option[0])">{{ option[1] }}</button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="library-body">
+    <div class="collections" role="group" aria-label="Coleções">
+      <button type="button" [attr.aria-pressed]="activeFilter() === 'all'" (click)="selectFilter('all')">Todos</button>
+      @for (filter of filters(); track filter[0]) {
+        <button type="button" [attr.aria-pressed]="activeFilter() === filter[0]" (click)="selectFilter(filter[0])">{{ filter[1] }}</button>
+      }
+      <a href="/assets/gastronomy/galeria.html" target="_blank" rel="noopener" class="credits">Galeria e créditos</a>
+    </div>
+    <div #scrollArea class="results">
+      @if (showEmojis()) {
+        <label class="emoji-filter">Categoria de emojis
+          <select #group [value]="emojiGroup()" (change)="emojiGroup.set(group.value); resetPage()">
+            <option value="all">Todas as categorias</option>
+            @for (emojiGroup of emojiGroups; track $index) { <option [value]="$index">{{ emojiGroup }}</option> }
+          </select>
+        </label>
+      } @else if (style() === 'classic') {
+        <label class="emoji-filter">Formato
+          <select #format [value]="classicType()" (change)="classicType.set(format.value); resetPage()">
+            <option value="all">2D e 3D</option>
+            <option value="2d">2D</option>
+            <option value="3d">3D</option>
+          </select>
+        </label>
+      }
+      @if (suggested().length && page() === 0) {
+        <h3>{{ homeSection() ? 'Sugestões para esta seção' : 'Sugestões para esta categoria' }}</h3>
+        <div class="icon-grid suggestions">
+          @for (icon of suggested(); track icon.id) {
+            <ng-container [ngTemplateOutlet]="tile" [ngTemplateOutletContext]="{ $implicit: icon }"></ng-container>
+          }
+        </div>
+      }
+      <h3 #resultsHeading tabindex="-1" class="results-heading">
+        {{ query().trim() ? 'Resultados da busca' : 'Catálogo' }}
+        <span role="status">{{ filtered().length }} {{ filtered().length === 1 ? 'ícone' : 'ícones' }}</span>
+      </h3>
+      @if (showEmojis() && emojiState() === 'loading') {
+        <p class="empty" role="status">Carregando emojis…</p>
+      } @else if (showEmojis() && emojiState() === 'error') {
+        <div class="empty">Não foi possível carregar os emojis. <button type="button" (click)="loadEmojis()">Tentar novamente</button></div>
+      } @else if (!visible().length) {
+        <div class="empty">
+          <svg [lucideIcon]="icons.LucideSearch" size="24" aria-hidden="true"></svg>
+          <strong>Nenhum ícone encontrado</strong>
+          <p>Tente outro termo ou escolha outra coleção.</p>
+          <button type="button" (click)="clearFilters()">Limpar filtros</button>
+        </div>
+      } @else {
+        <div class="icon-grid" role="group" aria-label="Catálogo de ícones">
+          @for (icon of visible(); track icon.id) {
+            <ng-container [ngTemplateOutlet]="tile" [ngTemplateOutletContext]="{ $implicit: icon }"></ng-container>
+          }
+        </div>
+        @if (pages() > 1) {
+          <nav class="pagination" aria-label="Páginas do catálogo">
+            <button type="button" class="icon-button" aria-label="Página anterior" [disabled]="page() === 0" (click)="changePage(page() - 1)">
+              <svg [lucideIcon]="icons.LucideChevronLeft" size="20" aria-hidden="true"></svg>
+            </button>
+            <span>{{ page() + 1 }} de {{ pages() }}</span>
+            <button type="button" class="icon-button" aria-label="Próxima página" [disabled]="page() + 1 === pages()" (click)="changePage(page() + 1)">
+              <svg [lucideIcon]="icons.LucideChevronRight" size="20" aria-hidden="true"></svg>
+            </button>
+          </nav>
+        }
+      }
+    </div>
+  </div>
+
+  <footer class="library-footer">
+    @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+    <div class="preview" aria-live="polite">
+      <span class="preview-icon">
+        @if (selected(); as key) {
+          <app-menu-symbol [iconKey]="key" [size]="28" />
+        } @else if (selected() === undefined && homeSection(); as section) {
+          <app-menu-home-icon [section]="section" />
+        } @else {
+          <svg [lucideIcon]="icons.LucideCircleOff" size="22" aria-hidden="true"></svg>
+        }
+      </span>
+      <span class="preview-label"><small>Prévia da seleção</small><strong>{{ label() }}</strong></span>
+    </div>
+    <div class="choices" role="group" aria-label="Opções de exibição">
+      @if (homeSection()) { <button type="button" [attr.aria-pressed]="selected() === undefined" (click)="choose(undefined)">Padrão</button> }
+      <button type="button" [attr.aria-pressed]="selected() === null" (click)="choose(null)">Sem ícone</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" (click)="close()">Cancelar</button>
+      <button type="button" class="primary" [disabled]="selected() === undefined && !homeSection()" (click)="apply()">Aplicar ícone</button>
+    </div>
+  </footer>
+</dialog>
+
+<ng-template #tile let-icon>
+  <button type="button" class="tile" [attr.aria-pressed]="selected() === icon.id" [title]="icon.label" (click)="choose(icon.id)">
+    <span class="artwork"><app-menu-symbol [iconKey]="icon.id" [size]="39" [lazy]="true" /></span>
+    <span class="tile-label">{{ icon.label }}</span>
+    @if (selected() === icon.id) {
+      <span class="check"><svg [lucideIcon]="icons.LucideCheck" size="12" aria-hidden="true"></svg></span>
+    }
+  </button>
+</ng-template>

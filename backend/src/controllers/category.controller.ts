@@ -6,13 +6,14 @@ import { localDb, isDemoMode } from '../config/localDb';
 import { entitlements, mapEntitlementDatabaseError } from '../services/entitlement.service';
 import { ownerError } from '../services/owner-session.service';
 import { reorderMenu } from '../services/menu-order.service';
+import { validGastronomyIconKey } from '../constants/home-icon-id';
 
 export const categorySchema = z.object({
   name: z.string().trim().min(2, 'Nome da categoria deve ter no mínimo 2 caracteres').max(100, 'Nome muito longo'),
   description: z.string().trim().max(500).optional().nullable(),
-  icon: z.string().optional().nullable(),
+  icon: z.string().refine(validGastronomyIconKey, 'Ícone gastronômico inválido').optional().nullable(),
   iconType: z.enum(['2d', '3d', 'image', 'none']).default('2d'),
-  iconKey: z.string().trim().max(100).optional().nullable(),
+  iconKey: z.string().trim().max(100).refine(validGastronomyIconKey, 'Ícone gastronômico inválido').optional().nullable(),
   imageUrl: z.string().trim().optional().nullable(),
   displayMode: z.enum(['icon_only', 'icon_text_side', 'icon_text_stacked']).default('icon_text_side'),
   isActive: z.boolean().default(true)

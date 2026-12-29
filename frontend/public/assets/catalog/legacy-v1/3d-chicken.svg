@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="chkGrad" cx="30%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FBBF24"/>
+          <stop offset="60%" stop-color="#D97706"/>
+          <stop offset="100%" stop-color="#78350F"/>
+        </radialGradient>
+      </defs>
+      <!-- Bone -->
+      <rect x="12" y="44" width="16" height="7" rx="3.5" transform="rotate(-35 20 47)" fill="#F1F5F9"/>
+      <circle cx="12" cy="52" r="4.5" fill="#E2E8F0"/>
+      <circle cx="18" cy="56" r="4.5" fill="#CBD5E1"/>
+      <!-- Drumstick meat -->
+      <ellipse cx="38" cy="28" rx="18" ry="16" fill="url(#chkGrad)"/>
+      <circle cx="48" cy="22" r="8" fill="url(#chkGrad)"/>
+    </svg>

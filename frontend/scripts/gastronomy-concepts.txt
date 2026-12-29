@@ -1,0 +1,380 @@
+# group|source|source-key|label|search aliases|flat (i:Iconito, f:Fluent)
+@meals
+ingredients|rice|Arroz|tigela de arroz; rice bowl|f:cooked-rice
+ingredients|black_beans|Feijão|feijão preto; beans|i:bean
+dishes|caesar_salad|Salada Caesar|salada; saladas; folhas; caesar|i:salad
+dishes|caprese_salad|Salada caprese|entrada; tomate e queijo|
+dishes|risotto|Risoto|risotos; arroz cremoso|i:rice-bowl
+dishes|lasagna|Lasanha|massa; lasagne|i:lasagna
+dishes|fettuccine_pasta|Fettuccine|macarrão; massas; fettuccine|
+ingredients|pasta|Macarrão|espaguete; spaghetti; penne; massas|i:pasta-dish
+dishes|minestrone|Sopa de legumes|sopa; caldos; soup|i:soup
+dishes|gazpacho|Gaspacho|sopa fria; gazpacho|
+dishes|ratatouille|Ratatouille|legumes preparados; guarnição|
+dishes|baked_potato|Batata recheada|batata assada; baked potato|
+dishes|chowder|Sopa cremosa|caldo; chowder|
+dishes|paella|Paella|arroz espanhol; frutos do mar|
+dishes|quiche|Quiche|torta salgada; entradas|
+dishes|shepherd_s_pie|Escondidinho|purê; torta de carne|
+dishes|fish_and_chips|Peixe com fritas|peixe empanado; porções|
+dishes|shakshuka|Ovos ao molho|ovos preparados; shakshuka|
+dishes|eggs_benedict|Ovos beneditinos|ovos preparados; brunch|
+ingredients|eggs|Ovos|ovo; eggs; proteína|i:egg
+existing|2d-tabler-egg-fried|Ovo frito|ovos preparados; fried egg|i:fried-egg-dish
+utensils|baking_dish|Travessa de buffet|self service; acompanhamentos; buffet|
+utensils|food_storage_container|Marmita|quentinha; marmitas; fitness; almoço|
+utensils|bowl|Tigela|bowl; guarnições|f:bowl-with-spoon
+utensils|pot|Panela de comida caseira|panela; ensopado; pratos principais|f:pot-of-food
+utensils|frying_pan|Frigideira|fritura; cozinha; preparo|f:cooking
+utensils|wok|Wok|cozinha oriental; refogado|
+utensils|serving_spoon|Acompanhamentos|guarnições; arroz; porção|
+utensils|baking_sheet|Bandeja de entradas|buffet; serviço; entradas; petiscos|
+existing|2d-tabler-tools-kitchen-2|Prato executivo|almoço; pratos principais; prato com talheres; jantar|f:fork-and-knife-with-plate
+@meat
+ingredients|steak_beef|Bife|bovina; corte de carne; steak; churrasco|i:beef
+ingredients|beef|Carne bovina|cortes; boi; carne; churrascaria|f:cut-of-meat
+dishes|bbq|Churrasco|churrasqueira; barbecue; brasa; carne assada|
+ingredients|beef_ribs|Costela bovina|costela; churrasco; beef ribs|
+ingredients|pork_ribs|Costelinha suína|costela de porco; barbecue|
+ingredients|pork|Carne suína|porco; carne de porco; pork|i:pork
+ingredients|ground_beef|Carne moída|patinho moído; proteína|
+ingredients|chicken|Frango|aves; coxa de frango; chicken|i:chicken
+dishes|roast_chicken|Frango assado|aves; grelhado; churrasco|f:poultry-leg
+dishes|buffalo_wings|Asinhas de frango|asa; wings; petisco|i:chicken-wing
+dishes|fried_chicken|Frango empanado|frango frito; crocante|
+ingredients|duck|Pato|ave; duck|
+ingredients|turkey|Peru|ave; assado|i:turkey
+ingredients|lamb|Cordeiro|corte ovino; lamb|i:lamb
+ingredients|bacon|Bacon|defumado; suínos|i:bacon
+ingredients|sausage|Linguiça|churrasco; embutido; sausage|i:sausage
+ingredients|chorizo|Chouriço|chorizo; enchido; embutido|
+ingredients|salami|Salame|frios; embutido; charcutaria|
+ingredients|ham|Presunto|frios; ham|i:ham
+dishes|kebab|Espetinho|espetos; carne no espeto; churrasco; kafta; kebab|
+dishes|satay|Espeto asiático|espetinho; satay; frango|
+dishes|osso_buco|Ossobuco|carne de panela; osso buco|
+dishes|beef_bourguignon|Ensopado de carne|cozido; carne caseira|i:stew
+utensils|steak_knife|Faca de churrasco|cortes; faca de açougueiro|
+utensils|cutting_board|Tábua de carnes|tábua de frios; charcutaria|
+@snacks
+dishes|hamburger|Hambúrguer|hamburgueres artesanais; burger; smash burger; lanches|i:burger
+dishes|cheeseburger|Cheeseburger|hambúrguer com queijo; hambúrguer especial; burger|
+dishes|hot_dog|Cachorro-quente|hot dog; salsicha; lanche|f:hot-dog
+dishes|french_fries|Batata frita|fritas; porções; fries; petiscos|i:fries
+original|onion-rings|Anéis de cebola|onion rings; porções; petiscos|
+dishes|grilled_cheese|Sanduíche de queijo|sanduíche natural; misto quente; grilled cheese|i:sandwich
+original|menu-combo|Combo de hambúrguer|hambúrguer; fritas; combo; menu infantil|
+original|double-burger|Hambúrguer duplo|hamburguer; burger; duplo; double burger|
+original|smash-burger|Smash burger|hamburguer artesanal; burger; smash; lanches|
+dishes|burrito|Burrito|wrap; fast food; mexicano|i:burrito
+dishes|tacos|Taco|tacos; tex mex; mexicana|i:taco
+dishes|quesadilla|Quesadilla|queijo; tortilha; mexicano|
+dishes|empanadas|Empanada|salgados; pastel; lanche|
+dishes|pizza|Pizza|fatia de pizza; pizzas doces; pizza especial; pizzaria|f:pizza
+dishes|margherita_pizza|Pizza margherita|pizza inteira; pizzas tradicionais; marguerita|i:pizza
+original|calzone|Calzone|pizza fechada; pizza dobrada; italiano|
+original|coxinha|Coxinha|salgado; petisco; boteco|
+original|empada|Empada|empadas; salgados; lanche|
+ingredients|cheddar|Queijo cheddar|queijo; cheese; adicionais|i:cheese
+ingredients|pancetta|Pancetta|bacon artesanal; panceta|
+ingredients|ketchup|Ketchup|molhos; adicionais; tomate|
+ingredients|mayonnaise|Maionese|molhos; adicionais; mayo|i:mayonnaise
+ingredients|mustard|Mostarda|molhos; adicionais; mustard|
+ingredients|bbq_sauce|Molho barbecue|molhos; bbq; churrasco|
+ingredients|pickles|Picles|adicionais; pepino em conserva|
+ingredients|mozzarella|Muçarela|mussarela; mozzarella; pizza|
+ingredients|jalapeno|Jalapeño|pimenta mexicana; picante; adicionais|
+@world
+dishes|sushi|Sushi|japonesa; restaurante japonês; izakaya; maki; uramaki; combinados|i:sushi
+dishes|sashimi|Sashimi|japonesa; peixe cru; sashimis|
+original|temaki|Temaki|japonesa; sushi; cone de alga; izakaya|
+original|onigiri|Onigiri|japonesa; bolinho de arroz|
+original|nigiri|Nigiri|japonesa; sushi; salmão|
+original|gyoza|Guioza|guiozas; gyoza; dumpling; japonesa; chinesa; entradas|
+dishes|ramen|Lámen|ramen; japonesa; macarrão oriental; noodles|i:ramen
+dishes|miso_soup|Missoshiru|japonesa; miso; sopa miso|
+dishes|poke_bowl|Poke|poke bowl; japonesa; havaiana; bowl saudável|
+dishes|tempura|Tempurá|japonesa; tempura; camarão empanado|f:fried-shrimp
+utensils|chopsticks|Hashis|japonesa; sushi; chopsticks; oriental|f:chopsticks
+ingredients|edamame|Edamame|japonesa; soja verde; entrada|
+ingredients|wasabi|Wasabi|japonesa; raiz forte; condimento|
+ingredients|seaweed_salad_veg|Salada de algas|oriental; wakame; acompanhamento|
+dishes|sukiyaki|Sukiyaki|japonesa; cozido; panela|
+dishes|okonomiyaki|Okonomiyaki|japonesa; panqueca salgada|
+dishes|soba_noodles|Soba|japonesa; macarrão de trigo sarraceno|
+ingredients|kimchi|Kimchi|coreana; fermentado; picante|
+ingredients|tofu|Tofu|oriental; vegano; queijo de soja|i:tofu
+dishes|fried_rice|Arroz frito|chinesa; yakimeshi; fried rice|
+dishes|chow_mein|Chow mein|chinesa; macarrão oriental; yakisoba|i:noodles
+dishes|pad_thai|Pad thai|tailandesa; massa; macarrão|i:pad-thai
+dishes|pho|Phở|vietnamita; pho; sopa de macarrão|
+dishes|biryani|Biryani|indiana; arroz aromático|
+dishes|butter_chicken|Frango com curry|indiana; frango à manteiga|
+dishes|curry|Curry|indiano; asiático; picante|i:curry
+dishes|tom_kha_gai|Sopa tailandesa|tailandesa; tom kha gai|
+dishes|enchiladas|Enchilada|mexicana; tortilha|i:enchilada
+original|nachos|Nachos|mexicana; tortilla chips; petisco; nacho|
+dishes|fajitas|Fajitas|mexicana; fajita; chili|
+dishes|tamales|Tamale|mexicana; tamales; milho|f:tamale
+dishes|chili_con_carne|Chili com carne|mexicana; chili; feijão picante|
+dishes|chiles_rellenos|Pimenta recheada|mexicana; chiles rellenos|
+dishes|hummus|Homus|árabe; hummus; pasta de grão-de-bico|
+original|sfiha|Esfiha|árabe; sfiha; assado|
+original|kibbeh|Quibe|árabe; kibe; kibbeh|
+original|falafel|Falafel|árabe; bolinho de grão-de-bico|
+dishes|baba_ganoush|Babaganuche|árabe; patê de berinjela|
+dishes|shawarma|Shawarma|árabe; sanduíche; kebab|f:stuffed-flatbread
+dishes|tagine|Tajine|marroquina; tagine; cozido|
+ingredients|miso|Missô|pasta de soja; temperos orientais|
+ingredients|nori|Alga nori|japonesa; sushi; algas|
+ingredients|soy_sauce|Shoyu|japonesa; molho de soja; molho oriental|
+ingredients|gochujang|Gochujang|coreana; pasta de pimenta|
+ingredients|tahini|Tahine|árabe; pasta de gergelim|
+ingredients|cassava|Mandioca|aipim; macaxeira; raiz; brasileiro|
+ingredients|tapioca|Tapioca|goma de mandioca; nordestino|
+ingredients|couscous|Cuscuz|brasileira; couscous; acompanhamento|
+original|pequi|Pequi|comida goiana; fruta do cerrado; brasileira|
+original|acaraje|Acarajé|baiana; brasileiro; feijão-fradinho|
+original|feijoada|Feijoada|feijão; brasileira; almoço tradicional|
+@alcohol
+beverages|beer|Cerveja|birra; beer; gelada; bar|i:beer
+existing|2d-phosphor-beer-stein|Chope|chopp; caneca; cerveja; boteco|f:beer-mug
+existing|2d-phosphor-beer-bottle|Garrafa de cerveja|long neck; cervejas|
+beverages|ipa_beer|Cerveja IPA|cerveja artesanal; ipa|
+beverages|stout|Cerveja stout|cerveja escura; cerveja artesanal|
+beverages|cider|Sidra|cider; fermentado de maçã|
+beverages|red_wine|Vinho tinto|taça de vinho; vinhos; wine|i:wine
+beverages|white_wine|Vinho branco|taça; vinho; vinhos|
+beverages|champagne|Espumante|champanhe; brindes; taça|f:clinking-glasses
+beverages|prosecco|Prosecco|espumante italiano|
+beverages|martini|Martíni|drinks especiais; coquetéis; cocktail|i:cocktail
+beverages|mai_tai|Drink tropical|mai tai; drinks especiais; coquetéis|f:tropical-drink
+beverages|whiskey|Uísque|whisky; destilados; copo baixo|f:tumbler-glass
+beverages|gin_and_tonic|Gin tônica|gin; drinks; coquetéis|
+beverages|mojito|Mojito|drink; hortelã; bar|
+original|caipirinha|Caipirinha|cachaça; limão; drink brasileiro|
+beverages|margarita|Margarita|tequila; mexicana; drink|
+beverages|negroni|Negroni|coquetel; bitter; drinks|
+beverages|aperol_spritz|Aperol spritz|drink; aperitivo|
+beverages|sangria|Sangria|vinho com frutas; jarra|
+beverages|sake|Saquê|japonesa; bebida oriental; sake|f:sake
+beverages|soju|Soju|coreana; destilado|
+utensils|shot_glass|Dose de destilado|shot; tequila; dose; bar|
+beverages|daiquiri|Daiquiri|rum; drink cubano|
+beverages|bloody_mary|Bloody Mary|drink; tomate; vodka|
+@drinks
+beverages|orange_juice|Suco de laranja|sucos naturais; juice; laranja espremida|i:juice
+beverages|apple_juice|Suco de maçã|sucos naturais; apple juice|
+beverages|grape_juice|Suco de uva|sucos naturais; integral; grape juice|
+beverages|cranberry_juice|Suco de cranberry|frutas vermelhas; bebida|
+beverages|green_juice|Suco verde|detox; natural; saudável|
+beverages|fruit_punch|Ponche de frutas|frutas; jarra; bebida|
+beverages|smoothie|Smoothie|vitamina de frutas; gelado; frappe|i:smoothie
+beverages|green_smoothie|Smoothie verde|vitamina verde; fitness|
+beverages|lemonade|Limonada|limão; suco; lemonade|
+beverages|coconut_water|Água de coco|coco; suco natural|
+beverages|mineral_water|Água mineral|garrafa de água; water; sem gás|i:water
+beverages|sparkling_water|Água com gás|água gaseificada; sparkling|
+beverages|tonic_water|Água tônica|tonic; bebidas|
+beverages|coca_cola|Refrigerante cola|refrigerante; lata; soda|i:soda
+beverages|ginger_ale|Ginger ale|refrigerante; gengibre|
+beverages|energy_drink|Energético|lata de energético; bebida|
+beverages|bubble_tea|Bubble tea|boba; chá com pérolas|f:bubble-tea
+beverages|iced_tea|Chá gelado|gelado; iced tea|
+beverages|kombucha|Kombucha|bebida fermentada; chá|
+beverages|milk|Leite|copo de leite; milk|i:milk
+beverages|almond_milk|Bebida de amêndoas|bebida vegetal; leite vegetal|
+beverages|oat_milk|Bebida de aveia|bebida vegetal; leite de aveia|
+beverages|horchata|Horchata|bebida mexicana; arroz|
+utensils|pitcher|Jarra de suco|jarra; para compartilhar|
+@coffee
+beverages|black_coffee|Xícara de café|café coado; coffee; cafeteria; brunch|i:coffee
+beverages|espresso|Espresso|expresso; café; cafeteria|
+beverages|cappuccino|Cappuccino|capuccino; café com leite; cafeteria|
+beverages|latte|Latte|café com leite; cafeteria|
+beverages|iced_coffee|Café gelado|iced coffee; frappe; gelado|
+beverages|cold_brew_coffee|Cold brew|café extraído a frio; gelado|
+beverages|hot_chocolate|Chocolate quente|cacau; bebidas quentes|
+beverages|matcha_latte|Matcha latte|chá verde; matcha|
+beverages|chai_latte|Chai latte|chá com especiarias|
+beverages|black_tea|Chá preto|chá; tea; bebidas quentes|i:tea
+beverages|green_tea|Chá verde|chá; natural; oriental|f:teacup-without-handle
+beverages|yerba_mate|Chimarrão|mate; erva-mate; regional|f:mate
+ingredients|coffee|Grão de café|grãos de café; coffee bean; cafeteria|
+utensils|teapot|Bule|chá oriental; bule de chá|f:teapot
+utensils|french_press|Prensa francesa|café; preparo; french press|
+utensils|moka_pot|Cafeteira moka|café italiano; cafeteira|
+dishes|pancakes|Panquecas|brunch; pancakes; café da manhã|i:pancake
+dishes|waffles|Waffle|waffles; café da manhã|i:waffle
+dishes|cornbread|Pão de milho|padaria; pão; panificação|
+original|cheese-bread|Pão de queijo|padaria; mineiro; Pães|
+existing|2d-tabler-bread|Pão artesanal|pão francês; pão de forma; pães; padaria|i:bread
+existing|2d-lucide-croissant|Croissant|folhado; viennoiserie; padaria|i:croissant
+existing|2d-lucide-sandwich|Sanduíche|lanche; presunto; padaria|f:sandwich
+ingredients|butter|Manteiga|laticínios; café da manhã; butter|i:butter
+ingredients|honey|Mel|pote de mel; doce; natural|i:honey
+@desserts
+existing|2d-tabler-cake|Bolo|bolos; doces; sobremesas; cake; confeitaria|i:cake
+existing|2d-lucide-cupcake|Cupcake|bolinho; confeitaria; doces|i:cupcake
+existing|2d-tabler-chocolate|Barra de chocolate|chocolates; trufas; bombom; doces|i:chocolate
+existing|2d-tabler-cookie|Cookie|biscoito; doces; cookies|i:cookie
+existing|2d-tabler-candy|Bala|confeitos; doces; candy|i:candy
+existing|2d-tabler-lollipop|Pirulito|confeitos; doces|f:lollipop
+dishes|apple_pie|Torta de maçã|torta doce; sobremesas; pie|i:pie
+dishes|panna_cotta|Panna cotta|pudim; doce italiano; sobremesa|
+existing|2d-tabler-cake-roll|Rocambole|bolo enrolado; sobremesa|
+original|brigadeiro|Brigadeiro|brigadeiros; chocolate; doces; sobremesas|
+original|brownie|Brownie|brownies; chocolate; doces; sobremesas|
+original|cheesecake|Cheesecake|torta de queijo; doces; sobremesas|
+original|donut|Donut|rosquinha; doughnut; padaria; doces|
+original|churros|Churros|doce de leite; sobremesa; mexicano|
+original|macaron|Macaron|biscoito francês; doces; sobremesas|
+original|pudding|Pudim|pudim de leite; flan; doces; sobremesas|
+original|truffle|Trufa|bombom; chocolate; doces; sobremesas|
+ingredients|cocoa_powder|Cacau em pó|chocolate; brigadeiro; confeitaria|
+ingredients|chocolate_chips|Gotas de chocolate|chocolate; cookies; adicionais|
+ingredients|vanilla_bean|Baunilha|fava; sobremesas; gelato|
+ingredients|maple_syrup|Maple syrup|calda; xarope; panquecas|i:maple-syrup
+ingredients|cream|Creme de leite|creme; confeitaria; cream|i:cream
+ingredients|mascarpone|Mascarpone|tiramisu; queijo italiano; doces|
+ingredients|cream_cheese|Cream cheese|cheesecake; recheio; confeitaria|
+utensils|piping_bag|Saco de confeitar|bico; decoração; confeitaria|
+utensils|cake_server|Espátula de bolo|fatia de bolo; serviço; confeitaria|
+utensils|bundt_pan|Forma de bolo|bolo caseiro; confeitaria|
+utensils|pie_dish|Forma de torta|tortas; doces; assados|
+@ice
+existing|2d-tabler-ice-cream|Casquinha de sorvete|gelato; sorvetes; gelado; ice cream; sobremesa|i:ice-cream
+original|ice-pop|Picolé|sorvete no palito; gelado|
+original|acai-bowl|Açaí na tigela|açaí; açaiteria; bowl; gelado; sobremesa|
+original|acai-cup|Açaí no copo|açaí; açaiteria; gelado; sobremesa|
+original|acai-toppings|Complementos de açaí|açaí; adicionais; coberturas; gelado|
+beverages|milkshake|Milk-shake|sorvete; gelado; milkshake|
+dishes|banana_split|Banana split|sorvete; taça; sundae; gelado|
+utensils|ice_cream_scoop|Bola de sorvete|pote de sorvete; gelato; colher|
+ingredients|yogurt|Iogurte|frozen yogurt; gelado|i:yogurt
+ingredients|greek_yogurt|Iogurte grego|cremoso; gelado|
+ingredients|berries|Frutas vermelhas|coberturas; açaí; gelado|
+original|oats|Aveia|granola; coberturas; açaí; oatmeal|
+ingredients|chocolate_chips|Gotas de chocolate|chocolate; coberturas; gelado|
+@healthy
+beverages|protein_shake|Shake proteico|coqueteleira; fitness; academia|
+ingredients|quinoa|Quinoa|grãos integrais; bowl saudável|i:quinoa
+ingredients|brown_rice|Arroz integral|grãos integrais; fitness; saudável|
+ingredients|lentils|Lentilha|lentilhas; proteína vegetal|i:lentil
+ingredients|chickpeas|Grão-de-bico|proteína vegetal; falafel|i:chickpea
+ingredients|chia_seeds|Chia|sementes; fibras|
+ingredients|flax_seeds|Linhaça|sementes; grãos integrais|
+original|sunflower-seeds|Sementes de girassol|sementes; saudável; sunflower seeds|
+ingredients|almonds|Amêndoas|oleaginosas; castanhas|i:almond
+ingredients|walnuts|Nozes|castanhas; oleaginosas|i:walnut
+ingredients|cashews|Castanha de caju|castanhas; tropical|
+ingredients|brazil_nuts|Castanha-do-pará|castanhas; regional|
+ingredients|peanuts|Amendoim|oleaginosas; petiscos; peanut|i:peanut
+ingredients|flour|Farinha de trigo|trigo; padaria|
+ingredients|tempeh|Tempeh|proteína vegetal; fermentado|
+ingredients|millet|Painço|grãos integrais; saudável|
+existing|2d-lucide-leaf|Folha natural|vegan; vegano; orgânico; natural; saudável|
+existing|2d-tabler-milk-off|Sem leite|laticínios; restrição alimentar|
+existing|2d-tabler-bread-off|Sem pão|restrição alimentar|
+@produce
+ingredients|apple|Maçã|frutas frescas; apple|i:apple
+ingredients|banana|Banana|frutas; banana|i:banana
+ingredients|orange|Laranja|cítricas; orange|i:orange
+ingredients|lemon|Limão siciliano|limão; frutas cítricas; lemon|i:lemon
+ingredients|lime|Limão verde|limão tahiti; frutas cítricas; lime|i:lime
+ingredients|pineapple|Abacaxi|frutas tropicais; pineapple|f:pineapple
+ingredients|mango|Manga|frutas tropicais; mango|f:mango
+ingredients|papaya|Mamão|frutas tropicais; papaya|
+ingredients|kiwi|Kiwi|frutas; kiwi|f:kiwi-fruit
+ingredients|pear|Pera|frutas; pear|f:pear
+ingredients|peach|Pêssego|fruta; peach|f:peach
+ingredients|plum|Ameixa|frutas; plum|
+ingredients|cherry|Cereja|frutas vermelhas; cherries|f:cherries
+ingredients|grape|Uva|uvas; grape|i:grape
+ingredients|strawberry|Morango|frutas vermelhas; strawberry|i:strawberry
+ingredients|raspberry|Framboesa|frutas vermelhas; raspberry|
+ingredients|blueberry|Mirtilo|frutas vermelhas; blueberry|i:blueberry
+ingredients|blackberry|Amora|frutas vermelhas; blackberry|
+ingredients|watermelon|Melancia|frutas tropicais; watermelon|i:watermelon
+ingredients|cantaloupe|Melão|frutas; melon|f:melon
+ingredients|coconut|Coco|frutas tropicais; coconut|f:coconut
+ingredients|passion_fruit|Maracujá|frutas tropicais; passion fruit|
+ingredients|guava|Goiaba|frutas tropicais; guava|
+ingredients|dragon_fruit|Pitaya|frutas tropicais; dragon fruit|
+ingredients|avocado|Abacate|guacamole; abacates; avocado; mexicana; saudável|f:avocado
+ingredients|carrot|Cenoura|legumes; carrot|i:carrot
+ingredients|potato|Batata|tubérculos; legumes; potato|i:potato
+ingredients|sweet_potato|Batata-doce|tubérculos; fitness; sweet potato|f:roasted-sweet-potato
+ingredients|onion|Cebola|temperos; legumes; onion|i:onion
+ingredients|garlic|Alho|temperos; garlic|i:garlic
+ingredients|tomato|Tomate|hortifruti; tomato|i:tomato
+ingredients|cucumber|Pepino|legumes; cucumber|i:cucumber
+ingredients|bell_pepper|Pimentão|legumes; bell pepper|i:bell-pepper
+ingredients|chili_pepper|Pimenta|pimentas; picante; chili|f:hot-pepper
+ingredients|broccoli|Brócolis|legumes; broccoli; saudável|i:broccoli
+ingredients|cauliflower|Couve-flor|legumes; cauliflower|
+ingredients|pumpkin|Abóbora|legumes; jerimum; pumpkin|
+ingredients|eggplant|Berinjela|legumes; eggplant|f:eggplant
+ingredients|zucchini|Abobrinha|legumes; zucchini|i:zucchini
+ingredients|lettuce|Alface|folhas; verduras; lettuce|i:lettuce
+ingredients|kale|Couve|folhas; verduras; kale|i:kale
+ingredients|spinach|Espinafre|folhas; verduras; spinach|i:spinach
+ingredients|cabbage|Repolho|verduras; cabbage|
+ingredients|mushroom|Cogumelo|fungos; mushroom|i:mushroom
+ingredients|corn|Milho|espiga; corn; pamonha|i:corn
+ingredients|basil|Manjericão|ervas frescas; temperos; basil|i:basil
+ingredients|parsley|Salsa|ervas frescas; temperos; parsley|i:parsley
+ingredients|cilantro|Coentro|ervas frescas; temperos; cilantro|i:cilantro
+ingredients|mint|Hortelã|ervas frescas; temperos; mint|i:mint
+ingredients|rosemary|Alecrim|ervas frescas; temperos; rosemary|i:rosemary
+@seafood
+existing|2d-tabler-fish|Peixe|peixes; frutos do mar; seafood; fish|i:fish
+ingredients|shrimp|Camarão|camarões; seafood; shrimp; prawn; japonesa; porções|i:shrimp
+ingredients|lobster|Lagosta|frutos do mar; seafood; lobster|f:lobster
+ingredients|crab|Caranguejo|frutos do mar; siri; seafood; crab|f:crab
+ingredients|octopus|Polvo|frutos do mar; seafood; octopus|f:octopus
+ingredients|squid|Lula|frutos do mar; seafood; squid|i:squid
+ingredients|oysters|Ostra|ostras; frutos do mar; seafood; oyster|f:oyster
+ingredients|mussels|Mexilhão|mexilhões; frutos do mar; seafood|
+ingredients|clams|Amêijoa|vôngole; molusco; frutos do mar; seafood|
+ingredients|scallops|Vieira|vieiras; frutos do mar; seafood|
+ingredients|salmon|Salmão|sashimi; frutos do mar; seafood; salmon|i:salmon
+ingredients|tuna|Atum|peixe; frutos do mar; seafood; tuna|i:tuna
+ingredients|sardine|Sardinha|peixe; frutos do mar; seafood|
+ingredients|cod|Bacalhau|peixe; frutos do mar; seafood|
+ingredients|tilapia|Tilápia|filé de peixe; frutos do mar; seafood|
+dishes|ceviche|Ceviche|peixe cru; peruano; frutos do mar; seafood|
+@universal
+existing|2d-lucide-flame|Mais pedidos|chama; mais vendidos; campeões; popular|f:fire
+existing|2d-lucide-heart|Mais curtidos|coração; favoritos; amados|f:red-heart
+existing|2d-lucide-star|Destaques|estrela; especial; favoritos|f:star
+original|chef-hat|Escolhas do chef|chapéu de chef; especialidades; chef hat|
+existing|2d-lucide-percent|Promoções|desconto; oferta; porcentagem; promotion|
+existing|2d-lucide-tag|Ofertas|promoção; desconto; etiqueta|f:label
+existing|2d-lucide-sparkles|Novidades|lançamento; brilhos; especiais|f:sparkles
+existing|2d-lucide-crown|Premium|coroa; exclusivo|f:crown
+existing|2d-lucide-gift|Presentes|caixa de presente; combos; kits|f:wrapped-gift
+existing|2d-lucide-clock|Especiais do dia|relógio; horário; hoje|
+existing|2d-lucide-sunrise|Café da manhã|nascer do sol; brunch; café|f:sunrise
+existing|2d-lucide-sun|Almoço|sol; horário; executivo|f:sun
+existing|2d-lucide-moon|Jantar|lua; noite; horário|f:crescent-moon
+existing|2d-lucide-baby|Menu infantil|criança; kids; infantil|f:baby
+existing|2d-lucide-users|Para compartilhar|grupos; famílias; porções|
+existing|2d-lucide-user|Porções individuais|pessoa; individual|
+existing|2d-lucide-calendar|Sazonais|temporada; calendário|f:calendar
+existing|2d-lucide-snowflake|Gelados|gelo; sorvete; gelado; congelados|f:snowflake
+existing|2d-lucide-package|Kits|caixa; pacote; cestas|f:package
+existing|2d-lucide-shopping-bag|Para viagem|sacola; takeaway|f:shopping-bags
+existing|2d-tabler-truck-delivery|Delivery|entrega; veículo; transporte|f:delivery-truck
+existing|2d-lucide-plus|Adicionais|extras; complementos; adição|f:plus
+existing|2d-lucide-sliders-horizontal|Monte o seu|personalização; controles|
+existing|2d-lucide-wallet|Econômicos|carteira; economia; barato|
+existing|2d-lucide-medal|Especialidades|medalha; premiado|f:sports-medal
+existing|2d-lucide-party-popper|Comemorações|festas; confetes; aniversário|f:party-popper
+existing|2d-lucide-grid-2x2|Outros|grade; categorias; variedade|
+existing|2d-lucide-list|Todos os produtos|lista; cardápio completo; menu|
+existing|2d-phosphor-trophy|Campeões de vendas|mais vendidos; troféu; ranking|f:trophy
+existing|2d-lucide-gem|Exclusivos|diamante; premium|f:gem-stone
+existing|2d-lucide-shopping-basket|Seleções especiais|cesta; kits; mercearia|f:basket
+existing|2d-lucide-bell|Sugestões da casa|sino de serviço; recomendados|f:bellhop-bell
+existing|2d-lucide-music|Happy hour|nota musical; eventos; boteco|f:musical-note

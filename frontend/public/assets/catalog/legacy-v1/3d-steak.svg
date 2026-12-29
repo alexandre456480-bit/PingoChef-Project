@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="steakGrad" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#DC2626"/>
+          <stop offset="50%" stop-color="#991B1B"/>
+          <stop offset="100%" stop-color="#450A0A"/>
+        </radialGradient>
+      </defs>
+      <!-- Skillet Plate -->
+      <ellipse cx="32" cy="46" rx="28" ry="12" fill="#1E293B"/>
+      <ellipse cx="32" cy="44" rx="24" ry="10" fill="#334155"/>
+      <!-- Steak cut -->
+      <path d="M18 36C18 30 24 24 34 24C44 24 50 30 50 36C50 42 42 48 30 46C20 44 18 40 18 36Z" fill="url(#steakGrad)"/>
+      <!-- Grill marks -->
+      <line x1="24" y1="28" x2="38" y2="42" stroke="#1C1917" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="32" y1="26" x2="44" y2="38" stroke="#1C1917" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="22" y1="36" x2="32" y2="46" stroke="#1C1917" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Rosemary Herb -->
+      <path d="M42 22Q36 26 34 32" stroke="#22C55E" stroke-width="2" stroke-linecap="round"/>
+    </svg>

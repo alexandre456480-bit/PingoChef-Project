@@ -6,7 +6,6 @@ import { DEFAULT_TEMPLATE_KEY, TemplateConfig, resolveMenuTemplate } from '../..
 import { resolveMenuLayout } from '../../constants/menu-layouts';
 import { Component, Input, OnInit, OnDestroy, ChangeDetectorRef, ElementRef, ViewChild, ChangeDetectionStrategy, NgZone, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import type { Category, MenuItem, Subcategory } from '../../services/menu.service';
 import type { DesignSettings, HomeBlock } from '../../services/design.service';
 import { AVAILABLE_FONT_PAIRS, contrastTextColor, createDefaultMenuDesign } from '../../models/menu-design';
@@ -14,7 +13,8 @@ import { PublicMenuService, PublicBusiness } from '../../services/public-menu.se
 import { PublicAnalyticsService } from '../../services/public-analytics.service';
 import { CartService } from '../../services/cart.service';
 import { MENU_PREVIEW_CONTEXT } from './menu-preview-context';
-import { findCatalogIcon } from '../../constants/icon-catalog';
+import { hasMenuIcon } from '../../constants/menu-icon-reference';
+import { MenuSymbolComponent } from '../menu-symbol/menu-symbol.component';
 import { ProductMediaGalleryComponent } from '../product-media-gallery/product-media-gallery.component';
 import { MenuScrollEndDirective } from './menu-scroll-end.directive';
 import { MenuImageDirective, safeMenuImage } from './menu-image.directive';
@@ -34,7 +34,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
   selector: 'app-public-menu-view',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, SocialMenuComponent, ProductMediaGalleryComponent, MenuScrollEndDirective, MenuImageDirective, DialogFocusDirective, MenuHomeIconComponent, CartRecommendationComponent, RouterLink, MenuPrivacyComponent],
+  imports: [CommonModule, SocialMenuComponent, ProductMediaGalleryComponent, MenuScrollEndDirective, MenuImageDirective, DialogFocusDirective, MenuHomeIconComponent, MenuSymbolComponent, CartRecommendationComponent, RouterLink, MenuPrivacyComponent],
   template: `
     <div
       class="menu-viewport"
@@ -402,8 +402,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                         (click)="filterCategory(null)">
                         @if (homeIcon('home') === undefined) {
                           <div class="cat-pill-icon svg-3d">
-                            @if (homeBistroSvg) {
-                              <div class="cat-pill-svg" [innerHTML]="homeBistroSvg"></div>
+                            @if (hasMenuIcon('3d-bistro')) {
+                              <div class="cat-pill-svg"><app-menu-symbol iconKey="3d-bistro" [fluid]="true" /></div>
                             } @else {
                               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
@@ -431,8 +431,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                           @if (cat.displayMode !== 'icon_only' || cat.iconType !== 'none') {
                             @if (cat.iconType === 'image' && cat.imageUrl) {
                               <img [appMenuImage]="cat.imageUrl" [alt]="cat.name" class="cat-pill-img" />
-                            } @else if (cat.iconType !== 'none' && getCatSvg(cat)) {
-                              <div class="cat-pill-svg" [innerHTML]="getCatSvg(cat)"></div>
+                            } @else if (categoryIconKey(cat)) {
+                              <div class="cat-pill-svg"><app-menu-symbol [iconKey]="categoryIconKey(cat)" [fluid]="true" /></div>
                             }
                           }
                           @if (cat.displayMode !== 'icon_only') {
@@ -659,7 +659,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     <div class="block-header">
                       <div class="block-title-row">
 
-                        <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="currentTemplate.key === 'japanese-izakaya' || currentTemplate.key === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('combo') === undefined) { <span class="block-title-icon" aria-hidden="true" [innerHTML]="highlightTitleIcon('3d-combo')"></span> } @else if (homeIcon('combo') !== null) { <app-menu-home-icon class="block-title-icon" section="combo" [choice]="homeIcon('combo')" /> }Combos Especiais</h3>
+                        <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="currentTemplate.key === 'japanese-izakaya' || currentTemplate.key === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('combo') === undefined) { <span class="block-title-icon" aria-hidden="true"><app-menu-symbol iconKey="3d-combo" /></span> } @else if (homeIcon('combo') !== null) { <app-menu-home-icon class="block-title-icon" section="combo" [choice]="homeIcon('combo')" /> }Combos Especiais</h3>
                       </div>
                     </div>
 
@@ -753,7 +753,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                     <div class="block-header">
                       <div class="block-title-row">
 
-                        <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="currentTemplate.key === 'japanese-izakaya' || currentTemplate.key === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('best_seller') === undefined) { <span class="block-title-icon" aria-hidden="true" [innerHTML]="highlightTitleIcon('3d-bestseller')"></span> } @else if (homeIcon('best_seller') !== null) { <app-menu-home-icon class="block-title-icon" section="best_seller" [choice]="homeIcon('best_seller')" /> }Mais Vendidos</h3>
+                        <h3 class="block-title" [style.font-family]="headingFont + ', sans-serif'" [style.color]="currentTemplate.key === 'japanese-izakaya' || currentTemplate.key === 'mexican-fiesta' || templateKey === 'double-showcase' ? primaryContrast : textPrimary">@if (homeIcon('best_seller') === undefined) { <span class="block-title-icon" aria-hidden="true"><app-menu-symbol iconKey="3d-bestseller" /></span> } @else if (homeIcon('best_seller') !== null) { <app-menu-home-icon class="block-title-icon" section="best_seller" [choice]="homeIcon('best_seller')" /> }Mais Vendidos</h3>
                       </div>
 
                     </div>
@@ -851,8 +851,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                       (click)="filterCategory(null)">
                       @if (homeIcon('home') === undefined) {
                             <div class="cat-pill-icon svg-3d">
-                          @if (homeBistroSvg) {
-                            <div class="cat-pill-svg" [innerHTML]="homeBistroSvg"></div>
+                          @if (hasMenuIcon('3d-bistro')) {
+                            <div class="cat-pill-svg"><app-menu-symbol iconKey="3d-bistro" [fluid]="true" /></div>
                           } @else {
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                               <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
@@ -880,8 +880,8 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
                         @if (cat.displayMode !== 'icon_only' || cat.iconType !== 'none') {
                           @if (cat.iconType === 'image' && cat.imageUrl) {
                             <img [appMenuImage]="cat.imageUrl" [alt]="cat.name" class="cat-pill-img" />
-                          } @else if (cat.iconType !== 'none' && getCatSvg(cat)) {
-                            <div class="cat-pill-svg" [innerHTML]="getCatSvg(cat)"></div>
+                          } @else if (categoryIconKey(cat)) {
+                            <div class="cat-pill-svg"><app-menu-symbol [iconKey]="categoryIconKey(cat)" [fluid]="true" /></div>
                           }
                         }
                         @if (cat.displayMode !== 'icon_only') {
@@ -1502,7 +1502,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
     </div>
   `,
-  styleUrls: ['./public-menu-template-base.css', './public-menu-centered-templates.css', './public-menu-arched-cover-template.css', './public-menu-brand-hero-template.css', './public-menu-photo-cards.css', './public-menu-signature-cover-template.css', './public-menu-retro-diner-template.css', './public-menu-immersive-cover-template.css', './public-menu-nordic-tavern-template.css', './public-menu-izakaya-template.css', './public-menu-izakaya-layouts.css', './public-menu-tropical-template.css', './public-menu-fiesta-template.css', './public-menu-royal-template.css', './public-menu-soft-showcase-template.css', './public-menu-double-showcase-template.css', './public-menu-home-side-image.css', './public-menu-layouts.css', './public-menu-simple-templates.css', './public-menu-pixel-template.css', './public-menu-rounded-showcase-template.css', './public-menu-liquid-glass-template.css', './public-menu-circuit-template.css', './public-menu-soft-wave-template.css', './public-menu-sweet-template.css', './public-menu-tavern-layouts.css', './public-menu-tropical-layouts.css', './public-menu-fiesta-layouts.css', './public-menu-themed-controls.css'],
+  styleUrls: ['./public-menu-template-base.css', './public-menu-centered-templates.css', './public-menu-arched-cover-template.css', './public-menu-brand-hero-template.css', './public-menu-photo-cards.css', './public-menu-signature-cover-template.css', './public-menu-retro-diner-template.css', './public-menu-immersive-cover-template.css', './public-menu-nordic-tavern-template.css', './public-menu-izakaya-template.css', './public-menu-izakaya-layouts.css', './public-menu-tropical-template.css', './public-menu-fiesta-template.css', './public-menu-royal-template.css', './public-menu-soft-showcase-template.css', './public-menu-double-showcase-template.css', './public-menu-home-side-image.css', './public-menu-layouts.css', './public-menu-simple-templates.css', './public-menu-pixel-template.css', './public-menu-rounded-showcase-template.css', './public-menu-liquid-glass-template.css', './public-menu-circuit-template.css', './public-menu-soft-wave-template.css', './public-menu-sweet-template.css', './public-menu-tavern-layouts.css', './public-menu-tropical-layouts.css', './public-menu-fiesta-layouts.css', './public-menu-themed-controls.css', './public-menu-clay-theme.css'],
   styles: [`
     .product-flavor-picker { margin:0 0 18px;padding:14px;border:1px solid color-mix(in srgb,var(--accent-color) 30%,var(--surface-color));border-radius:var(--template-button-radius);color:var(--text-primary); }
     .product-flavor-picker legend { padding:0 6px;font:700 .9rem var(--heading-font); }
@@ -3314,7 +3314,6 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
 
   // Subcategories Accordion State
   collapsedSubcategories = new Set<string>();
-  private readonly iconCache = new Map<string, SafeHtml | null>();
   private readonly catalogItems = computed(() => {
     if (!this.isPhonePreview) return this.publicMenuService.menuData()?.items || [];
     const visible = new Set(this.menuService.categories().filter(category => category.isActive).map(category => category.id));
@@ -3427,7 +3426,6 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   constructor(
     private publicMenuService: PublicMenuService,
     public cartService: CartService,
-    private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef,
     private analytics: PublicAnalyticsService,
     private fonts: MenuFontsService,
@@ -3702,13 +3700,9 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     return safeMenuImage(url);
   }
 
-  get homeBistroSvg(): SafeHtml | null { return this.cachedIcon('3d-bistro'); }
+  readonly hasMenuIcon = hasMenuIcon;
 
   homeIcon(section: HomeIconSection) { return homeIconChoice(this.design?.customConfig, section); }
-
-  highlightTitleIcon(key: '3d-combo' | '3d-bestseller'): SafeHtml | null {
-    return this.cachedIcon(key);
-  }
 
   get welcomeTagline(): string {
     if (this.isPhonePreview) {
@@ -3752,6 +3746,7 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   get templateKey(): string {
     const key = this.visualTemplate.key;
     // These composed menus use the shared layout rules and paint via data-menu-theme.
+    if (key === 'claymorphism') return DEFAULT_TEMPLATE_KEY;
     return (key === 'tropical-bamboo' || key === 'mexican-fiesta') && this.currentLayout ? DEFAULT_TEMPLATE_KEY : key;
   }
   get likeHeartPath(): string {
@@ -4139,16 +4134,9 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
     return !this.isPhonePreview && this.publicMenuService.isLikePending(itemId);
   }
 
-  getCatSvg(cat: Category): SafeHtml | null {
-    return cat.iconType === 'none' ? null : this.cachedIcon(cat.iconKey || cat.icon || '');
-  }
-
-  private cachedIcon(key: string): SafeHtml | null {
-    if (!this.iconCache.has(key)) {
-      const icon = findCatalogIcon(key);
-      this.iconCache.set(key, icon ? this.sanitizer.bypassSecurityTrustHtml(icon.svg.replace('<svg ', '<svg width="28" height="28" ')) : null);
-    }
-    return this.iconCache.get(key) || null;
+  categoryIconKey(cat: Category): string | null {
+    const key = cat.iconKey || cat.icon || null;
+    return cat.iconType !== 'none' && hasMenuIcon(key) ? key : null;
   }
 
                         }

@@ -180,6 +180,12 @@ type GallerySlide =
       mask: var(--product-media-wave-mask) center / 100% 100% no-repeat;
     }
     .media-wave-decoration::after { --wave-step: calc(2 * var(--product-media-wave-step, 6px)); background: var(--surface-color); }
+    .media-stage::before {
+      content: var(--product-media-frame, none);
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      border-radius: inherit;
+      box-shadow: var(--product-media-frame-shadow, none);
+    }
     .media-stage::after {
       content: var(--product-media-corner-decoration, none);
       position: absolute; inset: 0; z-index: 1; pointer-events: none;

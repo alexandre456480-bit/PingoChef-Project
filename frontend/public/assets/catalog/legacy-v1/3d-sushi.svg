@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="sushiRice" cx="40%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#E2E8F0"/>
+        </radialGradient>
+        <linearGradient id="sushiNori" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1A3A2A"/>
+          <stop offset="100%" stop-color="#0F1F15"/>
+        </linearGradient>
+        <radialGradient id="sushiFish" cx="35%" cy="35%" r="60%">
+          <stop offset="0%" stop-color="#FB923C"/>
+          <stop offset="100%" stop-color="#EA580C"/>
+        </radialGradient>
+      </defs>
+      <!-- Nori Wrap -->
+      <ellipse cx="32" cy="38" rx="22" ry="16" fill="url(#sushiNori)"/>
+      <!-- Rice interior -->
+      <ellipse cx="32" cy="36" rx="18" ry="13" fill="url(#sushiRice)"/>
+      <!-- Salmon/Fish center -->
+      <ellipse cx="32" cy="34" rx="10" ry="7" fill="url(#sushiFish)"/>
+      <!-- Avocado bits -->
+      <ellipse cx="26" cy="38" rx="4" ry="3" fill="#4ADE80" opacity="0.85"/>
+      <ellipse cx="38" cy="38" rx="4" ry="3" fill="#22C55E" opacity="0.85"/>
+      <!-- Chopsticks -->
+      <line x1="48" y1="8" x2="36" y2="48" stroke="#A16207" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="54" y1="10" x2="42" y2="50" stroke="#CA8A04" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>

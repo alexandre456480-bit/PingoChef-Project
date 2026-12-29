@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="ramenBowl" cx="35%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#CBD5E1"/>
+        </radialGradient>
+        <linearGradient id="ramenBroth" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FBBF24"/>
+          <stop offset="100%" stop-color="#D97706"/>
+        </linearGradient>
+      </defs>
+      <!-- Bowl -->
+      <path d="M8 28C8 46 18 56 32 56C46 56 56 46 56 28H8Z" fill="url(#ramenBowl)"/>
+      <ellipse cx="32" cy="28" rx="24" ry="8" fill="#E2E8F0"/>
+      <!-- Broth -->
+      <ellipse cx="32" cy="28" rx="22" ry="7" fill="url(#ramenBroth)"/>
+      <!-- Noodles -->
+      <path d="M20 30Q24 24 28 32T36 28T44 32" stroke="#FDE68A" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <!-- Egg half -->
+      <ellipse cx="38" cy="26" rx="6" ry="4" fill="#FFFFFF"/>
+      <ellipse cx="38" cy="26" rx="3.5" ry="2.5" fill="#F59E0B"/>
+      <!-- Nori strip -->
+      <rect x="18" y="22" width="8" height="12" rx="1" fill="#1A3A2A" opacity="0.85"/>
+      <!-- Steam -->
+      <path d="M26 18Q24 14 27 10" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5"/>
+      <path d="M38 16Q36 12 39 8" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5"/>
+    </svg>

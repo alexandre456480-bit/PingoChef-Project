@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="cocktailGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F43F5E"/>
+          <stop offset="60%" stop-color="#FB923C"/>
+          <stop offset="100%" stop-color="#FBBF24"/>
+        </linearGradient>
+      </defs>
+      <!-- Glass base & stem -->
+      <ellipse cx="32" cy="58" rx="14" ry="3" fill="#94A3B8"/>
+      <line x1="32" y1="58" x2="32" y2="34" stroke="#CBD5E1" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Glass Cup -->
+      <path d="M12 14L32 36L52 14Z" fill="url(#cocktailGrad)"/>
+      <path d="M10 12L32 36L54 12H10Z" stroke="#E2E8F0" stroke-width="2" fill="none"/>
+      <!-- Orange Slice -->
+      <circle cx="46" cy="12" r="7" fill="#F97316"/>
+      <circle cx="46" cy="12" r="5" fill="#FDBA74"/>
+      <!-- Straw -->
+      <line x1="24" y1="6" x2="33" y2="30" stroke="#06B6D4" stroke-width="3" stroke-linecap="round"/>
+    </svg>

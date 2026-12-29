@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="bbqMeat" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#DC2626"/>
+          <stop offset="60%" stop-color="#991B1B"/>
+          <stop offset="100%" stop-color="#450A0A"/>
+        </radialGradient>
+        <linearGradient id="bbqOnion" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FDE68A"/>
+          <stop offset="100%" stop-color="#D97706"/>
+        </linearGradient>
+      </defs>
+      <!-- Skewer stick -->
+      <line x1="32" y1="4" x2="32" y2="60" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Meat chunk 1 -->
+      <rect x="22" y="12" width="20" height="12" rx="4" fill="url(#bbqMeat)"/>
+      <!-- Onion ring -->
+      <ellipse cx="32" cy="30" rx="8" ry="5" fill="url(#bbqOnion)"/>
+      <!-- Meat chunk 2 -->
+      <rect x="22" y="38" width="20" height="12" rx="4" fill="url(#bbqMeat)"/>
+      <!-- Grill marks -->
+      <line x1="26" y1="14" x2="26" y2="22" stroke="#1C1917" stroke-width="1.5" opacity="0.5"/>
+      <line x1="32" y1="14" x2="32" y2="22" stroke="#1C1917" stroke-width="1.5" opacity="0.5"/>
+      <line x1="38" y1="14" x2="38" y2="22" stroke="#1C1917" stroke-width="1.5" opacity="0.5"/>
+      <line x1="26" y1="40" x2="26" y2="48" stroke="#1C1917" stroke-width="1.5" opacity="0.5"/>
+      <line x1="32" y1="40" x2="32" y2="48" stroke="#1C1917" stroke-width="1.5" opacity="0.5"/>
+      <line x1="38" y1="40" x2="38" y2="48" stroke="#1C1917" stroke-width="1.5" opacity="0.5"/>
+      <!-- Pepper -->
+      <circle cx="24" cy="30" r="3" fill="#22C55E"/>
+      <circle cx="40" cy="30" r="3" fill="#EF4444"/>
+    </svg>

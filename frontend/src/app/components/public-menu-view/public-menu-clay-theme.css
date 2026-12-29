@@ -1,0 +1,157 @@
+/* The layout sets the boxes and crops. This layer only paints their surfaces. */
+.menu-viewport[data-menu-theme="claymorphism"][data-template] {
+  --clay-body: var(--surface-color);
+  --clay-mark: color-mix(in srgb, var(--primary-color) 56%, var(--secondary-color));
+  --clay-edge: color-mix(in srgb, var(--clay-body) 65%, var(--clay-mark));
+  --clay-ink: color-mix(in srgb, var(--clay-mark) 38%, var(--text-primary));
+  --clay-air: color-mix(in srgb, var(--clay-ink) 15%, transparent);
+  --clay-top: color-mix(in srgb, white 17%, transparent);
+  --clay-heel: color-mix(in srgb, var(--clay-ink) 18%, transparent);
+  --clay-patina: radial-gradient(ellipse at 12% 0%, var(--clay-top), transparent 55%);
+  --clay-volume: inset 1px 2px 2px var(--clay-top), inset -1px -3px 5px var(--clay-heel), 0 3px 6px var(--clay-air);
+  --clay-pressed: inset 0 2px 4px var(--clay-heel), inset 0 -1px 2px var(--clay-top);
+  --clay-cover-depth: inset 0 0 0 3px var(--clay-edge), inset 1px 3px 4px var(--clay-top), inset -1px -6px 2px var(--clay-mark);
+  --clay-label: color-mix(in srgb, var(--surface-color) 93%, var(--primary-color));
+
+  app-social-menu { --social-trigger-shadow: var(--clay-volume); }
+  app-product-media-gallery {
+    --product-media-frame: '';
+    --product-media-frame-shadow: inset 0 0 0 3px var(--clay-edge), inset 0 -2px var(--clay-mark);
+  }
+
+  .showcase-scrollable {
+    background-image: radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--secondary-color) 6%, transparent), transparent 64%);
+  }
+
+  .showcase-hero-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: var(--clay-cover-depth);
+    background: var(--clay-cover-finish, none);
+    pointer-events: none;
+  }
+
+  :is(.template-logo-wrap, .no-hero-logo-wrap) {
+    box-shadow: 0 0 0 var(--clay-logo-rim, 4px) var(--clay-edge),
+      0 2px 0 calc(var(--clay-logo-rim, 4px) + 1px) var(--clay-mark),
+      1px 4px 7px var(--clay-air);
+  }
+
+  :is(.intro-description-card, .product-modal-sheet, .cart-drawer-sheet) {
+    background-image: var(--clay-patina), linear-gradient(0deg, var(--clay-air), transparent 12px) !important;
+    box-shadow: inset 0 0 0 1px var(--clay-edge), var(--clay-volume);
+  }
+
+  :is(.block-title, .section-heading) {
+    position: relative;
+    isolation: isolate;
+    padding-inline: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  :is(.block-title, .section-heading)::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+    z-index: -1;
+    border-radius: 12px;
+    background: linear-gradient(155deg, var(--clay-top), transparent 66%), var(--clay-label);
+    box-shadow: inset 0 0 0 1px var(--clay-edge), var(--clay-volume);
+    pointer-events: none;
+  }
+
+  :is(.product-item-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card) {
+    /* These cards set background via an inline shorthand for the customer's surface. */
+    background-image: var(--clay-patina), linear-gradient(0deg, var(--clay-air), transparent 9px) !important;
+    box-shadow: inset 0 0 0 1px var(--clay-edge), var(--clay-volume);
+  }
+
+  :is(.product-card-photo, .home-side-photo, .promo-img-wrap, .ranking-img-wrap,
+      .chef-card-photo-wrap, .combo-img-wrap, .best-seller-img-wrap) {
+    outline: var(--clay-photo-rim, 2px) solid var(--clay-edge);
+    outline-offset: calc(-1 * var(--clay-photo-rim, 2px));
+  }
+  .home-first-block-image { background: transparent; }
+  .home-first-block-image img {
+    border-radius: inherit;
+    outline: 1px solid var(--clay-edge);
+    outline-offset: -1px;
+    box-shadow: 0 2px 5px var(--clay-air);
+  }
+
+  :is(.category-nav-pill, .capsule-btn, .btn-view-item, .sheet-close-btn, .card-like-btn, .item-like-btn,
+      .home-side-like, .ranking-likes, .sheet-like-action, .btn-sheet-add-cart, .cart-qty-ctrl) {
+    box-shadow: var(--clay-volume);
+    transition: box-shadow 140ms ease-out;
+  }
+  .category-nav-pill.active { box-shadow: inset 0 0 0 1px var(--on-primary), var(--clay-pressed); }
+  :is(.category-nav-pill, .capsule-btn, .btn-view-item, .sheet-close-btn, .card-like-btn, .item-like-btn,
+      .home-side-like, .sheet-like-action, .btn-sheet-add-cart):active { box-shadow: var(--clay-pressed); }
+  :is(.category-nav-pill, .capsule-btn, .btn-view-item, .sheet-close-btn, .card-like-btn, .item-like-btn,
+      .home-side-like, .sheet-like-action, .btn-sheet-add-cart):focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+  .subcategory-header-collapsible {
+    gap: 8px;
+    padding-inline: 12px 10px;
+    border-radius: 10px;
+    background: var(--clay-label);
+    box-shadow: inset 0 0 0 1px var(--clay-edge), inset 0 2px var(--clay-top);
+  }
+  .subcategory-header-collapsible[aria-expanded="true"] {
+    box-shadow: inset 3px 0 var(--clay-mark), inset 0 0 0 1px var(--clay-edge), inset 0 2px var(--clay-top);
+  }
+  .subcategory-header-collapsible:hover {
+    background: color-mix(in srgb, var(--clay-label) 92%, var(--primary-color));
+  }
+  .subcategory-header-collapsible:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+  .subcat-title-wrap { min-width: 0; }
+  .subcategory-title { overflow-wrap: anywhere; }
+  :is(.subcat-badge-count, .subcat-chevron-wrap) { flex-shrink: 0; }
+  .subcat-indicator { display: none; }
+  :is(.public-menu-footer, .menu-privacy-footer) { box-shadow: inset 0 1px var(--clay-edge); }
+
+  &[data-menu-layout="arched-cover"] {
+    --clay-cover-depth: inset 0 -9px var(--clay-mark), inset 0 -12px var(--clay-edge), inset 0 3px var(--clay-edge);
+    --clay-logo-rim: 5px;
+  }
+
+  &[data-menu-layout="brand-hero"] {
+    --clay-cover-depth: inset 0 0 0 2px var(--clay-edge), inset -4px 0 2px var(--clay-mark);
+    --clay-logo-rim: 3px;
+  }
+
+  &[data-menu-layout="immersive-cover"] {
+    --clay-cover-depth: inset 0 5px var(--clay-edge), inset 0 -3px var(--clay-mark);
+  }
+
+  &[data-menu-layout="signature-cover"] {
+    --clay-cover-depth: inset 0 2px var(--clay-edge);
+    /* Same ellipse as the layout's existing mask. Paint its outer rim only. */
+    --clay-cover-finish: radial-gradient(ellipse 55% 44px at 50% calc(100% + 15px),
+      transparent 98%, var(--clay-mark) 100% 108%, var(--clay-edge) 115%, transparent 119%);
+    --clay-logo-rim: 3px;
+  }
+
+  &[data-menu-layout="product-gallery"] {
+    --clay-cover-depth: inset 0 -6px var(--clay-mark), inset 0 -9px var(--clay-edge);
+  }
+
+  &[data-menu-layout="compact-menu"] {
+    --clay-cover-depth: inset 0 0 0 2px var(--clay-edge), inset 0 -3px var(--clay-mark);
+    --clay-volume: inset 0 1px 1px var(--clay-top), inset 0 -2px 2px var(--clay-heel), 0 2px 3px var(--clay-air);
+    --clay-logo-rim: 2px;
+    --clay-photo-rim: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-viewport[data-menu-theme="claymorphism"] :is(.category-nav-pill, .capsule-btn, .btn-view-item,
+    .sheet-close-btn, .card-like-btn, .item-like-btn, .home-side-like, .sheet-like-action, .btn-sheet-add-cart) {
+    transition: none;
+  }
+}

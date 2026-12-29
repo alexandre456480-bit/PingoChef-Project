@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="cbBunTop" cx="40%" cy="30%" r="60%">
+          <stop offset="0%" stop-color="#FFD188"/>
+          <stop offset="60%" stop-color="#EA8B2C"/>
+          <stop offset="100%" stop-color="#A84C0B"/>
+        </radialGradient>
+        <linearGradient id="cbCup" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#A78BFA"/>
+          <stop offset="60%" stop-color="#7C3AED"/>
+          <stop offset="100%" stop-color="#5B21B6"/>
+        </linearGradient>
+        <linearGradient id="cbPatty" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6B341F"/>
+          <stop offset="100%" stop-color="#3D1A0E"/>
+        </linearGradient>
+      </defs>
+      <!-- Drink Cup (Back Right) -->
+      <path d="M38 18L42 54C42 56 44 58 47 58H53C56 58 58 56 58 54L62 18H38Z" fill="url(#cbCup)"/>
+      <ellipse cx="50" cy="18" rx="12" ry="3" fill="#C4B5FD"/>
+      <!-- Cup Lid & Straw -->
+      <path d="M41 18C41 14 45 12 50 12C55 12 59 14 59 18H41Z" fill="#EDE9FE"/>
+      <path d="M52 12L56 4H53L49 12" fill="#F43F5E"/>
+      <!-- Burger Shadow -->
+      <ellipse cx="26" cy="56" rx="22" ry="5" fill="#000" opacity="0.2"/>
+      <!-- Bottom Bun -->
+      <path d="M8 46H42C43 46 44 47 44 48C44 53 36 56 25 56C14 56 6 53 6 48C6 47 7 46 8 46Z" fill="url(#cbBunTop)"/>
+      <!-- Patty -->
+      <rect x="6" y="38" width="38" height="8" rx="4" fill="url(#cbPatty)"/>
+      <!-- Melted Cheese -->
+      <path d="M7 36H43L40 42L34 38L28 43L22 38L16 42L10 38L7 41V36Z" fill="#FBBF24"/>
+      <!-- Lettuce -->
+      <path d="M5 33C8 31 10 35 13 33C16 31 18 35 21 33C24 31 27 35 30 33C33 31 36 35 39 33C42 31 44 34 45 33L44 36H5V33Z" fill="#22C55E"/>
+      <!-- Top Bun -->
+      <path d="M6 31C6 19 14 14 25 14C36 14 44 19 44 31C44 32 43 33 41 33H9C7 33 6 32 6 31Z" fill="url(#cbBunTop)"/>
+      <!-- Sesame seeds -->
+      <ellipse cx="17" cy="22" rx="1.2" ry="1.8" fill="#FFFBEB" transform="rotate(-15 17 22)"/>
+      <ellipse cx="25" cy="19" rx="1.2" ry="1.8" fill="#FFFBEB"/>
+      <ellipse cx="33" cy="22" rx="1.2" ry="1.8" fill="#FFFBEB" transform="rotate(20 33 22)"/>
+    </svg>

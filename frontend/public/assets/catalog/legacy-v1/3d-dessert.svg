@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <radialGradient id="iceVanilla" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#FFFBEB"/>
+          <stop offset="100%" stop-color="#FDE68A"/>
+        </radialGradient>
+        <radialGradient id="iceBerry" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#FDA4AF"/>
+          <stop offset="100%" stop-color="#E11D48"/>
+        </radialGradient>
+      </defs>
+      <!-- Glass Cup -->
+      <path d="M20 34L26 52H38L44 34H20Z" fill="#E2E8F0" opacity="0.8"/>
+      <ellipse cx="32" cy="54" rx="10" ry="3" fill="#94A3B8"/>
+      <rect x="30" y="48" width="4" height="6" fill="#CBD5E1"/>
+      <!-- Scoop 1 Berry -->
+      <circle cx="26" cy="30" r="11" fill="url(#iceBerry)"/>
+      <!-- Scoop 2 Vanilla -->
+      <circle cx="38" cy="30" r="11" fill="url(#iceVanilla)"/>
+      <!-- Cherry on Top -->
+      <circle cx="32" cy="18" r="5" fill="#BE123C"/>
+      <path d="M34 14Q40 8 44 10" stroke="#047857" stroke-width="2" stroke-linecap="round"/>
+    </svg>
