@@ -48,6 +48,13 @@ export const AVAILABLE_TEMPLATES: readonly TemplateConfig[] = [defaultTemplate, 
   description: 'Superfícies macias, relevos e detalhes artesanais inspirados em massinha.',
   idealFor: 'Uma apresentação tátil que acompanha a identidade da sua marca.',
 }, {
+  ...defaultTemplate,
+  key: 'luxurious',
+  name: 'Luxuoso',
+  category: 'thematic',
+  description: 'Molduras refinadas, ornamentações geométricas e acabamentos sofisticados inspirados no luxo contemporâneo.',
+  idealFor: 'Uma apresentação editorial e exclusiva que acompanha a identidade da sua marca.',
+}, {
   key: 'centered-cover',
   name: 'Capa Central',
   description: 'Capa de margem a margem, logo circular centralizada e apresentação alinhada ao centro. Sua identidade em destaque.',

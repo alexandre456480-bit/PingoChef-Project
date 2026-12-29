@@ -48,14 +48,14 @@
   :is(.block-title, .section-heading) {
     position: relative;
     isolation: isolate;
-    padding-inline: 10px;
+    padding: 4px 10px;
     overflow-wrap: anywhere;
   }
 
   :is(.block-title, .section-heading)::before {
     content: '';
     position: absolute;
-    inset: -4px 0;
+    inset: 0;
     z-index: -1;
     border-radius: 12px;
     background: linear-gradient(155deg, var(--clay-top), transparent 66%), var(--clay-label);
