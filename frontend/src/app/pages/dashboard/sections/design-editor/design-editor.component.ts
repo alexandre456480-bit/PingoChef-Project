@@ -1198,6 +1198,33 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
         radial-gradient(ellipse at 84% 74%, var(--sample-surface) 0 10%, transparent 11%),
         color-mix(in srgb, var(--sample-primary) 57%, var(--sample-surface));
     }
+    .tmpl-preview[data-tmpl="luxurious"] {
+      --sample-lux-edge: color-mix(in srgb, var(--sample-primary) 55%, var(--sample-text));
+      --sample-lux-foil: linear-gradient(135deg, var(--sample-lux-edge), color-mix(in srgb, var(--sample-accent) 45%, var(--sample-surface)) 35%, var(--sample-primary) 65%, var(--sample-surface));
+    }
+    .tmpl-preview[data-tmpl="luxurious"] .tmpl-mini-hero {
+      background:
+        linear-gradient(var(--sample-surface), var(--sample-surface)) top 3px left 3px / 7px 1px no-repeat,
+        linear-gradient(var(--sample-surface), var(--sample-surface)) top 3px left 3px / 1px 7px no-repeat,
+        linear-gradient(var(--sample-surface), var(--sample-surface)) top 3px right 3px / 7px 1px no-repeat,
+        linear-gradient(var(--sample-surface), var(--sample-surface)) top 3px right 3px / 1px 7px no-repeat,
+        linear-gradient(var(--sample-surface), var(--sample-surface)) bottom 3px right 3px / 7px 1px no-repeat,
+        linear-gradient(var(--sample-surface), var(--sample-surface)) bottom 3px right 3px / 1px 7px no-repeat,
+        linear-gradient(var(--sample-surface), var(--sample-surface)) bottom 3px left 3px / 7px 1px no-repeat,
+        linear-gradient(var(--sample-surface), var(--sample-surface)) bottom 3px left 3px / 1px 7px no-repeat,
+        linear-gradient(145deg, color-mix(in srgb, var(--sample-primary) 62%, var(--sample-surface)), color-mix(in srgb, var(--sample-primary) 32%, var(--sample-surface)));
+      border: 2px double var(--sample-lux-edge);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sample-surface) 75%, transparent);
+    }
+    .tmpl-preview[data-tmpl="luxurious"] .tmpl-mini-logo {
+      background: var(--sample-lux-foil);
+      border: 2px double var(--sample-lux-edge);
+      box-shadow: 0 0 0 1px var(--sample-surface), 0 0 0 2px var(--sample-lux-edge);
+    }
+    .tmpl-preview[data-tmpl="luxurious"] :is(.tmpl-mini-cats span, .mini-card-sample, .tmpl-mini-description) {
+      border: 2px double var(--sample-lux-edge);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sample-lux-edge) 28%, transparent);
+    }
     .tmpl-preview[data-tmpl="pixel"] .tmpl-mini-hero { border-radius: 0; clip-path: polygon(0 0,100% 0,100% 95%,75% 95%,75% 85%,60% 85%,60% 65%,40% 65%,40% 85%,25% 85%,25% 95%,0 95%); }
     .tmpl-preview[data-tmpl="pixel"] .tmpl-mini-identity { flex-direction: column; align-items: center; gap: 6px; margin-top: -36px; }
     .tmpl-preview[data-tmpl="pixel"] :is(.tmpl-mini-logo, .tmpl-mini-cats span, .mini-card-sample, .tmpl-mini-description) { border-radius: 0; box-shadow: 2px 0 var(--sample-primary), -2px 0 var(--sample-primary), 0 2px var(--sample-primary), 0 -2px var(--sample-primary); }

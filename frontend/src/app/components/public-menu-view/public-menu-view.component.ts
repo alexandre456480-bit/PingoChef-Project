@@ -1502,7 +1502,7 @@ export const normalizeMenuSearch = (value: string) => value.normalize('NFD').rep
 
     </div>
   `,
-  styleUrls: ['./public-menu-template-base.css', './public-menu-centered-templates.css', './public-menu-arched-cover-template.css', './public-menu-brand-hero-template.css', './public-menu-photo-cards.css', './public-menu-signature-cover-template.css', './public-menu-retro-diner-template.css', './public-menu-immersive-cover-template.css', './public-menu-nordic-tavern-template.css', './public-menu-izakaya-template.css', './public-menu-izakaya-layouts.css', './public-menu-tropical-template.css', './public-menu-fiesta-template.css', './public-menu-royal-template.css', './public-menu-soft-showcase-template.css', './public-menu-double-showcase-template.css', './public-menu-home-side-image.css', './public-menu-layouts.css', './public-menu-simple-templates.css', './public-menu-pixel-template.css', './public-menu-rounded-showcase-template.css', './public-menu-liquid-glass-template.css', './public-menu-circuit-template.css', './public-menu-soft-wave-template.css', './public-menu-sweet-template.css', './public-menu-tavern-layouts.css', './public-menu-tropical-layouts.css', './public-menu-fiesta-layouts.css', './public-menu-themed-controls.css', './public-menu-clay-theme.css'],
+  styleUrls: ['./public-menu-template-base.css', './public-menu-centered-templates.css', './public-menu-arched-cover-template.css', './public-menu-brand-hero-template.css', './public-menu-photo-cards.css', './public-menu-signature-cover-template.css', './public-menu-retro-diner-template.css', './public-menu-immersive-cover-template.css', './public-menu-nordic-tavern-template.css', './public-menu-izakaya-template.css', './public-menu-izakaya-layouts.css', './public-menu-tropical-template.css', './public-menu-fiesta-template.css', './public-menu-royal-template.css', './public-menu-soft-showcase-template.css', './public-menu-double-showcase-template.css', './public-menu-home-side-image.css', './public-menu-layouts.css', './public-menu-simple-templates.css', './public-menu-pixel-template.css', './public-menu-rounded-showcase-template.css', './public-menu-liquid-glass-template.css', './public-menu-circuit-template.css', './public-menu-soft-wave-template.css', './public-menu-sweet-template.css', './public-menu-tavern-layouts.css', './public-menu-tropical-layouts.css', './public-menu-fiesta-layouts.css', './public-menu-themed-controls.css', './public-menu-clay-theme.css', './public-menu-luxurious-theme.css'],
   styles: [`
     .product-flavor-picker { margin:0 0 18px;padding:14px;border:1px solid color-mix(in srgb,var(--accent-color) 30%,var(--surface-color));border-radius:var(--template-button-radius);color:var(--text-primary); }
     .product-flavor-picker legend { padding:0 6px;font:700 .9rem var(--heading-font); }
@@ -3746,7 +3746,7 @@ export class PublicMenuViewComponent implements OnInit, OnDestroy {
   get templateKey(): string {
     const key = this.visualTemplate.key;
     // These composed menus use the shared layout rules and paint via data-menu-theme.
-    if (key === 'claymorphism') return DEFAULT_TEMPLATE_KEY;
+    if (key === 'claymorphism' || key === 'luxurious') return DEFAULT_TEMPLATE_KEY;
     return (key === 'tropical-bamboo' || key === 'mexican-fiesta') && this.currentLayout ? DEFAULT_TEMPLATE_KEY : key;
   }
   get likeHeartPath(): string {
