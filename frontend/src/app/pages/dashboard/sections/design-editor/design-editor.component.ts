@@ -1,8 +1,9 @@
 import { HomeSideImageEditorComponent } from './home-side-image-editor.component';
+import { CustomColorsModalComponent } from './custom-colors-modal.component';
 import { templateCollections } from '../../../../constants/template-collections';
 import { DEFAULT_TEMPLATE_KEY } from '../../../../constants/menu-templates';
 import { MENU_LAYOUTS } from '../../../../constants/menu-layouts';
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, DestroyRef, Output, EventEmitter, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -28,7 +29,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-design-editor',
   standalone: true,
-  imports: [HomeSideImageEditorComponent, CommonModule, FormsModule, HomeIconsEditorComponent, RouterLink],
+  imports: [HomeSideImageEditorComponent, CustomColorsModalComponent, CommonModule, FormsModule, HomeIconsEditorComponent, RouterLink],
   template: `
     <div class="design-container">
 
@@ -154,12 +155,14 @@ import { RouterLink } from '@angular/router';
         </summary>
         <div class="section-content">
 
+        @if (!isMobileViewport()) {
         <div class="design-filters" role="group" aria-label="Filtrar paletas por tema">
           @for (filter of paletteFilters; track filter.key) {
             <button type="button" class="filter-chip" [class.active]="paletteFilter === filter.key"
               [attr.aria-pressed]="paletteFilter === filter.key" (click)="paletteFilter = filter.key">{{ filter.label }}</button>
           }
         </div>
+        }
         <p class="selection-summary">Paleta atual: <strong>{{ designService.draft().palette.name }}</strong></p>
 
         <!-- Grade de Paletas Curadas -->
@@ -170,23 +173,49 @@ import { RouterLink } from '@angular/router';
             class="palette-card custom-card"
             aria-label="Personalizar paleta"
             [class.selected]="designService.draft().palette.isCustom"
-              [attr.aria-pressed]="designService.draft().palette.isCustom"
-            (click)="enableCustomPalette()">
-            <div class="palette-swatches-7">
-              <span [style.background]="designService.draft().palette.colors.primary"></span>
-              <span [style.background]="designService.draft().palette.colors.secondary"></span>
-              <span [style.background]="designService.draft().palette.colors.accent"></span>
-              <span [style.background]="designService.draft().palette.colors.background"></span>
-              <span [style.background]="designService.draft().palette.colors.surface"></span>
-              <span [style.background]="designService.draft().palette.colors.textPrimary"></span>
-              <span [style.background]="designService.draft().palette.colors.textSecondary"></span>
+            [attr.aria-pressed]="designService.draft().palette.isCustom"
+            (click)="openCustomColorsModal()">
+            <div class="custom-cta-left">
+              <span class="custom-cta-icon" aria-hidden="true">
+                <span class="custom-cta-icon-inner">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                    <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                    <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                    <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                  </svg>
+                </span>
+              </span>
+              <div class="custom-cta-copy">
+                <div class="custom-cta-head">
+                  <span class="custom-cta-title">Personalizar minhas cores</span>
+                  @if (designService.draft().palette.isCustom) {
+                    <span class="custom-active-badge">Ativa</span>
+                  }
+                </div>
+                <span class="custom-cta-sub">Edite as 7 cores do cardápio no editor visual</span>
+              </div>
             </div>
-            <div class="pal-info-row">
-              <span class="palette-name">Personalizar</span>
-              <span class="theme-chip custom-chip">7 Cores</span>
+            <div class="custom-cta-right">
+              <div class="custom-dots-7" aria-hidden="true">
+                <span [style.background]="designService.draft().palette.colors.primary"></span>
+                <span [style.background]="designService.draft().palette.colors.secondary"></span>
+                <span [style.background]="designService.draft().palette.colors.accent"></span>
+                <span [style.background]="designService.draft().palette.colors.background"></span>
+                <span [style.background]="designService.draft().palette.colors.surface"></span>
+                <span [style.background]="designService.draft().palette.colors.textPrimary"></span>
+                <span [style.background]="designService.draft().palette.colors.textSecondary"></span>
+              </div>
+              <span class="custom-cta-pill">
+                Editar cores
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </span>
             </div>
           </button>
-          @for (pal of (expandedOptions.palettes ? palettesOptions : palettesOptions.slice(0, 5)); track pal.key; let i = $index) {
+          @for (pal of ((expandedOptions.palettes || isMobileViewport()) ? palettesOptions : palettesOptions.slice(0, 5)); track pal.key; let i = $index) {
             <button type="button"
               class="palette-card"
               [attr.aria-label]="pal.name"
@@ -217,53 +246,13 @@ import { RouterLink } from '@angular/router';
           }
 
         </div>
-          @if (palettesOptions.length > 5) {
+          @if (!isMobileViewport() && palettesOptions.length > 5) {
             <button type="button" class="filter-chip options-toggle"
               [attr.aria-expanded]="expandedOptions.palettes" (click)="expandedOptions.palettes = !expandedOptions.palettes">
               {{ expandedOptions.palettes ? 'Ver menos paletas' : 'Ver mais paletas' }}
             </button>
           }
 
-        <!-- Painel Interativo de Personalização das 7 Cores -->
-        @if (designService.draft().palette.isCustom) {
-          <div class="custom-palette-panel">
-            <div class="panel-header">
-              <div class="panel-badge">Editor Customizado</div>
-              <h4 class="panel-title">Ajuste fino das 7 cores do seu cardápio</h4>
-              <p class="panel-desc">Escolha cada tom com seletor visual ou código HEX. As mudanças refletem imediatamente no preview.</p>
-            </div>
-
-            <div class="color-tokens-grid">
-              @for (token of colorTokenList; track token.key) {
-                <div class="color-token-item">
-                  <div class="token-left">
-                    <label class="color-picker-trigger" [style.background]="designService.draft().palette.colors[token.key]">
-                      <input
-                        type="color"
-                        [value]="designService.draft().palette.colors[token.key]"
-                        (input)="onColorChange(token.key, $event)"
-                        class="hidden-color-input" />
-                    </label>
-                    <div class="token-text">
-                      <span class="token-label">{{ token.label }}</span>
-                      <span class="token-sub">{{ token.description }}</span>
-                    </div>
-                  </div>
-
-                  <div class="token-right">
-                    <span class="hash-tag">#</span>
-                    <input
-                      type="text"
-                      [value]="designService.draft().palette.colors[token.key].replace('#', '')"
-                      (change)="onHexInputChange(token.key, $event)"
-                      maxlength="6"
-                      class="hex-text-input" />
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-        }
         </div>
       </details>
 
@@ -962,6 +951,14 @@ import { RouterLink } from '@angular/router';
       </footer>
 
     </div>
+
+    @if (customColorsModalOpen) {
+      <app-custom-colors-modal
+        [colors]="designService.draft().palette.colors"
+        (colorChange)="onCustomColorModalChange($event)"
+        (applyAllColors)="onCustomColorsApplyAll($event)"
+        (close)="closeCustomColorsModal()" />
+    }
   `,
   styleUrls: ['./menu-layout-options.css', './design-editor-simple-previews.css', './design-editor-sweet-preview.css', './design-editor-royal-preview.css', './design-editor-liquid-glass-preview.css', './design-editor-rounded-showcase-preview.css', './design-editor-soft-showcase-preview.css', './design-editor-double-showcase-preview.css'],
   styles: [`
@@ -1266,15 +1263,6 @@ import { RouterLink } from '@angular/router';
       background: #1C1824;
       box-shadow: 0 0 0 1px #A78BFA, 0 6px 20px rgba(167, 139, 250, 0.2);
     }
-    .palette-card.custom-card {
-      border-style: dashed;
-    }
-    .palette-card.custom-card.selected {
-      border-style: solid;
-      border-color: #F47B20;
-      background: #1F1915;
-      box-shadow: 0 0 0 1px #F47B20, 0 6px 20px rgba(244, 123, 32, 0.2);
-    }
 
     .palette-swatches-7 {
       display: flex;
@@ -1307,125 +1295,6 @@ import { RouterLink } from '@angular/router';
     }
     .dark-chip { background: #27272A; color: #A1A1AA; }
     .light-chip { background: #FEF3C7; color: #92400E; }
-    .custom-chip { background: rgba(244, 123, 32, 0.15); color: #F47B20; }
-
-    /* Painel do Customizador de 7 Cores */
-    .custom-palette-panel {
-      margin-top: 20px;
-      background: #18181E;
-      border: 1px solid rgba(244, 123, 32, 0.25);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      animation: panelIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    @keyframes panelIn {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .panel-badge {
-      display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #F47B20;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 4px;
-    }
-    .panel-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #FFF;
-      margin: 0 0 4px 0;
-    }
-    .panel-desc {
-      font-size: 0.8rem;
-      color: #A1A1AA;
-      margin: 0;
-    }
-
-    .color-tokens-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .color-token-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #111115;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 8px 12px;
-    }
-
-    .token-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .color-picker-trigger {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-    }
-    .hidden-color-input {
-      position: absolute;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-    .token-text {
-      display: flex;
-      flex-direction: column;
-    }
-    .token-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #FFF;
-    }
-    .token-sub {
-      font-size: 0.72rem;
-      color: #71717A;
-    }
-
-    .token-right {
-      display: flex;
-      align-items: center;
-      background: #1E1E24;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 6px;
-      padding: 3px 6px;
-    }
-    .hash-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #71717A;
-    }
-    .hex-text-input {
-      width: 60px;
-      background: none;
-      border: none;
-      color: #FFF;
-      font-family: monospace;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      outline: none;
-    }
 
     /* ══════════════════════════════════════════════════ */
     /* ── 3. TIPOGRAFIA ── */
@@ -2582,8 +2451,7 @@ import { RouterLink } from '@angular/router';
         line-height: 1.2;
         overflow-wrap: anywhere;
       }
-      .palettes-grid { grid-template-columns: 1fr; }
-      .color-tokens-grid { grid-template-columns: 1fr; }
+      .palettes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .fonts-selection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .banners-current-grid { grid-template-columns: 1fr; }
     }
@@ -2615,26 +2483,33 @@ export class DesignEditorComponent {
     { key: 'dark' as const, label: 'Escuras / Dark' }
   ];
 
+  readonly isMobileViewport = signal(
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 680px)').matches
+      : false
+  );
+
   get filteredPalettes(): PaletteConfig[] {
+    if (this.isMobileViewport()) return this.palettes;
     return this.palettes.filter(p => this.paletteFilter === 'all' || this.isDarkPalette(p) === (this.paletteFilter === 'dark'));
   }
 
-  colorTokenList: { key: keyof PaletteColors; label: string; description: string }[] = [
-    { key: 'primary', label: 'Cor Primária', description: 'Botões de ação e identidade' },
-    { key: 'secondary', label: 'Cor Secundária', description: 'Bordas e detalhes secundários' },
-    { key: 'accent', label: 'Destaque & Preços', description: 'Preços, ofertas e badges de foco' },
-    { key: 'background', label: 'Fundo da Página', description: 'Fundo geral do cardápio' },
-    { key: 'surface', label: 'Fundo dos Cards', description: 'Superfície dos produtos e modais' },
-    { key: 'textPrimary', label: 'Texto Principal', description: 'Nomes dos pratos e títulos' },
-    { key: 'textSecondary', label: 'Texto Secundário', description: 'Descrições e textos de apoio' }
-  ];
+  customColorsModalOpen = false;
 
   constructor(
     public designService: DesignService,
     public menuService: MenuService,
     private imageCrop: ImageCropService,
-    public commercial: CommercialService
-  ) { }
+    public commercial: CommercialService,
+    private destroyRef: DestroyRef
+  ) {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const mq = window.matchMedia('(max-width: 680px)');
+      const onChange = (e: MediaQueryListEvent) => this.isMobileViewport.set(e.matches);
+      mq.addEventListener('change', onChange);
+      this.destroyRef.onDestroy(() => mq.removeEventListener('change', onChange));
+    }
+  }
 
   selectTemplate(key: string): void {
     this.designService.setTemplate(key);
@@ -2657,17 +2532,26 @@ export class DesignEditorComponent {
     }
   }
 
-  onColorChange(tokenKey: keyof PaletteColors, event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
-    this.designService.setCustomColor(tokenKey, val);
+  openCustomColorsModal(): void {
+    this.enableCustomPalette();
+    this.customColorsModalOpen = true;
   }
 
-  onHexInputChange(tokenKey: keyof PaletteColors, event: Event): void {
-    let val = (event.target as HTMLInputElement).value.trim();
-    if (!val.startsWith('#')) val = '#' + val;
-    if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(val)) {
-      this.designService.setCustomColor(tokenKey, val);
-    }
+  closeCustomColorsModal(): void {
+    this.customColorsModalOpen = false;
+  }
+
+  onCustomColorModalChange(change: { key: keyof PaletteColors; value: string }): void {
+    this.designService.setCustomColor(change.key, change.value);
+  }
+
+  onCustomColorsApplyAll(colors: PaletteColors): void {
+    this.designService.setPalette({
+      key: 'custom',
+      name: 'Personalizada',
+      isCustom: true,
+      colors: { ...colors }
+    });
   }
 
   selectHeadingFont(family: string): void {

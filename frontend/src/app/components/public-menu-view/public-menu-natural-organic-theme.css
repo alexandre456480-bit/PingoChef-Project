@@ -1,4 +1,4 @@
-/* Theme paint only. Menu layouts still own every box, crop and control. */
+/* Theme paint only: botanical herbarium & artisanal stationery derived from customer tokens. */
 .menu-viewport[data-menu-theme="natural-organic"][data-template] {
   --natural-ink: color-mix(in srgb, var(--primary-color) 64%, var(--text-primary));
   --natural-fiber: color-mix(in srgb, var(--secondary-color) 42%, var(--natural-ink));
@@ -7,20 +7,27 @@
   --natural-wash: color-mix(in srgb, var(--natural-fiber) 25%, transparent);
   --natural-paper: color-mix(in srgb, var(--surface-color) 78%, var(--natural-fiber));
   --natural-photo-ink: color-mix(in srgb, var(--surface-color) 45%, var(--natural-accent));
+  --natural-shadow: color-mix(in srgb, var(--natural-ink) 14%, transparent);
   --natural-sprig: url('/menu-ornaments/natural-sprig.svg');
   --natural-grass: url('/menu-ornaments/natural-grass.svg');
   --natural-ribbon: url('/menu-ornaments/natural-ribbon.svg');
   --natural-herbarium: url('/menu-ornaments/natural-herbarium.svg');
   --natural-deckle: url('/menu-ornaments/natural-deckle.svg');
+  --natural-vine: url('/menu-ornaments/natural-vine.svg');
+  --natural-corner: url('/menu-ornaments/natural-corner.svg');
+  --natural-leaf-ring: url('/menu-ornaments/natural-leaf-ring.svg');
   --natural-engraving: linear-gradient(112deg, var(--natural-ink), var(--natural-accent));
   --natural-rim: inset 0 0 0 1px var(--natural-line);
-  --natural-cover-edge: inset 0 0 0 2px var(--natural-ink),
-    inset 0 0 0 5px var(--natural-photo-ink);
-  --natural-cover-ornaments: var(--natural-sprig) right 9px top 8px / clamp(92px, 30%, 148px) 82px no-repeat,
-    var(--natural-grass) left 8px top 10px / 31px 53px no-repeat;
+  --natural-card-frame: inset 0 0 0 1px var(--natural-line), inset 0 0 0 3px color-mix(in srgb, var(--surface-color) 84%, transparent), inset 0 0 0 4px color-mix(in srgb, var(--natural-fiber) 24%, transparent);
+  --natural-cover-edge: inset 0 0 0 2px var(--natural-ink), inset 0 0 0 5px var(--natural-photo-ink);
+  --natural-cover-ornaments: var(--natural-sprig) right 9px top 8px / clamp(92px, 30%, 148px) 82px no-repeat, var(--natural-grass) left 8px top 10px / 31px 53px no-repeat;
   --natural-cover-wash: radial-gradient(ellipse at 100% 0, var(--natural-ink), transparent 68%);
 
-  /* The shell stays still while the menu scrolls inside it. */
+  .showcase-scrollable {
+    background-image:
+      radial-gradient(ellipse 85% 45% at 12% 0%, color-mix(in srgb, var(--natural-fiber) 8%, transparent), transparent 65%),
+      radial-gradient(ellipse 75% 40% at 92% 100%, color-mix(in srgb, var(--natural-accent) 6%, transparent), transparent 65%);
+  }
   .menu-main-shell::after {
     content: '';
     position: absolute;
@@ -32,6 +39,7 @@
     opacity: .6;
   }
 
+  /* Hero ornaments */
   .showcase-hero-banner::before,
   .showcase-hero-banner::after {
     content: '';
@@ -62,8 +70,9 @@
     background-repeat: no-repeat;
   }
 
+  /* Identity & floating controls */
   :is(.template-logo-wrap, .no-hero-logo-wrap) {
-    box-shadow: 0 0 0 2px var(--natural-fiber), 0 0 0 4px var(--natural-paper), 0 0 0 5px var(--natural-line);
+    box-shadow: 0 0 0 2px var(--natural-fiber), 0 0 0 4px var(--natural-paper), 0 0 0 5px var(--natural-line), 0 4px 12px var(--natural-shadow);
   }
   .template-logo-wrap::after {
     content: '';
@@ -75,10 +84,15 @@
     mask: var(--natural-sprig) center / contain no-repeat;
     pointer-events: none;
   }
+  .floating-controls-capsule {
+    box-shadow: var(--natural-card-frame), 0 4px 12px var(--natural-shadow);
+  }
+  app-social-menu { --social-trigger-shadow: var(--natural-card-frame), 0 3px 10px var(--natural-shadow); }
 
+  /* Intro notice card (paint only) */
   .intro-description-card {
     background-image: linear-gradient(145deg, var(--natural-paper), transparent 85%) !important;
-    box-shadow: var(--natural-rim), inset 0 -4px var(--natural-wash), inset 4px 0 var(--natural-fiber);
+    box-shadow: var(--natural-card-frame), inset 0 -4px var(--natural-wash), inset 4px 0 var(--natural-fiber), 0 4px 12px var(--natural-shadow);
   }
   .intro-description-card::after {
     content: '';
@@ -90,122 +104,228 @@
     pointer-events: none;
   }
 
-  .category-nav-pill {
+  /* Category pills: organic pressed-paper botanical tags (specificity beats simple-templates.css). */
+  .categories-nav-section .category-nav-pill {
     position: relative;
-    background-image: linear-gradient(135deg, var(--natural-paper), transparent 78%);
-    box-shadow: var(--natural-rim), inset 0 -4px var(--natural-wash);
+    background-image:
+      radial-gradient(ellipse 90% 80% at 12% 0%, color-mix(in srgb, var(--surface-color) 65%, transparent), transparent 60%),
+      linear-gradient(142deg, var(--natural-paper) 0%, transparent 62%, color-mix(in srgb, var(--natural-accent) 10%, transparent) 100%);
+    box-shadow: var(--natural-card-frame), inset 0 -3px 0 var(--natural-wash), 0 3px 8px var(--natural-shadow);
+    transition: box-shadow 180ms ease;
   }
-  .category-nav-pill::before {
+  .categories-nav-section .category-nav-pill::before {
     content: '';
     position: absolute;
-    inset: auto 7px 4px auto;
-    width: 14px;
-    height: 4px;
-    background: var(--natural-fiber);
-    clip-path: polygon(0 100%, 16% 0, 85% 0, 100% 100%, 80% 100%, 72% 45%, 29% 45%, 21% 100%);
+    inset: auto 4px 2px auto;
+    width: 20px;
+    height: 14px;
+    background: var(--natural-engraving);
+    mask: var(--natural-sprig) center / contain no-repeat;
+    opacity: .34;
     pointer-events: none;
   }
-  .category-nav-pill.active::before { background: var(--on-primary); }
-  .category-nav-pill.active {
-    box-shadow: inset 0 0 0 2px var(--primary-color),
-      inset 0 0 0 3px color-mix(in srgb, var(--on-primary) 68%, transparent),
-      inset 0 -6px color-mix(in srgb, var(--on-primary) 22%, transparent);
-    background-image: linear-gradient(150deg, color-mix(in srgb, var(--on-primary) 14%, transparent), transparent 73%);
+  .categories-nav-section .category-nav-pill::after {
+    content: '';
+    position: absolute;
+    inset: 3px 16% auto;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--natural-line), transparent);
+    opacity: .65;
+    pointer-events: none;
+  }
+  .categories-nav-section .category-nav-pill:hover {
+    box-shadow: inset 0 0 0 1px var(--natural-accent), inset 0 0 0 3px color-mix(in srgb, var(--surface-color) 84%, transparent), 0 4px 10px var(--natural-shadow);
+  }
+  .categories-nav-section .category-nav-pill.active {
+    background-image: linear-gradient(148deg, color-mix(in srgb, var(--on-primary) 20%, transparent) 0%, transparent 56%, color-mix(in srgb, var(--natural-accent) 26%, transparent) 100%);
+    box-shadow: inset 0 0 0 2px var(--primary-color), inset 0 0 0 3.5px color-mix(in srgb, var(--on-primary) 72%, transparent), inset 0 -4px 0 color-mix(in srgb, var(--on-primary) 20%, transparent), 0 4px 12px var(--natural-shadow);
+  }
+  .categories-nav-section .category-nav-pill.active::before { background: var(--on-primary); opacity: .55; }
+  .categories-nav-section .category-nav-pill.active::after {
+    inset: auto 20% 3px;
+    height: 5px;
+    background: var(--on-primary);
+    mask: var(--natural-ribbon) center / contain no-repeat;
+    opacity: .9;
+  }
+
+  /* Home & category titles: botanical herbarium plaque behind text (zero box-model change). */
+  :is(.promo-block, .most-liked-block) .block-title-row::before { content: none; }
+  .showcase-block .block-title-row::after {
+    background: linear-gradient(90deg, var(--natural-ink), var(--natural-accent) 70%, transparent);
+    mask:
+      var(--natural-sprig) left 4px center / 24px 18px no-repeat,
+      var(--natural-vine) left 30px center / min(calc(100% - 30px), 156px) 16px no-repeat;
+    opacity: .86;
   }
   :is(.block-title, .section-heading) {
     position: relative;
-    border-radius: 0 0 10px 2px / 0 0 4px 2px;
-    background: linear-gradient(105deg, var(--natural-paper), transparent 96%);
+    isolation: isolate;
+    background: transparent;
+  }
+  :is(.block-title, .section-heading)::before {
+    content: '';
+    position: absolute;
+    inset: -4px -8px -4px -4px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 16px 6px 18px 8px;
+    background:
+      radial-gradient(ellipse 80% 90% at 8% 50%, color-mix(in srgb, var(--natural-accent) 16%, var(--surface-color)), transparent 65%),
+      linear-gradient(115deg, var(--natural-paper) 0%, color-mix(in srgb, var(--surface-color) 92%, var(--natural-fiber)) 68%, color-mix(in srgb, var(--natural-accent) 9%, var(--surface-color)) 100%);
+    box-shadow: inset 0 0 0 1px var(--natural-line), inset 0 0 0 3px color-mix(in srgb, var(--surface-color) 85%, transparent), inset 3px 0 0 var(--natural-ink), 0 3px 10px var(--natural-shadow);
+  }
+  :is(.promo-block, .combos-block) .block-title::before {
+    background:
+      radial-gradient(ellipse 80% 90% at 10% 50%, color-mix(in srgb, var(--natural-accent) 24%, var(--surface-color)), transparent 68%),
+      linear-gradient(115deg, color-mix(in srgb, var(--surface-color) 76%, var(--natural-accent)) 0%, var(--natural-paper) 100%);
   }
   :is(.block-title, .section-heading)::after {
     content: '';
     position: absolute;
-    inset: auto 0 -7px;
-    height: 9px;
-    background: var(--natural-engraving);
-    mask: var(--natural-ribbon) left bottom / min(94%, 174px) 100% no-repeat;
+    inset: auto 0 -6px -2px;
+    height: 8px;
     pointer-events: none;
+    background: var(--natural-engraving);
+    mask: var(--natural-ribbon) left bottom / min(94%, 168px) 100% no-repeat;
   }
-  .showcase-block .block-title-row::after {
-    background: var(--home-heading-detail),
-      linear-gradient(90deg, var(--natural-wash), var(--natural-fiber), transparent) left center / calc(100% - 35px) 1px no-repeat;
+  .featured-chef-block .block-title::after {
+    mask: var(--natural-ribbon) left bottom / 100% 100% no-repeat;
   }
-  .promo-block .block-title {
-    background: linear-gradient(102deg, color-mix(in srgb, var(--surface-color) 72%, var(--natural-accent)), transparent 96%);
-  }
-  .featured-chef-block .block-title::after { mask-size: 100% 100%; }
 
+  /* Subcategories: botanical herbarium strip (preserves exact layout height & ribbon mask). */
   .subcategory-header-collapsible {
     position: relative;
-    box-shadow: inset 0 0 0 1px var(--natural-line), inset 3px 0 var(--natural-fiber);
-    background-image: linear-gradient(104deg, var(--natural-paper), transparent 86%);
+    background-image:
+      radial-gradient(ellipse 65% 110% at 4% 50%, color-mix(in srgb, var(--natural-accent) 16%, transparent), transparent 64%),
+      linear-gradient(104deg, var(--natural-paper) 0%, transparent 72%, color-mix(in srgb, var(--natural-fiber) 12%, transparent) 100%);
+    box-shadow:
+      inset 0 0 0 1px var(--natural-line),
+      inset 4px 0 0 var(--natural-ink),
+      inset 7px 0 0 color-mix(in srgb, var(--surface-color) 85%, transparent),
+      inset 8px 0 0 var(--natural-accent),
+      inset 0 -3px 0 var(--natural-wash),
+      0 3px 10px var(--natural-shadow);
+  }
+  .subcategory-header-collapsible::before {
+    content: '';
+    position: absolute;
+    inset: 3px auto 3px 9px;
+    width: 16px;
+    background: var(--natural-engraving);
+    mask: var(--natural-grass) left center / contain no-repeat;
+    opacity: .45;
+    pointer-events: none;
   }
   .subcategory-header-collapsible::after {
     content: '';
     position: absolute;
-    inset: 4px 36px 4px auto;
-    width: min(23%, 94px);
+    inset: 3px 40px 3px auto;
+    width: min(32%, 126px);
     background: var(--natural-engraving);
-    mask: var(--natural-ribbon) right center / 100% 10px no-repeat;
-    opacity: .42;
+    mask:
+      var(--natural-ribbon) left center / calc(100% - 26px) 10px no-repeat,
+      var(--natural-sprig) right center / 26px 20px no-repeat;
+    opacity: .72;
     pointer-events: none;
   }
-  .subcategory-header-collapsible[aria-expanded="false"]::after {
-    opacity: .23;
-  }
+  .subcategory-header-collapsible[aria-expanded="false"]::after { opacity: .34; }
   .subcat-title-wrap, .subcat-chevron-wrap { position: relative; z-index: 1; }
   .subcat-indicator {
-    clip-path: ellipse(47% 50% at 48% 50%);
+    width: 9px;
+    height: 15px;
+    border-radius: 0 80% 0 80%;
+    clip-path: none;
+    margin-right: 3px;
+    box-shadow: inset 1px 1px 0 color-mix(in srgb, #fff 38%, transparent), 0 0 0 1.5px var(--surface-color), 0 0 0 2.5px var(--natural-line);
+  }
+  .subcat-badge-count {
+    padding: 1px 8px;
+    border-radius: 10px 4px 10px 4px;
+    background: color-mix(in srgb, var(--natural-paper) 88%, var(--surface-color));
+    box-shadow: inset 0 0 0 1px var(--natural-line), inset 0 -2px 0 var(--natural-wash);
+    opacity: 1;
+    font-weight: 700;
+  }
+  .subcat-chevron-wrap {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface-color);
+    box-shadow: inset 0 0 0 1px var(--natural-line), inset 0 -2px 0 var(--natural-wash), 0 2px 6px var(--natural-shadow);
   }
 
-  :is(.product-item-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card, .home-side-card) {
+  /* Product & showcase cards: watercolor wash + double frame + vine & corner sprig. */
+  .home-first-block-content .home-side-card,
+  :is(.product-item-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card) {
     position: relative;
-    background-image: radial-gradient(ellipse at 100% 100%, var(--natural-paper), transparent 75%) !important;
-    box-shadow: var(--natural-rim), var(--natural-card-edge, inset 0 -4px var(--natural-wash));
+    background-image:
+      radial-gradient(ellipse 75% 85% at 100% 100%, var(--natural-paper), transparent 72%),
+      radial-gradient(ellipse 55% 60% at 6% 4%, color-mix(in srgb, var(--natural-accent) 9%, transparent), transparent 64%) !important;
+    box-shadow: var(--natural-card-frame), var(--natural-card-edge, inset 0 -4px var(--natural-wash)), 0 4px 12px var(--natural-shadow);
+    transition: box-shadow 180ms ease;
+  }
+  :is(.product-item-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card):hover {
+    box-shadow: inset 0 0 0 1px var(--natural-accent), inset 0 0 0 3px color-mix(in srgb, var(--surface-color) 84%, transparent), var(--natural-card-edge, inset 0 -4px var(--natural-wash)), 0 5px 14px var(--natural-shadow);
   }
   .product-item-card::after,
   :is(.promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card, .home-side-card):not(.module-skeleton-card)::after {
     content: '';
     position: absolute;
-    inset: auto var(--natural-card-mark-inset, 52px) 3px auto;
-    width: var(--natural-card-mark-width, 62px);
-    height: 7px;
-    background: var(--natural-engraving);
-    mask: var(--natural-ribbon) center / 100% 100% no-repeat;
-    opacity: .62;
+    inset: 4px;
     pointer-events: none;
+    background: var(--natural-engraving);
+    mask:
+      var(--natural-vine) right var(--natural-card-mark-inset, 52px) bottom / var(--natural-card-mark-width, 72px) 10px no-repeat,
+      var(--natural-corner) right bottom / 20px 20px no-repeat;
+    opacity: .66;
   }
   :is(.ranking-item-row, .best-seller-card, .combo-card, .home-side-card) {
-    --natural-card-mark-inset: 7px;
+    --natural-card-mark-inset: 22px;
     --natural-card-mark-width: clamp(27px, 23%, 60px);
   }
-  .home-first-block-content .home-side-card {
-    box-shadow: var(--natural-rim), inset 0 -4px var(--natural-wash);
+  .product-item-card .card-bottom-row {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--natural-fiber) 28%, transparent);
   }
-  :is(.product-card-photo, .home-side-photo, .promo-img-wrap, .ranking-img-wrap,
-      .chef-card-photo-wrap, .combo-img-wrap, .best-seller-img-wrap, .home-first-block-image img) {
-    outline: 2px solid var(--natural-line);
-    outline-offset: -2px;
-  }
-  .product-card-photo:has(img) {
+
+  /* Photo frames: botanical double passe-partout + corner sprig (zero box-model change). */
+  :is(.product-card-photo, .home-side-photo, .promo-img-wrap, .ranking-img-wrap, .chef-card-photo-wrap, .combo-img-wrap, .best-seller-img-wrap) {
     position: relative;
+    outline: 1px solid var(--natural-line);
+    outline-offset: -1px;
   }
-  .product-card-photo:has(img)::after {
+  :is(.product-card-photo, .home-side-photo, .promo-img-wrap, .ranking-img-wrap, .chef-card-photo-wrap, .combo-img-wrap, .best-seller-img-wrap)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1.5px var(--natural-ink), inset 0 0 0 3.5px color-mix(in srgb, var(--surface-color) 84%, transparent), inset 0 0 0 4.5px var(--natural-photo-ink);
+  }
+  :is(.product-card-photo, .home-side-photo, .promo-img-wrap, .ranking-img-wrap, .chef-card-photo-wrap, .combo-img-wrap, .best-seller-img-wrap)::after {
     content: '';
     position: absolute;
     inset: 4px;
+    z-index: 2;
     border-radius: inherit;
-    box-shadow: inset 0 -1px var(--natural-photo-ink), inset 1px 0 var(--natural-photo-ink);
-    mask: linear-gradient(#000 0 0) left bottom / 22px 16px no-repeat;
     pointer-events: none;
+    background: var(--natural-photo-ink);
+    mask: var(--natural-corner) left bottom / 24px 24px no-repeat;
+    filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--text-primary) 28%, transparent));
+    opacity: .92;
   }
-  &[data-menu-layout="immersive-cover"] .product-card-photo {
-    outline-color: var(--natural-photo-ink);
+  :is(.promo-img-wrap, .chef-card-photo-wrap, .combo-img-wrap, .best-seller-img-wrap)::after {
+    mask:
+      var(--natural-corner) left bottom / 24px 24px no-repeat,
+      var(--natural-sprig) right top / 32px 24px no-repeat;
   }
   .home-first-block-image { position: relative; }
   .home-first-block-image img {
     box-shadow: 0 1px 0 var(--natural-line);
-    outline-color: var(--natural-fiber);
+    outline: 2px solid var(--natural-fiber);
+    outline-offset: -2px;
   }
   .home-first-block-image::after {
     content: '';
@@ -217,15 +337,73 @@
     mask: var(--natural-sprig) center / contain no-repeat;
     pointer-events: none;
   }
-  :is(.capsule-btn, .btn-view-item, .sheet-close-btn, .card-like-btn, .ranking-likes, .btn-sheet-add-cart) {
+
+  /* Like & action controls: leaf capsule & botanical wreath button. */
+  .item-like-btn {
+    position: relative;
+    isolation: isolate;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .item-like-btn::before {
+    content: '';
+    position: absolute;
+    inset: var(--nat-lk-in, 8px 0);
+    z-index: -1;
+    border-radius: 14px 6px 14px 6px;
+    background: linear-gradient(135deg, var(--natural-paper), var(--surface-color));
+    box-shadow: inset 0 0 0 1px var(--natural-line), inset 0 -2px 0 var(--natural-wash), 0 2px 5px var(--natural-shadow);
+    pointer-events: none;
+    transition: box-shadow 180ms ease, background 180ms ease;
+  }
+  .item-like-btn:is(.liked, [aria-pressed="true"], :hover)::before {
+    background: color-mix(in srgb, var(--natural-accent) 16%, var(--surface-color));
+    box-shadow: inset 0 0 0 1px var(--natural-accent), inset 0 -2px 0 var(--natural-wash), 0 2px 6px var(--natural-shadow);
+  }
+  .btn-view-item {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    transition: color 180ms ease;
+  }
+  .btn-view-item::before {
+    content: '';
+    position: absolute;
+    inset: var(--nat-vw-in, 5px);
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--natural-paper);
+    box-shadow: inset 0 0 0 1px var(--natural-line), inset 0 -2px 0 var(--natural-wash), 0 2px 6px var(--natural-shadow);
+    pointer-events: none;
+    transition: background 180ms ease, box-shadow 180ms ease;
+  }
+  .btn-view-item::after {
+    content: '';
+    position: absolute;
+    inset: var(--nat-vw-rg, 0);
+    z-index: -1;
+    background: var(--natural-engraving);
+    mask: var(--natural-leaf-ring) center / contain no-repeat;
+    opacity: .88;
+    pointer-events: none;
+    transition: transform 220ms ease;
+  }
+  .btn-view-item:hover { color: var(--on-primary); }
+  .btn-view-item:hover::before { background: var(--primary-color); box-shadow: 0 3px 10px var(--natural-shadow); }
+  .btn-view-item:hover::after { transform: rotate(22deg); }
+  :is(.capsule-btn, .sheet-close-btn, .card-like-btn, .ranking-likes, .btn-sheet-add-cart) {
     box-shadow: var(--natural-rim), inset 0 -3px var(--natural-wash);
   }
   :is(.cart-drawer-sheet, .public-menu-footer, .menu-privacy-footer) {
     box-shadow: inset 0 1px var(--natural-line);
   }
-  .product-modal-sheet {
-    box-shadow: 0 0 0 2px var(--natural-line);
-  }
+
+  /* Product detail modal */
+  .product-modal-sheet { box-shadow: 0 0 0 2px var(--natural-line); }
   .modal-sheet-content {
     position: relative;
     background: radial-gradient(ellipse at 100% 0, var(--natural-paper), transparent 76%);
@@ -250,15 +428,11 @@
     mask: var(--natural-ribbon) left center / min(100%, 155px) 100% no-repeat;
     pointer-events: none;
   }
-  .sheet-price-row::before {
-    inset: -5px 0 auto;
-    mask-size: 100% 100%;
-  }
+  .sheet-price-row::before { inset: -5px 0 auto; mask-size: 100% 100%; }
   .sheet-price-row { border-top-color: transparent; }
   .m-qty-btn { color: var(--text-primary); }
   .sheet-like-action { background: var(--natural-paper); border-color: var(--natural-line); color: var(--text-primary); }
   .sheet-like-action:is(:hover, .liked) { background: var(--natural-wash); border-color: var(--natural-accent); color: var(--text-primary); }
-  app-social-menu { --social-trigger-shadow: var(--natural-rim); }
   app-product-media-gallery {
     --product-media-frame: '';
     --product-media-frame-shadow: inset 0 0 0 2px var(--natural-ink), inset 0 0 0 5px var(--natural-photo-ink);
@@ -268,10 +442,10 @@
     --product-media-wave-mask: var(--natural-deckle);
   }
 
+  /* 7 layout adaptations */
   &[data-menu-layout="arched-cover"] {
     --natural-cover-edge: inset 0 -4px var(--natural-ink), inset 0 -7px var(--natural-photo-ink);
-    --natural-cover-ornaments: var(--natural-sprig) left 10px bottom 29px / 88px 62px no-repeat,
-      var(--natural-grass) right 13px bottom 29px / 29px 46px no-repeat;
+    --natural-cover-ornaments: var(--natural-sprig) left 10px bottom 29px / 88px 62px no-repeat, var(--natural-grass) right 13px bottom 29px / 29px 46px no-repeat;
     --natural-cover-wash: radial-gradient(ellipse at 0 100%, var(--natural-ink), transparent 72%);
     --natural-cover-wash-position: left bottom;
     --natural-note-align: center;
@@ -280,27 +454,31 @@
   }
   &[data-menu-layout="brand-hero"] {
     --natural-cover-edge: inset 0 0 0 2px var(--natural-photo-ink), inset -5px 0 var(--natural-ink);
-    --natural-cover-ornaments: var(--natural-sprig) right 10px top 10px / 98px 68px no-repeat,
-      var(--natural-ribbon) right 8px bottom 5px / 32% 16px no-repeat;
+    --natural-cover-ornaments: var(--natural-sprig) right 10px top 10px / 98px 68px no-repeat, var(--natural-ribbon) right 8px bottom 5px / 32% 16px no-repeat;
     --natural-card-edge: inset -2px 0 var(--natural-wash), inset 0 -2px var(--natural-wash);
   }
   &[data-menu-layout="immersive-cover"] {
     --natural-cover-edge: inset 0 3px var(--natural-photo-ink), inset 2px 0 var(--natural-fiber), inset -2px 0 var(--natural-fiber);
-    --natural-cover-ornaments: var(--natural-grass) left 10px top 67px / 48px 79px no-repeat,
-      var(--natural-sprig) right 11px top 65px / 82px 56px no-repeat,
-      var(--natural-ribbon) left 8px bottom 46px / 42% 16px no-repeat;
+    --natural-cover-ornaments: var(--natural-grass) left 10px top 67px / 48px 79px no-repeat, var(--natural-sprig) right 11px top 65px / 82px 56px no-repeat, var(--natural-ribbon) left 8px bottom 46px / 42% 16px no-repeat;
     --natural-note-align: center;
     --natural-logo-mark: 14px;
     --natural-card-edge: inset 0 -4px var(--natural-wash);
+    .categories-nav-section {
+      background-image: linear-gradient(155deg, var(--natural-paper), transparent 70%);
+      box-shadow: var(--natural-card-frame), 0 4px 12px var(--natural-shadow);
+    }
+    .categories-nav-section .category-nav-pill::before { width: 16px; height: 11px; }
+    .product-card-photo { outline-color: var(--natural-photo-ink); }
+    .product-card-photo::after {
+      mask:
+        var(--natural-corner) left bottom / 24px 24px no-repeat,
+        var(--natural-sprig) right top / 32px 24px no-repeat;
+    }
   }
   &[data-menu-layout="signature-cover"] {
     --natural-cover-edge: inset 0 3px var(--natural-photo-ink);
-    /* Paint the same ellipse already cut by Capa Assinatura. */
-    --natural-cover-finish: radial-gradient(ellipse 55% 44px at 50% calc(100% + 15px),
-      transparent 99%, var(--natural-photo-ink) 100% 107%, transparent 108% 111%,
-      var(--natural-wash) 112% 117%, transparent 118%);
-    --natural-cover-ornaments: var(--natural-sprig) left 9px bottom 21px / 64px 44px no-repeat,
-      var(--natural-grass) right 10px bottom 19px / 23px 38px no-repeat;
+    --natural-cover-finish: radial-gradient(ellipse 55% 44px at 50% calc(100% + 15px), transparent 99%, var(--natural-photo-ink) 100% 107%, transparent 108% 111%, var(--natural-wash) 112% 117%, transparent 118%);
+    --natural-cover-ornaments: var(--natural-sprig) left 9px bottom 21px / 64px 44px no-repeat, var(--natural-grass) right 10px bottom 19px / 23px 38px no-repeat;
     --natural-note-align: center;
     --natural-logo-mark: 16px;
     --natural-card-edge: inset 0 -1px var(--natural-wash);
@@ -309,11 +487,12 @@
     --natural-card-mark-width: 36px;
     --natural-card-mark-inset: 42px;
     --natural-cover-edge: inset 0 -4px var(--natural-photo-ink), inset 0 -7px var(--natural-ink);
-    --natural-cover-ornaments: var(--natural-ribbon) center bottom 5px / 100% 21px no-repeat,
-      var(--natural-grass) right 9px bottom 21px / 31px 51px no-repeat;
+    --natural-cover-ornaments: var(--natural-ribbon) center bottom 5px / 100% 21px no-repeat, var(--natural-grass) right 9px bottom 21px / 31px 51px no-repeat;
     --natural-cover-wash: radial-gradient(ellipse at 100% 100%, var(--natural-ink), transparent 71%);
     --natural-cover-wash-position: right bottom;
     --natural-card-edge: inset 0 -2px var(--natural-wash);
+    .item-like-btn { position: absolute; --nat-lk-in: 2px 0; }
+    .btn-view-item { --nat-vw-in: 2px; --nat-vw-rg: -2px; }
   }
   &[data-menu-layout="compact-menu"] {
     --natural-card-mark-width: 40px;
@@ -322,5 +501,17 @@
     --natural-logo-mark: 20px;
     --natural-card-edge: inset 0 -1px var(--natural-wash);
     .intro-description-card { box-shadow: var(--natural-rim), inset 2px 0 var(--natural-accent); }
+    .product-item-card::after { mask: var(--natural-ribbon) right 46px bottom / 44px 7px no-repeat; }
+    .product-card-photo::after { display: none; }
+    .subcat-chevron-wrap { width: 22px; height: 22px; }
+    .btn-view-item { --nat-vw-in: 2px; --nat-vw-rg: -2px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-viewport[data-menu-theme="natural-organic"] *,
+  .menu-viewport[data-menu-theme="natural-organic"] *::before,
+  .menu-viewport[data-menu-theme="natural-organic"] *::after {
+    transition: none !important;
   }
 }
