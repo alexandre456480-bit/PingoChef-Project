@@ -1,0 +1,520 @@
+/* Rustic Craft — Hand-printed letterpress, engraving & artisanal stamp theme.
+ * Paint only: layout styles own geometry, crops, alignment, colors and typography.
+ * Zero fixed brown, beige, wood or serif; 100% derived from customer tokens. */
+.menu-viewport[data-menu-theme="rustic-craft"][data-template] {
+  /* ── Dynamic chromatic derivation ── */
+  --rc-ink: color-mix(in srgb, var(--primary-color) 66%, var(--text-primary));
+  --rc-ink-deep: color-mix(in srgb, var(--rc-ink) 80%, var(--text-primary));
+  --rc-foil: color-mix(in srgb, var(--accent-color) 68%, var(--rc-ink));
+  --rc-paper: color-mix(in srgb, var(--surface-color) 86%, var(--secondary-color));
+  --rc-paper-soft: color-mix(in srgb, var(--surface-color) 94%, var(--secondary-color));
+  --rc-line: color-mix(in srgb, var(--rc-ink) 64%, transparent);
+  --rc-faint: color-mix(in srgb, var(--rc-ink) 26%, transparent);
+  --rc-hi: color-mix(in srgb, var(--surface-color) 42%, transparent);
+  --rc-shadow: color-mix(in srgb, var(--text-primary) 28%, transparent);
+  --rc-hero-ink: color-mix(in srgb, var(--rc-paper) 72%, white);
+
+  /* ── SVG ornament library (non-distorted square corners + letterpress rules) ── */
+  --rc-c-tl: url('/menu-ornaments/rustic-corner-tl.svg');
+  --rc-c-tr: url('/menu-ornaments/rustic-corners.svg');
+  --rc-c-bl: url('/menu-ornaments/rustic-corner-bl.svg');
+  --rc-c-br: url('/menu-ornaments/rustic-corner-br.svg');
+  --rc-rule: url('/menu-ornaments/rustic-rule.svg');
+  --rc-fibers: url('/menu-ornaments/rustic-fibers.svg');
+  --rc-seal: url('/menu-ornaments/rustic-seal.svg');
+  --rc-stamp-sq: url('/menu-ornaments/rustic-stamp-sq.svg');
+
+  /* ── Textures, inks & engraving patterns ── */
+  --rc-print: linear-gradient(108deg, var(--rc-ink) 18%, var(--rc-foil) 50%, var(--rc-ink) 82%);
+  --rc-matte: radial-gradient(ellipse 90% 55% at 14% 0%, var(--rc-hi), transparent 65%),
+    radial-gradient(ellipse 80% 50% at 88% 100%, color-mix(in srgb, var(--secondary-color) 8%, transparent), transparent 68%);
+  --rc-hatch: repeating-linear-gradient(125deg, transparent 0 2px, var(--rc-foil) 2px 3px);
+  --rc-crosshatch: repeating-linear-gradient(125deg, transparent 0 3px, var(--rc-faint) 3px 4px),
+    repeating-linear-gradient(55deg, transparent 0 3px, var(--rc-faint) 3px 4px);
+
+  /* ── Reusable border/stamp recipes (inset box-shadow preserves box model) ── */
+  --rc-frame: inset 0 0 0 2px var(--rc-ink), inset 0 0 0 4px var(--rc-paper), inset 0 0 0 5px var(--rc-foil);
+  --rc-stamp: inset 0 0 0 1px var(--rc-line), inset 0 0 0 3px var(--rc-paper), inset 0 0 0 4px var(--rc-faint);
+  --rc-card-stamp: inset 0 0 0 1px var(--rc-line), inset 0 0 0 3px var(--rc-paper-soft), inset 0 0 0 4px var(--rc-faint), 0 2px 0 var(--rc-faint);
+
+  /* ── Scale & motion tokens (adjusted per layout & breakpoint) ── */
+  --rc-cs: 30px;
+  --rc-ccs: 16px;
+  --rc-hero-inset: 8px;
+  --rc-hero-corners:
+    var(--rc-c-tl) left top / var(--rc-cs) var(--rc-cs) no-repeat,
+    var(--rc-c-tr) right top / var(--rc-cs) var(--rc-cs) no-repeat,
+    var(--rc-c-br) right bottom / var(--rc-cs) var(--rc-cs) no-repeat;
+  --rc-hero-after-bg: var(--rc-hatch) center top 1px / 28% 3px no-repeat;
+  --rc-hero-after-shadow: var(--rc-frame);
+  --rc-logo-mask: var(--rc-stamp-sq);
+  --rc-card-corner-opacity: .68;
+  --rc-motion: 160ms ease-out;
+
+  /* ── Level 0: Matte artisanal paper surface + static fiber overlay ── */
+  .showcase-scrollable {
+    background-image: var(--rc-matte);
+  }
+  .menu-main-shell::before,
+  .intro-description-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--text-primary);
+    mask: var(--rc-fibers) repeat;
+    -webkit-mask: var(--rc-fibers) repeat;
+    opacity: .048;
+  }
+
+  /* ── Level 4: Hero section — double letterpress frame & engraving corners ── */
+  .showcase-hero-banner::before,
+  .showcase-hero-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .showcase-hero-banner::before {
+    inset: var(--rc-hero-inset);
+    background: var(--rc-hero-ink);
+    mask: var(--rc-hero-corners);
+    -webkit-mask: var(--rc-hero-corners);
+    filter: drop-shadow(0 1px 1.5px var(--rc-shadow));
+  }
+  .showcase-hero-banner::after {
+    box-shadow: var(--rc-hero-after-shadow);
+    background: var(--rc-hero-after-bg);
+  }
+
+  /* ── Level 4: Brand logo seal (preserves square or circular shape) ── */
+  :is(.template-logo-wrap, .no-hero-logo-wrap) {
+    position: relative;
+    overflow: visible;
+    box-shadow:
+      0 0 0 1px var(--rc-ink-deep),
+      0 0 0 4px var(--rc-paper),
+      0 0 0 5px var(--rc-ink),
+      0 2px 0 5px var(--rc-foil);
+  }
+  .template-logo-wrap::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--rc-print);
+    mask: var(--rc-logo-mask) center / contain no-repeat;
+    -webkit-mask: var(--rc-logo-mask) center / contain no-repeat;
+    opacity: .86;
+  }
+
+  /* ── Level 4: Brand name engraved rule (zero height shift) ── */
+  .template-brand-copy h2 { position: relative; }
+  .template-brand-copy h2::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -9px;
+    width: min(124px, 78%);
+    height: 8px;
+    pointer-events: none;
+    background: var(--rc-print);
+    mask: var(--rc-rule) left center / contain no-repeat;
+    -webkit-mask: var(--rc-rule) left center / contain no-repeat;
+    opacity: .82;
+  }
+
+  /* ── Level 1: Top navigation controls (menu, search, cart) ── */
+  app-social-menu { --social-trigger-shadow: var(--rc-stamp); }
+  .floating-controls-capsule {
+    box-shadow: var(--rc-stamp), 0 2px 0 var(--rc-faint);
+    background-image: var(--rc-matte);
+  }
+  .capsule-divider {
+    position: relative;
+    background: linear-gradient(180deg, transparent, var(--rc-line) 20% 80%, transparent);
+  }
+  .capsule-divider::after {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: var(--rc-foil);
+    pointer-events: none;
+  }
+
+  /* ── Level 3: Notice / intro card — printed commercial label ── */
+  .intro-description-card {
+    position: relative;
+    background-image: var(--rc-matte);
+    box-shadow: var(--rc-stamp), 0 3px 0 var(--rc-faint);
+  }
+  .intro-description-card::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    background: var(--rc-print);
+    mask:
+      var(--rc-rule) center bottom / min(48%, 168px) 9px no-repeat,
+      var(--rc-c-tl) left top / var(--rc-ccs) var(--rc-ccs) no-repeat,
+      var(--rc-c-br) right bottom / var(--rc-ccs) var(--rc-ccs) no-repeat;
+    -webkit-mask:
+      var(--rc-rule) center bottom / min(48%, 168px) 9px no-repeat,
+      var(--rc-c-tl) left top / var(--rc-ccs) var(--rc-ccs) no-repeat,
+      var(--rc-c-br) right bottom / var(--rc-ccs) var(--rc-ccs) no-repeat;
+    opacity: .78;
+  }
+
+  /* ── Level 1: Category navigation labels ── */
+  .category-nav-pill {
+    position: relative;
+    background-image: var(--rc-matte);
+    box-shadow: var(--rc-stamp);
+    transition: box-shadow var(--rc-motion), outline-color var(--rc-motion);
+  }
+  .category-nav-pill::before {
+    content: '';
+    position: absolute;
+    inset: auto 16% 2px;
+    height: 5px;
+    background: var(--rc-ink);
+    mask: var(--rc-rule) center / contain no-repeat;
+    -webkit-mask: var(--rc-rule) center / contain no-repeat;
+    opacity: .68;
+    pointer-events: none;
+  }
+  .category-nav-pill.active {
+    box-shadow:
+      inset 0 0 0 2px var(--primary-color),
+      inset 0 0 0 3px color-mix(in srgb, var(--on-primary) 78%, transparent),
+      0 2px 0 var(--rc-faint);
+  }
+  .category-nav-pill.active::before { background: var(--on-primary); opacity: .95; }
+
+  /* ── Level 3: Commercial & section titles (zero vertical shift) ── */
+  :is(.block-title, .section-heading, .subcategory-header-collapsible, .sheet-price-row, .menu-privacy-footer, .public-menu-footer) {
+    position: relative;
+    isolation: isolate;
+  }
+  :is(.block-title, .section-heading)::after,
+  .subcategory-header-collapsible::after,
+  .sheet-header::after,
+  .sheet-price-row::before,
+  .menu-privacy-footer::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 -7px;
+    height: 8px;
+    pointer-events: none;
+    background: var(--rc-print);
+    mask: var(--rc-rule) left center / min(100%, 190px) 100% no-repeat;
+    -webkit-mask: var(--rc-rule) left center / min(100%, 190px) 100% no-repeat;
+  }
+  .showcase-block .block-title-row::after {
+    background:
+      var(--rc-hatch) right center / 26px 4px no-repeat,
+      linear-gradient(90deg, var(--rc-line), var(--rc-faint) 65%, transparent) left center / calc(100% - 34px) 2px no-repeat;
+    height: 12px;
+    opacity: .85;
+  }
+  /* Cut-corner commercial label backing on Promotion & Combos titles */
+  :is(.promo-block, .combos-block) .block-title::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -2px -7px;
+    background: color-mix(in srgb, var(--rc-foil) 10%, var(--rc-paper-soft));
+    box-shadow: inset 0 0 0 1px var(--rc-line), inset 0 0 0 3px var(--rc-paper), inset 0 0 0 4px var(--rc-faint);
+    clip-path: polygon(0 5px, 5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px));
+    pointer-events: none;
+  }
+
+  /* ── Level 1: Subcategory chapter dividers ── */
+  .subcategory-header-collapsible {
+    background-image: var(--rc-matte);
+    box-shadow: inset 0 -1px var(--rc-line), inset 0 -4px var(--surface-color), inset 0 -5px var(--rc-faint);
+    transition: box-shadow var(--rc-motion);
+  }
+  .subcategory-header-collapsible::after {
+    inset: auto 0 1px;
+    height: 6px;
+    mask-position: center;
+    -webkit-mask-position: center;
+    mask-size: 92px 100%;
+    -webkit-mask-size: 92px 100%;
+  }
+  .subcategory-header-collapsible[aria-expanded="false"]::after { opacity: .48; }
+  .subcat-indicator {
+    box-shadow: 3px 0 var(--surface-color), 4px 0 var(--rc-foil);
+    border-radius: 1px;
+  }
+
+  /* ── Level 2 & 3: Cards — controlled visual repetition ── */
+  :is(.product-item-card, .promo-item-card, .ranking-item-row, .featured-chef-card, .combo-card, .best-seller-card, .home-side-card) {
+    position: relative;
+    box-shadow: var(--rc-card-stamp);
+    transition: box-shadow var(--rc-motion);
+  }
+  /* Inline background sets customer surface color; paint only subtle edge hatch */
+  .product-item-card {
+    background-image: var(--rc-hatch) !important;
+    background-repeat: no-repeat !important;
+    background-position: left 60% bottom 2px !important;
+    background-size: 32px 3px !important;
+  }
+  .product-item-card::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    pointer-events: none;
+    background: var(--rc-ink);
+    mask: var(--rc-c-bl) left bottom / 12px 12px no-repeat;
+    -webkit-mask: var(--rc-c-bl) left bottom / 12px 12px no-repeat;
+    opacity: .38;
+  }
+  /* Level 3 showcase highlights: promos, combos, chef & first-block cards */
+  :is(.promo-item-card, .combo-card, .featured-chef-card, .home-first-block-content .home-side-card) {
+    box-shadow: var(--rc-stamp), 0 3px 0 var(--rc-faint);
+  }
+  :is(.promo-item-card, .combo-card, .featured-chef-card, .best-seller-card, .home-side-card):not(.module-skeleton-card)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: 5px;
+    background: var(--rc-print);
+    mask: var(--rc-rule) center bottom / min(64%, 118px) 6px no-repeat;
+    -webkit-mask: var(--rc-rule) center bottom / min(64%, 118px) 6px no-repeat;
+    opacity: .84;
+  }
+  :is(.promo-item-card, .combo-card, .featured-chef-card):not(.module-skeleton-card)::after {
+    mask:
+      var(--rc-rule) center bottom / min(60%, 114px) 6px no-repeat,
+      var(--rc-c-tl) left top / 14px 14px no-repeat,
+      var(--rc-c-tr) right top / 14px 14px no-repeat;
+    -webkit-mask:
+      var(--rc-rule) center bottom / min(60%, 114px) 6px no-repeat,
+      var(--rc-c-tl) left top / 14px 14px no-repeat,
+      var(--rc-c-tr) right top / 14px 14px no-repeat;
+  }
+  .best-seller-card:not(.module-skeleton-card)::after {
+    background: var(--rc-hatch);
+    mask-size: 52px 4px;
+    -webkit-mask-size: 52px 4px;
+    opacity: .72;
+  }
+  .home-first-block-content .home-side-card:not(.module-skeleton-card)::after {
+    inset: auto 8% 3px auto;
+    width: 22%;
+    height: 4px;
+    mask-size: contain;
+    -webkit-mask-size: contain;
+  }
+
+  /* ── Engraving photo frames (zero filters, zero crop/ratio change) ── */
+  :is(.product-card-photo, .home-side-photo, .promo-img-wrap, .ranking-img-wrap, .chef-card-photo-wrap, .combo-img-wrap, .best-seller-img-wrap) {
+    outline: 1px solid var(--rc-line);
+    outline-offset: -1px;
+  }
+  .home-first-block-image img {
+    outline: 3px double var(--rc-paper);
+    outline-offset: -5px;
+    box-shadow: 0 3px 0 var(--rc-faint);
+  }
+
+  /* ── Level 1: Controls, likes, modal, gallery, cart & footer ── */
+  :is(.btn-view-item, .sheet-close-btn, .card-like-btn, .item-like-btn, .home-side-like, .ranking-likes, .sheet-like-action, .btn-sheet-add-cart, .cart-qty-ctrl) {
+    box-shadow: inset 0 0 0 1px var(--rc-line), inset 0 0 0 3px color-mix(in srgb, currentColor 14%, transparent);
+    transition: box-shadow var(--rc-motion), outline-color var(--rc-motion), opacity var(--rc-motion);
+  }
+  .floating-controls-capsule .capsule-btn { box-shadow: none; transition: opacity var(--rc-motion), outline-color var(--rc-motion); }
+  :is(.capsule-btn, .btn-view-item, .sheet-close-btn, .card-like-btn, .item-like-btn, .home-side-like, .sheet-like-action, .btn-sheet-add-cart):active {
+    box-shadow: inset 0 2px 4px var(--rc-shadow);
+  }
+  :is(.cart-drawer-sheet, .product-modal-sheet) {
+    background-image: var(--rc-matte);
+    box-shadow: var(--rc-stamp), 0 -6px 20px var(--rc-faint);
+  }
+  app-product-media-gallery {
+    --product-media-frame: '';
+    --product-media-frame-shadow: var(--rc-frame);
+  }
+  .sheet-header { position: relative; }
+  .sheet-header::after { inset: auto 10% -6px; mask-position: center; -webkit-mask-position: center; }
+  .sheet-price-row { border-top-color: transparent; }
+  .sheet-price-row::before { inset: -5px 0 auto; mask-position: center; -webkit-mask-position: center; }
+  .public-menu-footer { box-shadow: inset 0 1px var(--rc-line), inset 0 4px var(--surface-color), inset 0 5px var(--rc-faint); }
+  .menu-privacy-footer::before { inset: -5px 0 auto; mask-position: center; -webkit-mask-position: center; }
+
+  :is(.category-nav-pill, .btn-view-item, .capsule-btn):is(:hover, :active) { outline: 1px solid var(--rc-foil); outline-offset: -2px; }
+  :is(button, a):focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
+  /* ════════════════════════════════════════════════════════ */
+  /* ── Individual artistic adaptations for all 7 layouts ── */
+  /* ════════════════════════════════════════════════════════ */
+
+  /* 1. Padrão — Rústico Artesanal (Média) */
+  &[data-menu-layout="default"],
+  &:not([data-menu-layout]) {
+    --rc-cs: 30px;
+    --rc-hero-corners:
+      var(--rc-c-tl) left top / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-tr) right top / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-br) right bottom / var(--rc-cs) var(--rc-cs) no-repeat;
+  }
+
+  /* 2. Capa em Arco — Rústico Tradicional (Média-alta) */
+  &[data-menu-layout="arched-cover"] {
+    --rc-cs: 28px;
+    --rc-logo-mask: var(--rc-seal);
+    --rc-hero-after-shadow: inset 0 -3px var(--rc-ink), inset 0 -6px var(--rc-paper), inset 0 -8px var(--rc-foil);
+    --rc-hero-after-bg: none;
+    --rc-hero-corners:
+      var(--rc-c-tl) left top / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-tr) right top / var(--rc-cs) var(--rc-cs) no-repeat;
+    .template-brand-copy h2::after { left: 50%; transform: translateX(-50%); mask-position: center; -webkit-mask-position: center; }
+    .product-card-photo { outline: 3px double var(--rc-paper); outline-offset: -4px; }
+    .product-item-card::after { mask-position: right bottom; -webkit-mask-position: right bottom; mask-image: var(--rc-c-br); -webkit-mask-image: var(--rc-c-br); }
+  }
+
+  /* 3. Marca na Capa — Rústico Fotográfico (Média) */
+  &[data-menu-layout="brand-hero"] {
+    --rc-cs: 28px;
+    --rc-hero-after-shadow: var(--rc-stamp);
+    --rc-hero-after-bg: var(--rc-hatch) right 2px center / 4px 44% no-repeat;
+    --rc-hero-corners:
+      var(--rc-c-tr) right top / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-br) right bottom / var(--rc-cs) var(--rc-cs) no-repeat;
+    .template-brand-header { z-index: 4; }
+    .template-brand-copy h2::after { width: 84px; opacity: .78; }
+    .intro-description-card::after {
+      mask: var(--rc-rule) right bottom / min(44%, 150px) 8px no-repeat, var(--rc-c-tr) right top / var(--rc-ccs) var(--rc-ccs) no-repeat;
+      -webkit-mask: var(--rc-rule) right bottom / min(44%, 150px) 8px no-repeat, var(--rc-c-tr) right top / var(--rc-ccs) var(--rc-ccs) no-repeat;
+    }
+    .product-item-card { background-position: right 22% bottom 2px !important; }
+    .product-item-card::after { mask-image: var(--rc-c-br); -webkit-mask-image: var(--rc-c-br); mask-position: right bottom; -webkit-mask-position: right bottom; }
+  }
+
+  /* 4. Imersão — Rústico Editorial (Alta) */
+  &[data-menu-layout="immersive-cover"] {
+    --rc-cs: 34px;
+    --rc-hero-inset: 10px 10px 46px;
+    --rc-logo-mask: var(--rc-seal);
+    --rc-hero-after-bg: var(--rc-hatch) left center / 4px 46% no-repeat, var(--rc-hatch) right center / 4px 46% no-repeat;
+    --rc-hero-after-shadow: inset 0 2px var(--rc-ink), inset 0 -2px var(--rc-foil);
+    --rc-hero-corners:
+      var(--rc-c-tl) left top / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-tr) right top / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-bl) left bottom / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-br) right bottom / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-rule) center bottom / min(54%, 190px) 11px no-repeat;
+    .template-brand-copy h2::after { left: 50%; transform: translateX(-50%); mask-position: center; -webkit-mask-position: center; }
+    .categories-nav-section { box-shadow: var(--rc-stamp), 0 3px 0 var(--rc-faint); }
+    .category-nav-pill::before { inset-inline: 12%; }
+    .product-card-photo { outline: 4px double var(--rc-paper); outline-offset: -6px; box-shadow: 0 2px var(--rc-foil); }
+    .product-item-card::after {
+      background: var(--rc-print);
+      mask:
+        var(--rc-c-bl) left bottom / 16px 16px no-repeat,
+        var(--rc-c-br) right bottom / 16px 16px no-repeat,
+        var(--rc-rule) center bottom / min(40%, 120px) 6px no-repeat;
+      -webkit-mask:
+        var(--rc-c-bl) left bottom / 16px 16px no-repeat,
+        var(--rc-c-br) right bottom / 16px 16px no-repeat,
+        var(--rc-rule) center bottom / min(40%, 120px) 6px no-repeat;
+      opacity: .62;
+    }
+  }
+
+  /* 5. Capa Assinatura — Rústico Premium (Média-baixa) */
+  &[data-menu-layout="signature-cover"] {
+    --rc-cs: 24px;
+    --rc-hero-inset: 8px 12px 28px;
+    --rc-logo-mask: var(--rc-seal);
+    --rc-hero-corners:
+      var(--rc-c-tl) left top / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-tr) right top / var(--rc-cs) var(--rc-cs) no-repeat;
+    --rc-hero-after-shadow: none;
+    --rc-hero-after-bg: radial-gradient(
+      ellipse 55% 44px at 50% calc(100% + 15px),
+      transparent 98.5%, var(--rc-paper) 99.5% 103.5%, var(--rc-ink) 104.5% 108.5%,
+      transparent 109.5% 112.5%, var(--rc-foil) 113.5% 115.5%, transparent 116.5%
+    );
+    .template-brand-copy h2::before,
+    .template-brand-copy h2::after {
+      position: static;
+      width: auto;
+      height: 8px;
+      margin: 0;
+      transform: none;
+      background: var(--rc-print);
+      mask: var(--rc-rule) center / contain no-repeat;
+      -webkit-mask: var(--rc-rule) center / contain no-repeat;
+      opacity: .88;
+    }
+    .intro-description-card::after { mask-size: min(42%, 144px) 8px, 12px 12px, 12px 12px; -webkit-mask-size: min(42%, 144px) 8px, 12px 12px, 12px 12px; opacity: .66; }
+    .product-item-card { background-image: var(--rc-print) !important; background-size: 36px 1px !important; }
+    .product-item-card::after { opacity: .28; }
+  }
+
+  /* 6. Vitrine — Rústico Colecionável (Média) */
+  &[data-menu-layout="product-gallery"] {
+    --rc-cs: 26px;
+    --rc-hero-inset: 8px 10px 14px;
+    --rc-hero-after-shadow: inset 0 -6px var(--rc-paper), inset 0 -8px var(--rc-ink), inset 0 -10px var(--rc-paper);
+    --rc-hero-after-bg: var(--rc-hatch) bottom / 100% 6px no-repeat;
+    --rc-hero-corners:
+      var(--rc-c-tl) left top / var(--rc-cs) var(--rc-cs) no-repeat,
+      var(--rc-c-tr) right top / var(--rc-cs) var(--rc-cs) no-repeat;
+    .product-item-card { background-position: center bottom 2px !important; background-size: 28px 2px !important; }
+    .product-item-card::after { opacity: .26; mask-size: 10px 10px; -webkit-mask-size: 10px 10px; }
+    .product-card-photo { box-shadow: 0 2px var(--rc-faint); }
+    :is(.promo-item-card, .combo-card, .featured-chef-card):not(.module-skeleton-card)::after {
+      mask: var(--rc-rule) center bottom / min(64%, 92px) 5px no-repeat;
+      -webkit-mask: var(--rc-rule) center bottom / min(64%, 92px) 5px no-repeat;
+    }
+  }
+
+  /* 7. Essencial — Rústico Minimalista (Baixa) */
+  &[data-menu-layout="compact-menu"] {
+    --rc-cs: 18px;
+    --rc-hero-inset: 6px;
+    --rc-hero-after-shadow: var(--rc-stamp);
+    --rc-hero-after-bg: none;
+    --rc-hero-corners: var(--rc-c-tr) right top / var(--rc-cs) var(--rc-cs) no-repeat;
+    .template-logo-wrap::after,
+    .template-brand-copy h2::after,
+    .product-item-card::after { display: none; }
+    .intro-description-card::after {
+      mask: none;
+      -webkit-mask: none;
+      inset: 7px auto 7px 3px;
+      width: 3px;
+      background: var(--rc-hatch);
+      opacity: .9;
+    }
+    .product-card-photo { outline: 1px solid var(--rc-line); box-shadow: 0 0 0 1px var(--rc-paper), 0 0 0 2px var(--rc-line); }
+    .category-nav-pill::before { mask-size: 30px 4px; -webkit-mask-size: 30px 4px; height: 4px; }
+    .product-item-card { background-size: 16px 2px !important; box-shadow: inset 0 0 0 1px var(--rc-line), 0 1px 0 var(--rc-faint); }
+  }
+}
+
+@media (max-width: 390px) {
+  .menu-viewport[data-menu-theme="rustic-craft"][data-template] {
+    --rc-cs: 22px;
+    --rc-ccs: 12px;
+    .product-item-card::after { opacity: .22; }
+    .intro-description-card::after { opacity: .6; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-viewport[data-menu-theme="rustic-craft"] * { transition: none !important; }
+}

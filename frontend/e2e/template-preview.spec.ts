@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.setTimeout(90_000);
 
-for (const [theme, label] of [['sweet-boutique', 'Doce Encanto'], ['claymorphism', 'Claymorphism']]) {
+for (const [theme, label] of [['sweet-boutique', 'Doce Encanto'], ['claymorphism', 'Claymorphism'], ['natural-organic', 'Natural Organic'], ['rustic-craft', 'Rústico']]) {
   test(`selecting ${label} updates the phone preview and survives saving and reload`, async ({ page }, info) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.emulateMedia({ reducedMotion: 'reduce' });

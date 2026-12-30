@@ -350,5 +350,17 @@
   {
     "file": "20261229000000_add_claymorphism_template.sql",
     "sha256": "3e7a3cdc7ccb3e3fd198bcd25e8353933a27108c6504a2c52be2e8cdbe2a1f63"
+  },
+  {
+    "file": "20261229010000_add_luxurious_template.sql",
+    "sha256": "537c92f4d9af078ed868b15ffcf808c4ba3145476cf3c63452f223c1a2c9ffae"
+  },
+  {
+    "file": "20261229020000_add_natural_organic_template.sql",
+    "sha256": "95f55b8945c41e59deb2046952436294f2667a13052fa3f727a7fd47fe4c2952"
+  },
+  {
+    "file": "20261229030000_add_rustic_craft_template.sql",
+    "sha256": "8bf68744365c377694a1775aaedab7ac6c7f20f3a93fdb2236bafe983706f64e"
   }
 ]

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+  <g stroke="#000" stroke-linecap="round" stroke-width=".8">
+    <path d="M9 11l6 2m28 7 3-2m-12 31 7 2m-27 11 3 4m6 41 9-3m32-24 5 2m23-36 2-6m-9-26 7 2m18 55 4-2m-26 40 4-3m42-79 5-1m20 22 4 2m-19 58 6-2m12-26 5 1m-31 4 4 3M48 118l4 1M69 54l3-1M98 92l7 1M47 34h3M112 14l2 3M14 31h3M53 96h3"/>
+    <path stroke-width=".55" opacity=".7" d="M22 48l1 5m52-33l-2 4m49 27l3 4m25 46l-4 3m-84 33l5-1m-38-18l3-3m92 17l-2-5M15 142l4-1m64-73l4 3m59-16l-3 3"/>
+  </g>
+  <g fill="#000" opacity=".65">
+    <circle cx="31" cy="24" r=".7"/><circle cx="88" cy="18" r=".6"/><circle cx="134" cy="43" r=".75"/><circle cx="18" cy="86" r=".6"/><circle cx="77" cy="109" r=".7"/><circle cx="145" cy="128" r=".65"/><circle cx="109" cy="147" r=".6"/><circle cx="42" cy="141" r=".75"/><circle cx="118" cy="72" r=".6"/><circle cx="58" cy="67" r=".65"/>
+  </g>
+</svg>
