@@ -452,7 +452,7 @@ it("real PNG and SVG variants decode to the exact canonical URL with logo, frame
     logo.data[i + 3] = 255;
   }
   const logoPng = `data:image/png;base64,${PNG.sync.write(logo).toString("base64")}`;
-  for (const color of ["#2C1024", "#595959"])
+  for (const color of ["#2C1024", "#595959", "#CFA46C", "#FFFFFF"])
     for (const frame of ["none", "card"] as const)
       for (const image of [null, logoPng]) {
         const config = {
@@ -481,7 +481,7 @@ it("real PNG and SVG variants decode to the exact canonical URL with logo, frame
             png.width,
             png.height,
           );
-          expect(decoded?.data).toBe(url);
+          expect(decoded?.data ?? JSON.stringify({ color, frame, logo: !!image, format })).toBe(url);
         }
       }
 });
@@ -524,16 +524,18 @@ it("keeps the rounded design readable at mobile sizes across canonical URL lengt
     logo.data[i] = seed >>> 24;
   }
   const logoPng = `data:image/png;base64,${PNG.sync.write(logo).toString('base64')}`;
+  const failures: { color: string; width: number; url: string }[] = [];
   for (const id of ['3398786a-5b56-4ccf-8002-306d973bf6c5', 'cf28e615-126e-452a-ae83-a2d2cf951a2e'])
   for (const host of ['a.test', 'cardapio.exemplo.com.br', `${'x'.repeat(63)}.${'y'.repeat(63)}.test`]) {
     const url = `https://${host}/q/${id}`;
-    for (const color of ['#2C1024', '#595959', '#713000']) {
+    for (const color of ['#2C1024', '#595959', '#713000', '#CFA46C', '#FFFFFF']) {
       const svg = renderQr(url, { ...defaultQrConfiguration, color, logoPng }, 'svg');
       for (const width of [256, 320, 360]) {
         const png = PNG.sync.read(new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng());
         const decoded = jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data;
-        expect(decoded ?? JSON.stringify({ color, width, url })).toBe(url);
+        if (decoded !== url) failures.push({ color, width, url });
       }
     }
   }
+  expect(failures).toEqual([]);
 });

@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { LucideDownload, LucideDynamicIcon, LucideExternalLink, LucidePlus, LucideQrCode, LucideSettings2, LucideTrash2, LucideUpload } from '@lucide/angular';
 import { DialogFocusDirective } from '../../../../components/dialog-focus.directive';
 import { Subject, finalize, takeUntil } from 'rxjs';
 import { OwnerQr, OwnerQrList, QrConfiguration, QrService } from '../../../../services/qr.service';
@@ -16,11 +17,15 @@ const defaults = (): QrConfiguration => ({
 @Component({
   selector: 'app-owner-qr',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogFocusDirective, QrLogoEditorComponent],
+  imports: [CommonModule, FormsModule, DialogFocusDirective, QrLogoEditorComponent, LucideDynamicIcon],
   templateUrl: './qr.component.html',
   styleUrl: './qr.component.css',
 })
 export class QrComponent implements OnInit, OnDestroy {
+  protected readonly icons = {
+    qr: LucideQrCode, plus: LucidePlus, settings: LucideSettings2, upload: LucideUpload,
+    download: LucideDownload, external: LucideExternalLink, trash: LucideTrash2,
+  };
   private service = inject(QrService);
   private injector = inject(Injector);
   @ViewChild('logoInput') private logoInput?: ElementRef<HTMLInputElement>;
