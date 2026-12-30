@@ -14,7 +14,6 @@ import {
   colorLuminance,
   PaletteConfig,
   PaletteColors,
-  FontOption,
   FontPairPreset,
   HomeBlock
 } from '../../../../services/design.service';
@@ -25,8 +24,6 @@ import { imageSaveError } from '../../../../services/image-payload.service';
 import { ImageCropService } from '../../../../services/image-crop.service';
 import { CommercialService } from '../../../../services/commercial.service';
 import { RouterLink } from '@angular/router';
-
-type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
 
 @Component({
   selector: 'app-design-editor',
@@ -285,7 +282,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
           <div>
             <div class="title-with-pill">
               <h2 class="section-title">Tipografia</h2>
-              <span class="safe-badge">Até 2 fontes distintas</span>
             </div>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
@@ -294,134 +290,61 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
 
         <!-- 3.1 Presets Rápidos Recomendados (1 Clique) -->
         <div class="font-presets-row">
-          <span class="presets-kicker">Combinações Harmoniosas:</span>
-          <div class="design-filters" role="group" aria-label="Filtrar combinações por estilo">
-            @for (filter of filtersFor('pair'); track filter.key) {
-              <button type="button" class="filter-chip" [class.active]="pairFilter === filter.key"
-                [attr.aria-pressed]="pairFilter === filter.key" (click)="pairFilter = filter.key">{{ filter.label }}</button>
-            }
-          </div>
-          @let pairsOptions = filteredFontPairs;
+          <span class="presets-kicker">Combinações</span>
           <div class="presets-scroll">
-            @for (pair of (expandedOptions.pairs ? pairsOptions : pairsOptions.slice(0, 4)); track pair.key) {
+            @for (pair of fontPairs; track pair.key) {
               <button
                 type="button"
                 class="btn-preset-pill"
                 [class.active]="designService.draft().fontHeading === pair.heading && designService.draft().fontBody === pair.body"
                 [attr.aria-pressed]="designService.draft().fontHeading === pair.heading && designService.draft().fontBody === pair.body"
-                [title]="pair.idealFor"
+                [style.font-family]="pair.heading + ', sans-serif'"
                 (click)="applyPreset(pair)">
-                <strong>{{ pair.name }}</strong> ({{ pair.heading }} + {{ pair.body }})
+                {{ pair.name }}
               </button>
             }
           </div>
-          @if (pairsOptions.length > 4) {
-            <button type="button" class="filter-chip options-toggle"
-              [attr.aria-expanded]="expandedOptions.pairs" (click)="expandedOptions.pairs = !expandedOptions.pairs">
-              {{ expandedOptions.pairs ? 'Ver menos combinações' : 'Ver mais combinações' }}
-            </button>
-          }
         </div>
 
         <!-- 3.2 Seletor da Fonte de Títulos -->
-        <div class="typography-category-block">
-          <div class="typo-block-header">
-            <span class="typo-step">1</span>
-            <div>
-              <h3 class="typo-block-title">Fonte para Títulos & Destaques</h3>
-              <p class="typo-block-desc">Aplicada no nome do negócio, títulos de seções, modais e nomes dos pratos.</p>
-            </div>
+        <details class="typography-category-block">
+          <summary class="typo-block-header">
+            <h3 class="typo-block-title">Títulos</h3>
             <span class="current-font-pill">{{ designService.draft().fontHeading }}</span>
-          </div>
-
-          <div class="design-filters" role="group" aria-label="Filtrar fontes de títulos">
-            @for (filter of filtersFor('heading'); track filter.key) {
-              <button type="button" class="filter-chip" [class.active]="headingFilter === filter.key"
-                [attr.aria-pressed]="headingFilter === filter.key" (click)="headingFilter = filter.key">{{ filter.label }}</button>
-            }
-          </div>
-          @let headingsOptions = filteredHeadingFonts;
+            <svg class="typo-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
           <div class="fonts-selection-grid">
-            @for (f of (expandedOptions.headings ? headingsOptions : headingsOptions.slice(0, 6)); track f.key) {
+            @for (f of headingFonts; track f.key) {
               <button type="button"
                 class="font-select-card"
                 [class.selected]="designService.draft().fontHeading === f.family"
-              [attr.aria-pressed]="designService.draft().fontHeading === f.family"
+                [attr.aria-pressed]="designService.draft().fontHeading === f.family"
                 (click)="selectHeadingFont(f.family)">
-                <div class="font-preview-heading">
-                  <span class="font-big-sample" [style.font-family]="f.family + ', sans-serif'">
-                    {{ f.name }}
-                  </span>
-                  <span class="font-sub-sample" [style.font-family]="f.family + ', sans-serif'">
-                    {{ f.sample }}
-                  </span>
-                </div>
-                <div class="font-card-footer">
-                  <span class="font-tag">{{ f.category }}</span>
-                  @if (designService.draft().fontHeading === f.family) {
-                    <span class="active-check">✓ Ativa</span>
-                  }
-                </div>
+                <span class="font-name" [style.font-family]="f.family + ', sans-serif'">{{ f.name }}</span>
               </button>
             }
           </div>
-          @if (headingsOptions.length > 6) {
-            <button type="button" class="filter-chip options-toggle"
-              [attr.aria-expanded]="expandedOptions.headings" (click)="expandedOptions.headings = !expandedOptions.headings">
-              {{ expandedOptions.headings ? 'Ver menos fontes de título' : 'Ver mais fontes de título' }}
-            </button>
-          }
-        </div>
+        </details>
 
         <!-- 3.3 Seletor da Fonte de Corpo -->
-        <div class="typography-category-block" style="margin-top: 28px;">
-          <div class="typo-block-header">
-            <span class="typo-step">2</span>
-            <div>
-              <h3 class="typo-block-title">Fonte para Corpo de Texto & Leitura</h3>
-              <p class="typo-block-desc">Aplicada nas descrições de produtos, preços, botões e textos informativos.</p>
-            </div>
+        <details class="typography-category-block">
+          <summary class="typo-block-header">
+            <h3 class="typo-block-title">Textos</h3>
             <span class="current-font-pill">{{ designService.draft().fontBody }}</span>
-          </div>
-
-          <div class="design-filters" role="group" aria-label="Filtrar fontes de leitura">
-            @for (filter of filtersFor('body'); track filter.key) {
-              <button type="button" class="filter-chip" [class.active]="bodyFilter === filter.key"
-                [attr.aria-pressed]="bodyFilter === filter.key" (click)="bodyFilter = filter.key">{{ filter.label }}</button>
-            }
-          </div>
-          @let bodyOptions = filteredBodyFonts;
+            <svg class="typo-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
           <div class="fonts-selection-grid">
-            @for (f of (expandedOptions.body ? bodyOptions : bodyOptions.slice(0, 6)); track f.key) {
+            @for (f of bodyFonts; track f.key) {
               <button type="button"
                 class="font-select-card"
                 [class.selected]="designService.draft().fontBody === f.family"
-              [attr.aria-pressed]="designService.draft().fontBody === f.family"
+                [attr.aria-pressed]="designService.draft().fontBody === f.family"
                 (click)="selectBodyFont(f.family)">
-                <div class="font-preview-body">
-                  <span class="font-body-title" [style.font-family]="fontFamily(f.family)">
-                    {{ f.name }}
-                  </span>
-                  <p class="font-body-sample" [style.font-family]="fontFamily(f.family)">
-                    {{ f.sample }}
-                  </p>
-                </div>
-                <div class="font-card-footer">
-                  <span class="font-tag">{{ f.category }}</span>
-                  @if (designService.draft().fontBody === f.family) {
-                    <span class="active-check">✓ Ativa</span>
-                  }
-                </div>
+                <span class="font-name" [style.font-family]="fontFamily(f.family)">{{ f.name }}</span>
               </button>
             }
           </div>
-          @if (bodyOptions.length > 6) {
-            <button type="button" class="filter-chip options-toggle"
-              [attr.aria-expanded]="expandedOptions.body" (click)="expandedOptions.body = !expandedOptions.body">
-              {{ expandedOptions.body ? 'Ver menos fontes de leitura' : 'Ver mais fontes de leitura' }}
-            </button>
-          }
-        </div>
+        </details>
         </div>
       </details>
 
@@ -1511,11 +1434,12 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 24px;
-      padding: 14px;
-      background: #18181E;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: rgba(244, 123, 32, 0.05);
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 3px solid #F47B20;
     }
     .presets-kicker {
       font-size: 0.75rem;
@@ -1527,21 +1451,21 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     .presets-scroll {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
+      gap: 6px;
+      overflow: visible;
+      padding-bottom: 0;
     }
     .btn-preset-pill {
       background: #27272A;
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: #D4D4D8;
       font-size: 0.78rem;
-      padding: 6px 12px;
-      border-radius: 20px;
+      padding: 5px 10px;
+      border-radius: 999px;
       cursor: pointer;
-      white-space: normal;
-      text-align: left;
-      min-height: 40px;
+      white-space: nowrap;
+      text-align: center;
+      min-height: 32px;
       transition: all 0.2s ease;
     }
     .btn-preset-pill:hover {
@@ -1557,41 +1481,32 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     }
 
     .typography-category-block {
-      background: #18181E;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      padding: 18px;
+      background: #14141A;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      overflow: hidden;
     }
-
+    .typography-category-block + .typography-category-block { margin-top: 10px; }
+    .typography-category-block[open] { border-color: rgba(244, 123, 32, 0.35); }
     .typo-block-header {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      padding: 12px 14px;
+      margin: 0;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
     }
-    .typo-step {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #F47B20;
-      color: #FFF;
-      font-size: 0.85rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    .typo-block-header::-webkit-details-marker { display: none; }
+    .typo-block-header:focus-visible { outline: 2px solid #F47B20; outline-offset: -2px; }
+    .typo-chevron { color: #A1A1AA; flex-shrink: 0; transition: transform 0.2s ease; }
+    .typography-category-block[open] .typo-chevron { transform: rotate(180deg); color: #F47B20; }
+    @media (prefers-reduced-motion: reduce) { .typo-chevron { transition: none; } }
     .typo-block-title {
       font-size: 0.96rem;
       font-weight: 700;
       color: #FFF;
-      margin: 0;
-    }
-    .typo-block-desc {
-      font-size: 0.78rem;
-      color: #8E8E93;
       margin: 0;
     }
     .current-font-pill {
@@ -1607,21 +1522,25 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
 
     .fonts-selection-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 6px;
+      padding: 12px 14px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: #101015;
     }
 
     .font-select-card {
       background: #111115;
       border: 1.5px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 8px;
+      padding: 6px 8px;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      min-height: 86px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0;
+      min-height: 38px;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .font-select-card:hover {
@@ -1635,50 +1554,16 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       box-shadow: 0 0 0 1px #F47B20, 0 6px 20px rgba(244, 123, 32, 0.2);
     }
 
-    .font-big-sample {
+    .font-name {
       display: block;
-      font-size: 1.15rem;
+      max-width: 100%;
+      font-size: 0.84rem;
       font-weight: 700;
       color: #FFF;
       line-height: 1.2;
-    }
-    .font-sub-sample {
-      display: block;
-      font-size: 0.76rem;
-      color: #A1A1AA;
-      margin-top: 3px;
-    }
-
-    .font-body-title {
-      display: block;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #FFF;
-    }
-    .font-body-sample {
-      font-size: 0.78rem;
-      color: #9E9EB2;
-      margin: 4px 0 0 0;
-      line-height: 1.35;
-    }
-
-    .font-card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 4px;
-    }
-    .font-tag {
-      font-size: 0.68rem;
-      color: #71717A;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-    .active-check {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #F47B20;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* ══════════════════════════════════════════════════ */
@@ -2667,7 +2552,6 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
     /* Responsive */
     @media (max-width: 1100px) {
       .palettes-grid { grid-template-columns: repeat(2, 1fr); }
-      .fonts-selection-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 680px) {
       .block-item { flex-wrap:wrap; gap:8px; padding:10px; }
@@ -2700,8 +2584,11 @@ type FontFilter = 'all' | 'modern' | 'classic' | 'impact' | 'rounded' | 'pixel';
       }
       .palettes-grid { grid-template-columns: 1fr; }
       .color-tokens-grid { grid-template-columns: 1fr; }
-      .fonts-selection-grid { grid-template-columns: 1fr; }
+      .fonts-selection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .banners-current-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 400px) {
+      .fonts-selection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   `]
 })
@@ -2720,53 +2607,16 @@ export class DesignEditorComponent {
   headingFonts = AVAILABLE_HEADING_FONTS;
   bodyFonts = AVAILABLE_BODY_FONTS;
   fontPairs = AVAILABLE_FONT_PAIRS;
-  readonly expandedOptions = { palettes: false, pairs: false, headings: false, body: false };
+  readonly expandedOptions = { palettes: false };
   paletteFilter: 'all' | 'light' | 'dark' = 'all';
-  headingFilter: FontFilter = 'all';
-  bodyFilter: FontFilter = 'all';
-  pairFilter: FontFilter = 'all';
   paletteFilters = [
     { key: 'all' as const, label: 'Todas' },
     { key: 'light' as const, label: 'Claras / Light' },
     { key: 'dark' as const, label: 'Escuras / Dark' }
   ];
-  fontFilters: { key: FontFilter; label: string }[] = [
-    { key: 'all', label: 'Todas' },
-    { key: 'modern', label: 'Modernas' },
-    { key: 'classic', label: 'Clássicas / Serifadas' },
-    { key: 'impact', label: 'Impacto / Condensadas' },
-    { key: 'rounded', label: 'Arredondadas' },
-    { key: 'pixel', label: 'Pixel' }
-  ];
 
   get filteredPalettes(): PaletteConfig[] {
     return this.palettes.filter(p => this.paletteFilter === 'all' || this.isDarkPalette(p) === (this.paletteFilter === 'dark'));
-  }
-
-  private matchesFont(font: FontOption, filter: FontFilter): boolean {
-    if (filter === 'all') return true;
-    if (filter === 'pixel') return font.category === 'Pixel';
-    if (filter === 'classic') return font.category === 'Serifada';
-    if (filter === 'impact') return font.category === 'Condensada';
-    if (filter === 'rounded') return font.category === 'Arredondada';
-    return font.category === 'Sans-serif' || font.category === 'Display / Moderna';
-  }
-
-  filtersFor(scope: 'heading' | 'body' | 'pair') {
-    const fonts = scope === 'body' ? this.bodyFonts : this.headingFonts;
-    return this.fontFilters.filter(filter => fonts.some(f => this.matchesFont(f, filter.key)));
-  }
-
-  get filteredHeadingFonts(): FontOption[] {
-    return this.headingFonts.filter(f => this.matchesFont(f, this.headingFilter));
-  }
-
-  get filteredBodyFonts(): FontOption[] {
-    return this.bodyFonts.filter(f => this.matchesFont(f, this.bodyFilter));
-  }
-
-  get filteredFontPairs(): FontPairPreset[] {
-    return this.fontPairs.filter(pair => this.headingFonts.some(f => f.family === pair.heading && this.matchesFont(f, this.pairFilter)));
   }
 
   colorTokenList: { key: keyof PaletteColors; label: string; description: string }[] = [

@@ -37,3 +37,8 @@ Oito máscaras SVG monocromáticas leves, estáticas e reutilizáveis (sem `feTu
 | Essencial | Rústico Minimalista | Baixa | Uma cantoneira discreta, aviso com detalhe vertical, fotos circulares com anel duplo e cards limpos. |
 
 Todos os elementos decorativos usam `pointer-events: none`, não alteram a cortina de entrada, não aplicam filtros nas fotos e preservam integralmente paleta, tipografia, ícones, dimensões e ordem dos blocos configurados pelo cliente.
+
+## Modal de detalhes e molduras fotográficas
+
+- **Molduras de imagem nos cards**: passe-partout duplo interno (`::before`) + cantoneiras xilogravadas (`::after`) sem alterar crop ou aspect ratio — diagonais nos cards padrão, quatro cantos em promoções/combos/chef/banner lateral/`immersive-cover`, lado esquerdo em `product-gallery` (deixando o botão de curtir livre) e duplo anel circular em `compact-menu`.
+- **Visualização do item (`.product-modal-sheet`)**: galeria montada em passe-partout duplo com hachuras superior/inferior e quatro cantoneiras internas (`:not(.video-expanded)` preservando vídeo expandido), botão fechar em selo circular, placa editorial interna com quatro cantoneiras, botão curtir em selo dinâmico (sem rosa fixo), descrição com filete vertical duplo, seletor de sabores emoldurado, faixa de preço tipo ficha comercial com separador `rustic-rule.svg`, seletor de quantidade com contraste corrigido (`.m-qty-btn`) e CTA em botão letterpress.
