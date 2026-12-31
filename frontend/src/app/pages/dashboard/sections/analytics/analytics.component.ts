@@ -84,6 +84,12 @@ export class AnalyticsComponent implements OnInit {
     { value: 'qr', label: 'Tráfego por QR', advanced: true },
   ];
   activeFilters: AnalyticsFilters = {};
+  readonly quickPresets = [
+    { value: 'today', label: 'Hoje' },
+    { value: '7d', label: '7 dias' },
+    { value: '30d', label: '30 dias' },
+    { value: 'month', label: 'Este mês' },
+  ];
   readonly kpis: Kpi[] = [
     {
       key: 'menuViews',
@@ -106,20 +112,31 @@ export class AnalyticsComponent implements OnInit {
       definition:
         'Aberturas do detalhe de um produto. Cada produto conta uma vez por navegação, mesmo quando reaberto.',
     },
+    {
+      key: 'likes',
+      icon: 'heart',
+      name: 'Curtidas confirmadas',
+      definition:
+        'Curtidas confirmadas no período. Não há atribuição por origem ou QR.',
+    },
   ];
   visibleKpis = computed<Kpi[]>(() =>
-    this.focus() === 'all'
-      ? this.kpis
-      : this.focus() === 'likes'
-        ? [
-            {
-              key: 'likes',
-              name: 'Curtidas confirmadas',
-              icon: 'heart',
-              definition: 'Curtidas confirmadas no período. Não há atribuição por origem ou QR.',
-            },
-          ]
-        : this.kpis.filter((k) => k.key === this.focus()),
+    this.focus() === 'all' ? this.kpis : this.kpis.filter((k) => k.key === this.focus()),
+  );
+  showOrdersReport = computed(() => {
+    const data = this.report();
+    if (!data) return false;
+    return (
+      this.shown('orders') &&
+      Boolean(
+        data.summary.actions?.ordersEnabled ||
+          data.summary.actions?.orderClicks ||
+          this.focus() === 'orders',
+      )
+    );
+  });
+  activeActionsCount = computed(
+    () => (this.shown('suggestions') ? 1 : 0) + (this.showOrdersReport() ? 1 : 0),
   );
   rankingPanels = computed(() =>
     [
@@ -175,7 +192,7 @@ export class AnalyticsComponent implements OnInit {
       }
       if (focus === 'productViews' || focus === 'all') {
         const top = data.viewed.rows[0];
-        return [
+        const items: { icon: AnalyticsIcon; title: string; value: string; detail: string }[] = [
           {
             icon: 'spark',
             title: 'Produto em destaque',
@@ -191,6 +208,27 @@ export class AnalyticsComponent implements OnInit {
             detail: 'Produtos diferentes com abertura do detalhe neste período.',
           },
         ];
+        if (focus === 'all') {
+          const peak = [...data.series].sort((a, b) => b.menuViews - a.menuViews)[0];
+          items.push({
+            icon: 'clock',
+            title: 'Pico de acessos',
+            value: peak?.menuViews ? number(peak.menuViews) : 'Sem acessos',
+            detail: peak?.menuViews
+              ? `${this.date(peak.date)}${peak.hour === undefined ? '' : ` às ${peak.hour}h`} · maior ponto da série.`
+              : 'O ponto de maior movimento aparecerá aqui.',
+          });
+          if (data.likesAttributed && data.liked.rows[0]) {
+            const likedTop = data.liked.rows[0];
+            items.push({
+              icon: 'heart',
+              title: 'Mais curtido',
+              value: likedTop.name,
+              detail: `${number(likedTop.value)} curtidas confirmadas no período.`,
+            });
+          }
+        }
+        return items;
       }
       if (focus === 'categories') {
         const top = data.categories?.rows[0];
@@ -347,6 +385,19 @@ export class AnalyticsComponent implements OnInit {
           this.loading.set(false);
         },
       });
+  }
+  pickQuickPreset(value: string) {
+    this.preset = value;
+    this.selectPreset();
+  }
+  closeTrend() {
+    this.trendClosed.next();
+    this.trend.set(null);
+    this.trendName.set('');
+    this.trendError.set('');
+  }
+  deltaTone(absolute: number): 'up' | 'down' | 'flat' {
+    return absolute > 0 ? 'up' : absolute < 0 ? 'down' : 'flat';
   }
   selectPreset() {
     const today = this.options()?.today;

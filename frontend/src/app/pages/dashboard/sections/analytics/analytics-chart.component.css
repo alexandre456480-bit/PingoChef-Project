@@ -36,8 +36,8 @@ summary:focus-visible {
   vector-effect: non-scaling-stroke;
 }
 .data-area {
-  fill: var(--chart-color);
-  opacity: 0.1;
+  fill: url(#analyticsAreaGrad);
+  opacity: 1;
 }
 .data-line {
   fill: none;
@@ -133,34 +133,37 @@ summary:focus-visible {
 }
 .bar-chart {
   display: grid;
-  gap: 8px;
-  padding: 16px 0;
+  gap: 6px;
+  padding: 10px 0 6px;
 }
 .bar-row {
   position: relative;
   display: grid;
-  gap: 10px;
+  gap: 7px;
   width: 100%;
-  min-height: 52px;
-  padding: 12px;
+  min-height: 46px;
+  padding: 9px 10px;
   text-align: left;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 11px;
   background: transparent;
   color: var(--panel-text);
   font: inherit;
   cursor: pointer;
   touch-action: pan-y;
+  transition: background 140ms ease, border-color 140ms ease;
 }
+.bar-row:hover,
 .bar-row.selected {
-  background: var(--panel-fill-hover);
+  background: var(--panel-surface-muted);
   border-color: var(--panel-border-strong);
 }
 .bar-heading {
   display: flex;
   justify-content: space-between;
-  gap: 14px;
-  font-size: 0.79rem;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
 }
 .bar-heading > span {
   overflow-wrap: anywhere;
@@ -168,11 +171,12 @@ summary:focus-visible {
 .bar-heading strong {
   flex: none;
   font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
 }
 .bar-track {
   display: block;
-  height: 8px;
-  border-radius: 8px;
+  height: 6px;
+  border-radius: 999px;
   background: var(--panel-surface-inset);
   overflow: hidden;
 }
@@ -187,13 +191,29 @@ summary:focus-visible {
   color: var(--panel-text-soft);
 }
 details {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--panel-text-soft);
+  margin-top: 4px;
 }
 summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   cursor: pointer;
-  padding: 12px 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-fill);
   width: fit-content;
+  font-weight: 600;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover {
+  background: var(--panel-fill-hover);
+  border-color: var(--panel-border-strong);
 }
 .table-wrap {
   overflow: auto;
@@ -221,6 +241,20 @@ caption {
   font-weight: 700;
 }
 @media (max-width: 480px) {
+  .chart-wrap {
+    padding-left: 14px;
+    box-sizing: border-box;
+  }
+  .y-axis {
+    width: 24px;
+    text-align: right;
+  }
+  .y-axis span {
+    font-size: 0.6rem;
+  }
+  .x-axis {
+    left: calc(6.67% + 14px);
+  }
   .x-axis span {
     font-size: 0.59rem;
   }

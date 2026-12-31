@@ -23,18 +23,19 @@ import { ProductFlavor } from '../../../../models/product-flavors';
       <!-- 1. Categories Section -->
       <section class="section-block" style="--i:0">
         <div class="section-header">
-          <div>
+          <div class="title-with-count">
             <h2 class="section-title">Categorias</h2>
-            <p class="section-subtitle">{{ menuService.categories().length }} categorias configuradas</p>
+            <span class="section-count-pill">{{ menuService.categories().length }}</span>
           </div>
           <div class="category-header-actions">
-          <button type="button" class="btn-ghost" (click)="openCategoryOrder()" [disabled]="menuService.categories().length < 2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 8 3-3 3 3M7 5v14M14 7h6M14 12h6M14 17h6"/></svg> Organizar
-          </button>
-          <button type="button" class="btn-cta" data-tour="new-category" (click)="openCategoryModal()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Nova Categoria
-          </button>
+            <button type="button" class="btn-ghost" (click)="openCategoryOrder()" [disabled]="menuService.categories().length < 2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 8 3-3 3 3M7 5v14M14 7h6M14 12h6M14 17h6"/></svg>
+              Organizar
+            </button>
+            <button type="button" class="btn-cta" data-tour="new-category" (click)="openCategoryModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nova Categoria
+            </button>
           </div>
         </div>
 
@@ -42,33 +43,34 @@ import { ProductFlavor } from '../../../../models/product-flavors';
           <!-- All filter -->
           <button type="button" class="cat-chip" [class.active]="!selectedCategoryId" [attr.aria-pressed]="!selectedCategoryId" (click)="filterBy(null)">
             <div class="chip-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </div>
             <span class="chip-label">Todas</span>
             <span class="chip-count">{{ menuService.items().length }}</span>
           </button>
 
           @for (cat of menuService.categories(); track cat.id; let i = $index) {
-            <div class="cat-chip" role="group" [attr.aria-label]="'Categoria ' + cat.name" [class.active]="selectedCategoryId === cat.id" [class.category-hidden]="!cat.isActive" [style.animation-delay]="(i * 50 + 100) + 'ms'">
+            <div class="cat-chip" role="group" [attr.aria-label]="'Categoria ' + cat.name" [class.active]="selectedCategoryId === cat.id" [class.category-hidden]="!cat.isActive" [style.animation-delay]="(i * 40 + 60) + 'ms'">
               <button type="button" class="cat-filter-btn" [attr.aria-label]="cat.name" [attr.aria-pressed]="selectedCategoryId === cat.id" (click)="filterBy(cat.id)">
-              @if (cat.iconType === 'image' && cat.imageUrl) {
-                <div class="chip-icon img-wrap">
-                  <img [src]="cat.imageUrl" [alt]="cat.name" class="chip-custom-img" />
-                </div>
-              } @else if (cat.iconType !== 'none' && hasMenuIcon(cat.iconKey || cat.icon)) {
-                <div class="chip-icon svg-wrap"><app-menu-symbol [iconKey]="cat.iconKey || cat.icon" [size]="20" /></div>
-              }
-              <span class="chip-label">{{ cat.name }}@if (!cat.isActive) { <small class="category-hidden-label">Oculta</small> }</span>
+                @if (cat.iconType === 'image' && cat.imageUrl) {
+                  <div class="chip-icon img-wrap">
+                    <img [src]="cat.imageUrl" [alt]="cat.name" class="chip-custom-img" />
+                  </div>
+                } @else if (cat.iconType !== 'none' && hasMenuIcon(cat.iconKey || cat.icon)) {
+                  <div class="chip-icon svg-wrap"><app-menu-symbol [iconKey]="cat.iconKey || cat.icon" [size]="18" /></div>
+                }
+                <span class="chip-label">{{ cat.name }}@if (!cat.isActive) { <small class="category-hidden-label">Oculta</small> }</span>
+                <span class="chip-count">{{ getCategoryItemCount(cat.id) }}</span>
               </button>
               <div class="chip-actions">
                 <button type="button" class="chip-action-btn category-visibility-btn" [disabled]="categoryVisibilityBusy.has(cat.id)" [attr.aria-label]="(cat.isActive ? 'Ocultar categoria ' : 'Mostrar categoria ') + cat.name" [attr.title]="cat.isActive ? 'Ocultar categoria e seus produtos' : 'Mostrar categoria e seus produtos'" [attr.aria-pressed]="cat.isActive" (click)="toggleCategoryVisibility(cat)">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>@if (!cat.isActive) { <path d="m3 3 18 18"/> }</svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>@if (!cat.isActive) { <path d="m3 3 18 18"/> }</svg>
                 </button>
                 <button type="button" class="chip-action-btn" (click)="openCategoryModal(cat)" title="Editar" [attr.aria-label]="'Editar categoria ' + cat.name">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 </button>
                 <button type="button" class="chip-action-btn danger" (click)="deleteCategory(cat.id)" title="Excluir" [attr.aria-label]="'Excluir categoria ' + cat.name">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
                 </button>
               </div>
             </div>
@@ -80,9 +82,9 @@ import { ProductFlavor } from '../../../../models/product-flavors';
       @if (selectedCategoryId) {
         <section class="section-block subcategories-section" data-tour="subcategories" style="--i:0.5">
           <div class="section-header">
-            <div>
+            <div class="title-with-count">
               <h2 class="section-title">Subcategorias</h2>
-              <p class="section-subtitle">{{ categorySubcategories.length }} subcategorias nesta categoria</p>
+              <span class="section-count-pill">{{ categorySubcategories.length }}</span>
             </div>
           </div>
 
@@ -91,11 +93,11 @@ import { ProductFlavor } from '../../../../models/product-flavors';
             <input
               type="text"
               [(ngModel)]="newSubcategoryName"
-              placeholder="Nome da nova subcategoria..."
+              placeholder="Nova subcategoria..."
               class="field-input subcat-input"
               (keydown.enter)="addSubcategory()" />
-            <button class="btn-cta" (click)="addSubcategory()" [disabled]="!newSubcategoryName.trim()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <button type="button" class="btn-cta" (click)="addSubcategory()" [disabled]="!newSubcategoryName.trim()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Adicionar
             </button>
           </div>
@@ -113,22 +115,26 @@ import { ProductFlavor } from '../../../../models/product-flavors';
                       class="field-input subcat-edit-input"
                       (keydown.enter)="saveEditSubcategory(sub)"
                       (keydown.escape)="cancelEditSubcategory()" />
-                    <button class="subcat-action-btn save" (click)="saveEditSubcategory(sub)" title="Salvar">
+                    <button type="button" class="subcat-action-btn save" (click)="saveEditSubcategory(sub)" title="Salvar">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                     </button>
-                    <button class="subcat-action-btn" (click)="cancelEditSubcategory()" title="Cancelar">
+                    <button type="button" class="subcat-action-btn" (click)="cancelEditSubcategory()" title="Cancelar">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                   } @else {
                     <span class="subcat-name">{{ sub.name }}</span>
                     <div class="subcat-actions">
-                      <button class="subcat-action-btn" (click)="moveSubcategory(sub, 'up')" [disabled]="first" title="Mover para cima">▲</button>
-                      <button class="subcat-action-btn" (click)="moveSubcategory(sub, 'down')" [disabled]="last" title="Mover para baixo">▼</button>
-                      <button class="subcat-action-btn" (click)="startEditSubcategory(sub)" title="Editar">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                      <button type="button" class="subcat-action-btn" (click)="moveSubcategory(sub, 'up')" [disabled]="first" title="Mover para cima" aria-label="Mover para cima">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
                       </button>
-                      <button class="subcat-action-btn danger" (click)="deleteSubcategory(sub.id)" title="Excluir">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                      <button type="button" class="subcat-action-btn" (click)="moveSubcategory(sub, 'down')" [disabled]="last" title="Mover para baixo" aria-label="Mover para baixo">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                      </button>
+                      <button type="button" class="subcat-action-btn" (click)="startEditSubcategory(sub)" title="Editar" [attr.aria-label]="'Editar subcategoria ' + sub.name">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                      </button>
+                      <button type="button" class="subcat-action-btn danger" (click)="deleteSubcategory(sub.id)" title="Excluir" [attr.aria-label]="'Excluir subcategoria ' + sub.name">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
                       </button>
                     </div>
                   }
@@ -142,19 +148,31 @@ import { ProductFlavor } from '../../../../models/product-flavors';
       <!-- 2. Products Grid -->
       <section class="section-block" style="--i:1">
         <div class="section-header">
-          <div>
-            <h2 class="section-title">Produtos do Cardápio</h2>
-            <p class="section-subtitle">{{ filteredItems.length }} itens</p>
-            <p id="product-order-hint" class="product-order-hint">Segure os seis pontos para arrastar. No teclado, use as setas na alça.</p>
+          <div class="title-with-count">
+            <h2 class="section-title">Produtos</h2>
+            <span class="section-count-pill">{{ filteredItems.length }}</span>
+            <p id="product-order-hint" class="sr-only">Segure os seis pontos para arrastar. No teclado, use as setas na alça.</p>
           </div>
           <div class="product-header-actions">
-            <button type="button" class="btn-cta" [disabled]="productOrderSaving || productDragging || bulkDeleting" [attr.aria-pressed]="bulkSelectionMode" (click)="toggleBulkSelection()">{{ bulkSelectionMode ? 'Cancelar seleção' : 'Excluir vários' }}</button>
-          <button class="btn-cta primary" data-tour="new-product" [disabled]="productOrderSaving || bulkSelectionMode" (click)="openItemModal()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Novo Produto
-          </button>
+            <button type="button" class="btn-ghost" [disabled]="productOrderSaving || productDragging || bulkDeleting" [attr.aria-pressed]="bulkSelectionMode" (click)="toggleBulkSelection()">{{ bulkSelectionMode ? 'Cancelar seleção' : 'Excluir vários' }}</button>
+            <button type="button" class="btn-cta primary" data-tour="new-product" [disabled]="productOrderSaving || bulkSelectionMode" (click)="openItemModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Novo Produto
+            </button>
           </div>
         </div>
+
+        @if (menuService.items().length > 0) {
+          <div class="menu-search-bar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" aria-label="Buscar produto" [(ngModel)]="searchQuery" placeholder="Buscar produto..." class="menu-search-input" />
+            @if (searchQuery) {
+              <button type="button" class="menu-search-clear" aria-label="Limpar busca" (click)="searchQuery = ''">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            }
+          </div>
+        }
 
         @if (bulkSelectionMode) {
           <div class="bulk-selection-bar" aria-label="Exclusão de produtos" [attr.aria-busy]="bulkDeleting">
@@ -163,92 +181,96 @@ import { ProductFlavor } from '../../../../models/product-flavors';
             <button type="button" [disabled]="bulkDeleting || !selectedProductIds.size" (click)="selectedProductIds.clear()">Limpar seleção</button>
             <button type="button" class="bulk-delete-action" [disabled]="bulkDeleting || !selectedProductIds.size" (click)="deleteSelectedProducts()">{{ bulkDeleting ? 'Excluindo...' : 'Excluir selecionados (' + selectedProductIds.size + ')' }}</button>
           </div>
-          <p class="product-order-hint">Selecione os produtos pelos cards. A seleção é mantida ao trocar de categoria ou buscar.</p>
         }
         <p class="product-order-status" role="status" aria-live="polite">{{ productOrderStatus }}</p>
-        <div class="products-grid" cdkDropList cdkDropListOrientation="mixed" [cdkDropListData]="filteredItems" [cdkDropListDisabled]="productOrderSaving || bulkSelectionMode" [attr.inert]="productOrderSaving || bulkDeleting ? '' : null" (cdkDropListDropped)="dropProduct($event)">
+
+        <div class="products-grid" cdkDropList cdkDropListOrientation="mixed" [cdkDropListData]="filteredItems" [cdkDropListDisabled]="productOrderSaving || bulkSelectionMode || !!searchQuery.trim()" [attr.inert]="productOrderSaving || bulkDeleting ? '' : null" (cdkDropListDropped)="dropProduct($event)">
           @for (item of filteredItems; track item.id; let i = $index) {
-            <div class="product-card" [class.bulk-selecting]="bulkSelectionMode" [class.bulk-selected]="selectedProductIds.has(item.id)" (click)="bulkSelectionMode && toggleProductSelection(item.id)" cdkDrag [cdkDragDisabled]="bulkSelectionMode" [cdkDragData]="item" [cdkDragPreviewContainer]="productPreviewHost" [cdkDragStartDelay]="{touch:180, mouse:0}" (cdkDragStarted)="productDragging = true" (cdkDragEnded)="productDragging = false" [class.paused]="!item.isAvailable" [style.--pi]="i">
+            <div class="product-card" [class.bulk-selecting]="bulkSelectionMode" [class.bulk-selected]="selectedProductIds.has(item.id)" (click)="bulkSelectionMode && toggleProductSelection(item.id)" cdkDrag [cdkDragDisabled]="bulkSelectionMode || !!searchQuery.trim()" [cdkDragData]="item" [cdkDragPreviewContainer]="productPreviewHost" [cdkDragStartDelay]="{touch:180, mouse:0}" (cdkDragStarted)="productDragging = true" (cdkDragEnded)="productDragging = false" [class.paused]="!item.isAvailable" [style.--pi]="i">
               @if (bulkSelectionMode) {
-                <label class="bulk-product-checkbox" (click)="$event.stopPropagation()"><input type="checkbox" [checked]="selectedProductIds.has(item.id)" [attr.aria-label]="'Selecionar ' + item.name" (change)="toggleProductSelection(item.id)" />Selecionar</label>
-              }
-              <!-- Badge Highlight Type -->
-              @if (item.highlightType && item.highlightType !== 'none') {
-                <div class="product-badge" [attr.data-hl]="item.highlightType">
-                  {{ getHighlightLabel(item.highlightType) }}
-                </div>
-              } @else if (item.isHighlighted) {
-                <div class="product-badge">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  Destaque
-                </div>
+                <label class="bulk-product-checkbox" (click)="$event.stopPropagation()">
+                  <input type="checkbox" [checked]="selectedProductIds.has(item.id)" [attr.aria-label]="'Selecionar ' + item.name" (change)="toggleProductSelection(item.id)" />
+                  Selecionar
+                </label>
               }
 
-              <!-- Avatar -->
-              <div class="product-avatar clickable" (click)="!bulkSelectionMode && openViewItemModal(item)" title="Clique para ver detalhes do item">
-                @if (item.imageUrl) {
-                  <img [src]="item.imageUrl" [alt]="item.name" class="product-img" />
-                } @else {
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M12 2a9 9 0 0 0-9 9c0 4.17 2.84 7.67 6.69 8.69L12 22l2.31-2.31C18.16 18.67 21 15.17 21 11a9 9 0 0 0-9-9Z"/>
-                    <circle cx="12" cy="11" r="3"/>
-                  </svg>
-                }
-              </div>
-
-              <!-- Info -->
-              <div class="product-info">
-                <h3 class="product-name">{{ item.name }}</h3>
-                <span class="product-category">{{ item.categoryName || 'Sem Categoria' }}@if (item.subcategoryId) { · {{ getSubcategoryName(item.subcategoryId) }}}</span>
-                <p class="product-desc">{{ item.description || 'Sem descrição.' }}</p>
-
-                <!-- Pricing -->
-                <div class="product-pricing">
-                  @if (item.showPrice === false) {
-                    <span class="price-main" style="color: #F59E0B; font-style: italic; font-size: 0.9rem;">Consulte...</span>
+              <div class="product-card-body">
+                <div class="product-avatar clickable" (click)="!bulkSelectionMode && openViewItemModal(item)" title="Clique para ver detalhes do item">
+                  @if (item.imageUrl) {
+                    <img [src]="item.imageUrl" [alt]="item.name" class="product-img" />
                   } @else {
-                    <span class="price-main">R$ {{ item.price.toFixed(2) }}</span>
-                    @if (item.promotionalPrice) {
-                      <span class="price-promo">R$ {{ item.promotionalPrice.toFixed(2) }}</span>
-                    }
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="3"/>
+                      <circle cx="9" cy="9" r="2"/>
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                    </svg>
                   }
                 </div>
 
-                <!-- Actions bar -->
-                @if (!bulkSelectionMode) {
+                <div class="product-info">
+                  <div class="product-meta-row">
+                    <span class="product-category">{{ item.categoryName || 'Sem Categoria' }}@if (item.subcategoryId) { · {{ getSubcategoryName(item.subcategoryId) }}}</span>
+                    @if (item.highlightType && item.highlightType !== 'none') {
+                      <span class="product-badge" [attr.data-hl]="item.highlightType">{{ getHighlightLabel(item.highlightType) }}</span>
+                    } @else if (item.isHighlighted) {
+                      <span class="product-badge">Destaque</span>
+                    }
+                  </div>
+                  <h3 class="product-name">{{ item.name }}</h3>
+                  @if (item.description) {
+                    <p class="product-desc">{{ item.description }}</p>
+                  }
+                  <div class="product-pricing">
+                    @if (item.showPrice === false) {
+                      <span class="price-consult">Consulte</span>
+                    } @else {
+                      <span class="price-main">R$ {{ item.price.toFixed(2) }}</span>
+                      @if (item.promotionalPrice) {
+                        <span class="price-promo">R$ {{ item.promotionalPrice.toFixed(2) }}</span>
+                      }
+                    }
+                  </div>
+                </div>
+              </div>
+
+              @if (!bulkSelectionMode) {
                 <div class="product-actions-bar">
-                  <button class="status-tag" [class.active]="item.isAvailable" (click)="toggleAvailability(item.id)">
-                    {{ item.isAvailable ? 'Ativo' : 'Pausado' }}
+                  <button type="button" class="status-tag" [class.active]="item.isAvailable" (click)="toggleAvailability(item.id)">
+                    <i></i>{{ item.isAvailable ? 'Ativo' : 'Pausado' }}
                   </button>
                   <div class="action-btns">
-                    <button type="button" class="action-btn product-drag-handle" cdkDragHandle [attr.aria-label]="'Reordenar ' + item.name" aria-describedby="product-order-hint" title="Segure e arraste para reordenar" (keydown)="reorderProductWithKeyboard($event, item)">
-                      <svg width="16" height="20" viewBox="0 0 16 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.6"/><circle cx="11" cy="5" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="19" r="1.6"/><circle cx="11" cy="19" r="1.6"/></svg>
+                    <button type="button" class="action-btn product-drag-handle" cdkDragHandle [disabled]="!!searchQuery.trim()" [attr.aria-label]="'Reordenar ' + item.name" aria-describedby="product-order-hint" title="Segure e arraste para reordenar" (keydown)="reorderProductWithKeyboard($event, item)">
+                      <svg width="14" height="16" viewBox="0 0 16 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.7"/><circle cx="11" cy="5" r="1.7"/><circle cx="5" cy="12" r="1.7"/><circle cx="11" cy="12" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="11" cy="19" r="1.7"/></svg>
                     </button>
-                    <button class="action-btn" (click)="openViewItemModal(item)" title="Ver Detalhes do Produto">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <button type="button" class="action-btn" (click)="openViewItemModal(item)" title="Ver Detalhes do Produto" [attr.aria-label]="'Ver detalhes de ' + item.name">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
-                    <button class="action-btn" (click)="openItemModal(item)" title="Editar">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    <button type="button" class="action-btn" (click)="openItemModal(item)" title="Editar" [attr.aria-label]="'Editar ' + item.name">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                     </button>
-                    <button class="action-btn danger" (click)="deleteItem(item.id)" title="Excluir">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                    <button type="button" class="action-btn danger" (click)="deleteItem(item.id)" title="Excluir" [attr.aria-label]="'Excluir ' + item.name">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
                     </button>
                   </div>
                 </div>
-                }
-              </div>
+              }
             </div>
           } @empty {
             <div class="empty-state">
               <div class="empty-icon">
-                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                  <rect width="18" height="18" x="3" y="3" rx="2"/>
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="3"/>
                   <line x1="12" y1="8" x2="12" y2="16"/>
                   <line x1="8" y1="12" x2="16" y2="12"/>
                 </svg>
               </div>
-              <p class="empty-text">Nenhum produto cadastrado.</p>
-              <button class="btn-cta primary" (click)="openItemModal()">Criar Primeiro Produto</button>
+              @if (searchQuery.trim()) {
+                <p class="empty-text">Nenhum produto encontrado para esta busca.</p>
+                <button type="button" class="btn-ghost" (click)="searchQuery = ''">Limpar busca</button>
+              } @else {
+                <p class="empty-text">Nenhum produto cadastrado.</p>
+                <button type="button" class="btn-cta primary" (click)="openItemModal()">Criar Primeiro Produto</button>
+              }
             </div>
           }
         </div>
@@ -705,40 +727,19 @@ import { ProductFlavor } from '../../../../models/product-flavors';
 
 
     :host { display: block; min-width: 0; }
-    .menu-container {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      min-width: 0;
-    }
-
-    .section-block {
-      min-width: 0;
-      padding: 24px;
-      border-radius: 20px;
-      box-sizing: border-box;
-      animation: sectionIn 0.5s calc(var(--i, 0) * 120ms) cubic-bezier(0.4, 0, 0.2, 1) both;
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-    .section-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin: 0;
-    }
-    .section-subtitle {
-      font-size: 0.82rem;
-      color: #71717A;
-      margin: 4px 0 0 0;
-    }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .title-with-count { display:flex; align-items:center; gap:8px; min-width:0; }
+    .section-count-pill { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:22px; padding:0 8px; border-radius:999px; background:var(--panel-surface-inset); border:1px solid var(--panel-border); color:var(--panel-text-muted); font:700 0.72rem/1 Inter,sans-serif; font-variant-numeric:tabular-nums; }
+    .menu-search-bar { display:flex; align-items:center; gap:8px; padding:0 12px; min-height:42px; margin-bottom:14px; border-radius:12px; border:1px solid var(--panel-border-strong); background:var(--panel-surface-inset); color:var(--panel-text-muted); }
+    .menu-search-bar:focus-within { border-color:var(--panel-accent); box-shadow:var(--panel-focus); }
+    .menu-search-input { flex:1; min-width:0; border:0 !important; background:transparent !important; box-shadow:none !important; padding:9px 0 !important; color:var(--panel-text); font:500 0.85rem Inter,sans-serif; outline:none; }
+    .menu-search-clear { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:8px; background:transparent; color:var(--panel-text-muted); cursor:pointer; }
+    .menu-search-clear:hover { color:var(--panel-text); background:var(--panel-fill-hover); }
+    .menu-container { display:flex; flex-direction:column; gap:18px; min-width:0; }
+    .section-block { min-width:0; padding:20px; border-radius:20px; box-sizing:border-box; animation:sectionIn 0.35s calc(var(--i,0) * 80ms) cubic-bezier(0.4,0,0.2,1) both; }
+    .section-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+    .section-title { font-family:'Outfit',sans-serif; font-size:1.15rem; font-weight:700; color:var(--panel-text); margin:0; }
+    .section-subtitle { font-size:0.8rem; color:var(--panel-text-muted); margin:3px 0 0; }
 
     /* ── Buttons ── */
     .btn-cta {
@@ -878,182 +879,121 @@ import { ProductFlavor } from '../../../../models/product-flavors';
     .chip-action-btn:hover { color: #F47B20; }
     .chip-action-btn.danger:hover { color: #EF4444; }
 
-    /* ── Products Grid ── */
+    /* ── Products Grid (Catalog Left-Aligned) ── */
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+      gap: 12px;
+      align-items: stretch;
     }
-
     .product-card {
       min-width: 0;
       box-sizing: border-box;
-      background: #1A1A1E;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 20px;
-      padding: 20px;
+      background: var(--panel-surface);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
+      gap: 12px;
+      text-align: left;
       position: relative;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      animation: productIn 0.4s calc(var(--pi, 0) * 60ms + 200ms) cubic-bezier(0.4, 0, 0.2, 1) both;
-      box-shadow:
-        6px 6px 14px rgba(0, 0, 0, 0.35),
-        -3px -3px 10px rgba(255, 255, 255, 0.02),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.04);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .product-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(244, 123, 32, 0.2);
-      box-shadow:
-        8px 8px 20px rgba(0, 0, 0, 0.45),
-        -4px -4px 12px rgba(255, 255, 255, 0.03),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.05);
-    }
-    .product-card.paused {
-      opacity: 0.5;
-    }
-
-    .product-badge {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(244, 123, 32, 0.12);
-      color: #F47B20;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 10px;
-    }
-
+    .product-card.paused { opacity: 0.58; }
+    .product-card-body { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
     .product-avatar {
       width: 68px;
       height: 68px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(244, 123, 32, 0.08), rgba(244, 123, 32, 0.03));
-      color: #F47B20;
+      flex: 0 0 68px;
+      border-radius: 12px;
+      background: var(--panel-surface-inset);
+      border: 1px solid var(--panel-border);
+      color: var(--panel-text-faint);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 8px 0 16px 0;
       overflow: hidden;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
     }
-    .product-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .product-info {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
+    .product-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .product-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .product-meta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .product-category { overflow-wrap: anywhere; font-size: 0.7rem; font-weight: 600; color: var(--panel-text-muted); }
+    .product-badge {
+      display: inline-flex;
       align-items: center;
-    }
-    .product-name {
-      overflow-wrap: anywhere;
-      font-family: 'Outfit', sans-serif;
-      font-size: 1rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.62rem;
       font-weight: 700;
-      color: #FFF;
-      margin: 0;
+      background: color-mix(in srgb, var(--panel-accent) 14%, transparent);
+      color: var(--panel-accent);
+      white-space: nowrap;
     }
-    .product-category {
-      overflow-wrap: anywhere;
-      font-size: 0.74rem;
-      color: #52525B;
-      margin-top: 3px;
-    }
+    .product-name { overflow-wrap: break-word; font-family: 'Outfit', sans-serif; font-size: 0.96rem; font-weight: 700; color: var(--panel-text); margin: 0; line-height: 1.25; }
     .product-desc {
-      font-size: 0.78rem;
-      color: #71717A;
-      margin: 8px 0 14px 0;
+      font-size: 0.75rem;
+      color: var(--panel-text-muted);
+      margin: 1px 0 0;
       line-height: 1.35;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      min-height: 32px;
     }
-
-    .product-pricing {
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .price-main {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #F47B20;
-    }
-    .price-promo {
-      font-size: 0.82rem;
-      text-decoration: line-through;
-      color: #52525B;
-    }
-
+    .product-pricing { margin-top: 4px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; }
+    .price-main { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 750; color: var(--panel-accent); font-variant-numeric: tabular-nums; }
+    .price-promo { font-size: 0.76rem; text-decoration: line-through; color: var(--panel-text-faint); font-variant-numeric: tabular-nums; }
+    .price-consult { font-size: 0.8rem; font-weight: 650; color: var(--panel-text-muted); font-style: italic; }
     .product-actions-bar {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-      padding-top: 12px;
+      border-top: 1px solid var(--panel-border);
+      padding-top: 10px;
       gap: 8px;
-      flex-wrap: wrap;
       margin-top: auto;
     }
-
     .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 0.72rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: none;
+      font-weight: 700;
+      padding: 5px 10px;
+      min-height: 30px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--panel-danger) 28%, transparent);
       cursor: pointer;
       font-family: 'Inter', sans-serif;
-      transition: all 0.2s;
-      background: rgba(239, 68, 68, 0.12);
-      color: #EF4444;
+      background: color-mix(in srgb, var(--panel-danger) 11%, transparent);
+      color: var(--panel-danger);
     }
+    .status-tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .status-tag.active {
-      background: rgba(34, 197, 94, 0.12);
-      color: #22C55E;
+      border-color: color-mix(in srgb, var(--panel-success) 30%, transparent);
+      background: color-mix(in srgb, var(--panel-success) 12%, transparent);
+      color: var(--panel-success);
     }
-
-    .action-btns {
-      display: flex;
-      gap: 6px;
-    }
+    .action-btns { display: flex; align-items: center; gap: 5px; }
     .action-btn {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      color: #71717A;
-      display: flex;
+      background: var(--panel-surface-inset);
+      border: 1px solid var(--panel-border);
+      color: var(--panel-text-soft);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .action-btn:hover {
-      color: #FFF;
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .action-btn.danger:hover {
-      background: rgba(239, 68, 68, 0.15);
-      color: #EF4444;
-    }
+    .action-btn:hover:not(:disabled) { color: var(--panel-text); background: var(--panel-fill-hover); border-color: var(--panel-border-strong); }
+    .action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .action-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--panel-danger) 12%, transparent); border-color: color-mix(in srgb, var(--panel-danger) 40%, transparent); color: var(--panel-danger); }
 
     /* ── Empty State ── */
     .empty-state {
@@ -1257,36 +1197,20 @@ import { ProductFlavor } from '../../../../models/product-flavors';
 
     /* ── Responsive ── */
     @media (max-width: 640px) {
-      .section-block { padding: 18px; }
-      .products-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .products-grid > .empty-state { grid-column: 1 / -1; }
-      .product-card { padding: 10px; border-radius: 14px; }
-      .product-badge { position: static; align-self: center; max-width: 100%; box-sizing: border-box; margin-bottom: 6px; padding: 4px 6px; font-size: .6rem; overflow-wrap: anywhere; }
-      .product-avatar { width: 56px; height: 56px; margin: 6px 0 10px; flex-shrink: 0; }
-      .product-info { flex: 1; min-width: 0; }
-      .product-name { font-size: .85rem; line-height: 1.3; }
-      .product-category { font-size: .65rem; }
-      .product-desc { font-size: .7rem; width: 100%; }
-      .product-pricing { flex-wrap: wrap; justify-content: center; gap: 4px; }
-      .price-main { font-size: .95rem; }
-      .price-promo { font-size: .72rem; }
-      .product-actions-bar { justify-content: center; gap: 6px; padding-top: 8px; }
-      .status-tag { min-height: 40px; width: 100%; }
-      .action-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }
-      .action-btn { width: 100%; min-width: 0; height: 36px; }
-      .action-btn svg { width: 13px; height: 13px; }
-
-      .section-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-      }
-      .form-row {
-        grid-template-columns: 1fr;
-      }
+      .section-block { padding: 14px; border-radius: 16px; }
+      .section-header { align-items: stretch; gap: 10px; }
+      .category-header-actions, .product-header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .category-header-actions > button, .product-header-actions > button { justify-content: center; padding: 9px 10px; font-size: 0.78rem; }
+      .products-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .product-card { padding: 12px; gap: 10px; border-radius: 14px; }
+      .product-avatar { width: 58px; height: 58px; flex-basis: 58px; border-radius: 10px; }
+      .product-name { font-size: 0.9rem; }
+      .product-desc { display: none; }
+      .product-actions-bar { padding-top: 8px; gap: 8px; flex-wrap: nowrap; }
+      .status-tag { min-height: 32px; padding: 4px 10px; }
+      .action-btns { gap: 4px; flex-shrink: 0; }
+      .action-btn { width: 34px; height: 34px; }
+      .form-row { grid-template-columns: 1fr; }
     }
 
     /* ── Category Modal & Icon Selector ── */
@@ -2083,7 +2007,7 @@ export class MenuEditorComponent implements OnInit {
     const ids = [...this.selectedProductIds];
     this.pendingDeletion = {
       title: ids.length === 1 ? 'Excluir produto selecionado?' : 'Excluir produtos selecionados?',
-      description: ids.length === 1 ? 'O produto ser? removido do card?pio.' : `Os ${ids.length} produtos ser?o removidos do card?pio.`,
+      description: ids.length === 1 ? 'O produto será removido do cardápio.' : `Os ${ids.length} produtos serão removidos do cardápio.`,
       run: () => this.removeSelectedProducts(ids)
     };
   }
@@ -2233,7 +2157,19 @@ export class MenuEditorComponent implements OnInit {
     if (this.selectedCategoryId) {
       list = list.filter(i => i.categoryId === this.selectedCategoryId);
     }
+    const q = this.searchQuery.trim().toLowerCase();
+    if (q) {
+      list = list.filter(i =>
+        (i.name || '').toLowerCase().includes(q) ||
+        (i.description || '').toLowerCase().includes(q) ||
+        (i.categoryName || '').toLowerCase().includes(q)
+      );
+    }
     return [...list].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+  }
+
+  getCategoryItemCount(categoryId: string): number {
+    return this.menuService.items().filter(i => i.categoryId === categoryId).length;
   }
 
   get categorySubcategories(): Subcategory[] {
@@ -2252,9 +2188,9 @@ export class MenuEditorComponent implements OnInit {
 
   getHighlightLabel(type?: string): string {
     switch (type) {
-      case 'promotion': return '🔥 Promoção';
-      case 'most_liked': return '❤️ +Curtidos';
-      case 'chef': return '⭐ Prato Chefe';
+      case 'promotion': return 'Promoção';
+      case 'most_liked': return '+Curtidos';
+      case 'chef': return 'Prato Chefe';
       case 'combo': return 'Combo';
       case 'best_seller': return 'Mais Vendido';
       default: return '';

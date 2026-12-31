@@ -353,153 +353,190 @@ import { RouterLink } from '@angular/router';
             </svg>
           </div>
           <div>
-            <h2 class="section-title">Blocos da Página</h2>
-            <p class="section-sub">Organize a ordem exata das vitrines de produtos na página principal.</p>
+            <div class="title-with-pill">
+              <h2 class="section-title">Blocos da Página</h2>
+              <span class="section-count-pill">{{ enabledBlocksCount }}/{{ totalBlocksCount }} ativos</span>
+            </div>
+            <p class="section-sub">Controle o que aparece e a ordem exata das vitrines no Início.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
-        <div class="section-content">
+        <div class="section-content blocks-studio">
 
-        <app-home-side-image-editor />
-
-        <!-- 1. Estrutura Fixa da Página -->
-        <div class="blocks-subgroup">
-          <span class="blocks-subgroup-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            Estrutura Superior Fixa
-          </span>
-          <div class="blocks-list fixed-list">
-            @for (block of fixedBlocks; track block.id) {
-              <div class="block-item fixed-item" [class.disabled]="!block.enabled">
-                <div class="block-left">
-                  <div class="block-icon" [ngClass]="block.type">
-                    @if (block.type === 'hero') {
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                    } @else {
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-                    }
+          <!-- 1. Topo Fixo -->
+          <section class="blocks-panel" aria-label="Topo fixo">
+            <div class="blocks-panel-head">
+              <span class="blocks-panel-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Topo fixo
+              </span>
+              <span class="blocks-panel-sub">Sempre exibidos no topo do cardápio</span>
+            </div>
+            <div class="blocks-list fixed-list">
+              @for (block of fixedBlocks; track block.id) {
+                <div class="block-item fixed-item" [class.disabled]="!block.enabled">
+                  <div class="block-left">
+                    <div class="block-icon" [ngClass]="block.type">
+                      @if (block.type === 'hero') {
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                      } @else {
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                      }
+                    </div>
+                    <div class="block-info">
+                      <span class="block-label">{{ block.label }}</span>
+                      <span class="block-status-dot" [class.on]="block.enabled">
+                        <i></i>{{ block.enabled ? 'Visível' : 'Oculto' }}
+                      </span>
+                    </div>
                   </div>
-                  <div class="block-info">
-                    <span class="block-label">{{ block.label }}</span>
-                    <span class="block-fixed-badge">Fixo no Topo</span>
-                  </div>
-                </div>
-                <div class="block-right-actions">
-                  <button
-                    type="button"
-                    class="toggle-switch"
-                    [class.active]="block.enabled"
-                    (click)="toggleBlock(block.id)"
-                    [title]="block.enabled ? 'Desativar este bloco' : 'Ativar este bloco'">
-                    <div class="toggle-thumb"></div>
-                  </button>
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- 2. Vitrines de Destaques Reordenáveis -->
-        <div class="blocks-subgroup" style="margin-top: 18px;">
-          <span class="blocks-subgroup-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-            Vitrines Reordenáveis (Mais Curtidos, Combos, Pratos do Chef, Promoções)
-          </span>
-          <p class="blocks-subgroup-hint">Arraste os blocos ou use as setas para definir a hierarquia de exibição na vitrine inicial:</p>
-
-          <div class="blocks-list" (dragover)="onListDragOver($event)">
-            @for (block of showcaseBlocks; track block.id; let i = $index) {
-              <div
-                class="block-item"
-                [class.disabled]="!block.enabled"
-                [class.dragging]="draggedBlockIndex === i"
-                [class.drag-target]="dragOverBlockIndex === i && draggedBlockIndex !== i"
-                draggable="true"
-                (dragstart)="onShowcaseDragStart($event, i)"
-                (dragover)="onBlockDragOver($event, i)"
-                (dragleave)="onBlockDragLeave($event, i)"
-                (drop)="onShowcaseDrop($event, i)"
-                (dragend)="onBlockDragEnd()"
-                [style.--bi]="i">
-                
-                <div class="block-left">
-                  <!-- Grip Handle para Arrastar -->
-                  <div class="block-drag-grip" title="Arraste para mudar a ordem">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                      <circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/>
-                      <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
-                      <circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/>
-                    </svg>
-                  </div>
-
-                  <div class="block-icon" [ngClass]="block.type">
-                    @switch (block.type) {
-                      @case ('promotion') {
-                        <span class="block-emoji">🔥</span>
-                      }
-                      @case ('most_liked') {
-                        <span class="block-emoji">❤️</span>
-                      }
-                      @case ('featured_product') {
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                      }
-                      @case ('combo') {
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="m7.5 4.27 9 5.15"/>
-                          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-                          <path d="m3.3 7 8.7 5 8.7-5"/>
-                          <path d="M12 22V12"/>
-                        </svg>
-                      }
-                      @case ('best_seller') {
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/>
-                          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
-                          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
-                          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-                        </svg>
-                      }
-                      @default {
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                      }
-                    }
-                  </div>
-                  <div class="block-info">
-                    <span class="block-label">{{ block.label }}</span>
-                    <span class="block-order-pill">Vitrine #{{ i + 1 }}</span>
-                  </div>
-                </div>
-
-                <div class="block-right-actions">
-                  <!-- Botões de Subir / Descer exclusivos da lista de vitrines -->
-                  <div class="order-arrows">
+                  <div class="block-right-actions">
                     <button
                       type="button"
-                      class="btn-arrow"
-                      [disabled]="i === 0"
-                      (click)="moveShowcaseBlockUp(i)"
-                      title="Mover para cima">▲</button>
-                    <button
-                      type="button"
-                      class="btn-arrow"
-                      [disabled]="i === showcaseBlocks.length - 1"
-                      (click)="moveShowcaseBlockDown(i)"
-                      title="Mover para baixo">▼</button>
+                      class="toggle-switch"
+                      role="switch"
+                      [attr.aria-checked]="block.enabled"
+                      [attr.aria-label]="(block.enabled ? 'Desativar ' : 'Ativar ') + block.label"
+                      [class.active]="block.enabled"
+                      (click)="toggleBlock(block.id)"
+                      [title]="block.enabled ? 'Desativar este bloco' : 'Ativar este bloco'">
+                      <div class="toggle-thumb"></div>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+
+          <!-- 2. Ordem das Vitrines -->
+          <section class="blocks-panel" aria-label="Ordem das vitrines">
+            <div class="blocks-panel-head">
+              <span class="blocks-panel-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>
+                  <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>
+                  <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+                </svg>
+                Ordem das vitrines
+              </span>
+              <span class="blocks-panel-sub">Arraste ou use as setas para reorganizar</span>
+            </div>
+
+            <div class="blocks-list" (dragover)="onListDragOver($event)">
+              @for (block of showcaseBlocks; track block.id; let i = $index) {
+                <div
+                  class="block-item"
+                  [class.disabled]="!block.enabled"
+                  [class.dragging]="draggedBlockIndex === i"
+                  [class.drag-target]="dragOverBlockIndex === i && draggedBlockIndex !== i"
+                  draggable="true"
+                  (dragstart)="onShowcaseDragStart($event, i)"
+                  (dragover)="onBlockDragOver($event, i)"
+                  (dragleave)="onBlockDragLeave($event, i)"
+                  (drop)="onShowcaseDrop($event, i)"
+                  (dragend)="onBlockDragEnd()"
+                  [style.--bi]="i">
+
+                  <div class="block-left">
+                    <div class="block-drag-grip" title="Arraste para mudar a ordem" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/>
+                        <circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/>
+                        <circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/>
+                      </svg>
+                    </div>
+                    <span class="block-pos-num" aria-hidden="true">0{{ i + 1 }}</span>
+
+                    <div class="block-icon" [ngClass]="block.type">
+                      @switch (block.type) {
+                        @case ('promotion') {
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                          </svg>
+                        }
+                        @case ('most_liked') {
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                          </svg>
+                        }
+                        @case ('featured_product') {
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                          </svg>
+                        }
+                        @case ('combo') {
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m7.5 4.27 9 5.15"/>
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                            <path d="m3.3 7 8.7 5 8.7-5"/>
+                            <path d="M12 22V12"/>
+                          </svg>
+                        }
+                        @case ('best_seller') {
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/>
+                            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                          </svg>
+                        }
+                        @default {
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                        }
+                      }
+                    </div>
+                    <div class="block-info">
+                      <span class="block-label">{{ block.label }}</span>
+                      <span class="block-status-dot" [class.on]="block.enabled">
+                        <i></i>{{ block.enabled ? 'Visível' : 'Oculto' }}
+                      </span>
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
-                    class="toggle-switch"
-                    [class.active]="block.enabled"
-                    (click)="toggleBlock(block.id)"
-                    [title]="block.enabled ? 'Desativar este bloco' : 'Ativar este bloco'">
-                    <div class="toggle-thumb"></div>
-                  </button>
+                  <div class="block-right-actions">
+                    <div class="order-arrows">
+                      <button
+                        type="button"
+                        class="btn-arrow"
+                        [disabled]="i === 0"
+                        (click)="moveShowcaseBlockUp(i)"
+                        [attr.aria-label]="'Mover ' + block.label + ' para cima'"
+                        title="Mover para cima">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-arrow"
+                        [disabled]="i === showcaseBlocks.length - 1"
+                        (click)="moveShowcaseBlockDown(i)"
+                        [attr.aria-label]="'Mover ' + block.label + ' para baixo'"
+                        title="Mover para baixo">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="toggle-switch"
+                      role="switch"
+                      [attr.aria-checked]="block.enabled"
+                      [attr.aria-label]="(block.enabled ? 'Desativar ' : 'Ativar ') + block.label"
+                      [class.active]="block.enabled"
+                      (click)="toggleBlock(block.id)"
+                      [title]="block.enabled ? 'Desativar este bloco' : 'Ativar este bloco'">
+                      <div class="toggle-thumb"></div>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            }
-          </div>
-        </div>
+              }
+            </div>
+          </section>
+
+          <!-- 3. Imagem Lateral da Primeira Vitrine -->
+          <app-home-side-image-editor />
         </div>
       </details>
 
@@ -737,186 +774,219 @@ import { RouterLink } from '@angular/router';
           </div>
           <div>
             <div class="title-with-pill">
-              <h2 class="section-title">Banners Do Cardápio</h2>
+              <h2 class="section-title">Banners do Cardápio</h2>
               <span class="hero-image-count">{{ currentHeroBanners.length }}/{{ currentMaxBanners }} imagens</span>
             </div>
+            <p class="section-sub">Gerencie as imagens de capa do Início e das categorias.</p>
           </div>
           <svg class="section-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
-        <div class="section-content">
+        <div class="section-content banners-studio">
 
-        <!-- Seletor de Categoria para a Hero Section -->
-        <div class="hero-target-selector-box">
-          <div class="target-selector-header">
-            <h3 class="target-selector-title" id="hero-target-title">Capa por seção</h3>
-          </div>
+          <!-- Hub de Controles -->
+          <div class="banners-control-hub">
+            <div class="hero-target-selector-box">
+              <div class="target-selector-header">
+                <h3 class="target-selector-title" id="hero-target-title">Capa por seção</h3>
+              </div>
 
-          <div class="hero-targets-scroll" role="group" aria-labelledby="hero-target-title">
-            <button
-              type="button"
-              class="hero-target-chip"
-              [class.active]="selectedHeroCategory === 'home'"
-              [attr.aria-pressed]="selectedHeroCategory === 'home'"
-              (click)="selectHeroCategory('home')">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg>
-              <span class="target-chip-label">Início / Geral</span>
-              <span class="target-chip-count">{{ (designService.draft().heroBanners || []).length }}/5</span>
-            </button>
+              <div class="hero-targets-scroll" role="group" aria-labelledby="hero-target-title">
+                <button
+                  type="button"
+                  class="hero-target-chip"
+                  [class.active]="selectedHeroCategory === 'home'"
+                  [attr.aria-pressed]="selectedHeroCategory === 'home'"
+                  (click)="selectHeroCategory('home')">
+                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg>
+                  <span class="target-chip-label">Início / Geral</span>
+                  <span class="target-chip-count">{{ (designService.draft().heroBanners || []).length }}/5</span>
+                </button>
 
-            @for (cat of menuService.categories(); track cat.id) {
-              <button
-                type="button"
-                class="hero-target-chip"
-                [class.active]="selectedHeroCategory === cat.id"
-                [attr.aria-pressed]="selectedHeroCategory === cat.id"
-                (click)="selectHeroCategory(cat.id)">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                <span class="target-chip-label">{{ cat.name }}</span>
-                <span class="target-chip-count" [class.has-banners]="(designService.getCategoryHeroConfig(cat.id).banners || []).length > 0">
-                  {{ (designService.getCategoryHeroConfig(cat.id).banners || []).length }}/3
-                </span>
-              </button>
-            }
-          </div>
-        </div>
-
-        <!-- Seletor de Escopo da Hero Section (Todas as categorias vs Apenas Início) -->
-        @if (selectedHeroCategory === 'home') {
-          <div class="hero-scope-selector-card">
-            <div class="hero-scope-header">
-              <h3 class="scope-title" id="hero-scope-title">Onde exibir a capa do Início?</h3>
-            </div>
-            
-            <div class="hero-scope-options" role="group" aria-labelledby="hero-scope-title">
-              <button
-                type="button"
-                class="hero-scope-btn"
-                [class.active]="designService.heroScope() === 'all'"
-                [attr.aria-pressed]="designService.heroScope() === 'all'"
-                (click)="designService.setHeroScope('all'); onToast.emit('Hero Section configurada para todas as categorias')">
-                <div class="scope-btn-indicator">
-                  <span class="radio-dot"></span>
-                </div>
-                <div class="scope-btn-content">
-                  <div class="scope-btn-title-row">
-                    <strong class="scope-btn-title">Em todo o cardápio</strong>
-                  </div>
-                  <p class="scope-btn-desc">Uma capa compartilhada entre as seções.</p>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="hero-scope-btn"
-                [class.active]="designService.heroScope() === 'home_only'"
-                [attr.aria-pressed]="designService.heroScope() === 'home_only'"
-                (click)="designService.setHeroScope('home_only'); onToast.emit('Hero Section configurada apenas para o Início')">
-                <div class="scope-btn-indicator">
-                  <span class="radio-dot"></span>
-                </div>
-                <div class="scope-btn-content">
-                  <div class="scope-btn-title-row">
-                    <strong class="scope-btn-title">Só no Início</strong>
-                  </div>
-                  <p class="scope-btn-desc">Cada categoria pode ter sua própria capa.</p>
-                </div>
-              </button>
-            </div>
-          </div>
-        } @else if (designService.heroScope() === 'all') {
-          <div class="hero-scope-notice">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span>Esta categoria usa a capa do Início. Para uma capa independente, escolha <strong>Só no Início</strong> em <strong>Início / Geral</strong>.</span>
-          </div>
-        }
-
-        <!-- Toggle de Ativar/Desativar Hero nesta Categoria/Início -->
-        <div class="category-hero-toggle-card">
-          <div class="toggle-info">
-            <span class="toggle-title" id="hero-visibility-title">Exibir capa em {{ activeHeroCategoryName }}</span>
-            <span class="toggle-subtitle">
-              {{ isCurrentHeroEnabled ? 'Visível para os clientes' : 'Oculta para os clientes' }}
-            </span>
-          </div>
-          <button
-            type="button"
-            class="toggle-switch"
-            [class.active]="isCurrentHeroEnabled"
-            role="switch"
-            aria-labelledby="hero-visibility-title"
-            [attr.aria-checked]="isCurrentHeroEnabled"
-            (click)="toggleCurrentHero()">
-            <div class="toggle-thumb"></div>
-          </button>
-        </div>
-
-        <!-- Adicionar Novo Banner (se < currentMaxBanners) -->
-        @if (currentHeroBanners.length < currentMaxBanners) {
-          <div class="add-banner-box">
-            <div class="banner-mode-selector">
-              <button type="button" class="mode-tab-btn" [class.active]="bannerInputMode === 'upload'" (click)="bannerInputMode = 'upload'">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Upload do Dispositivo
-              </button>
-              <button type="button" class="mode-tab-btn" [class.active]="bannerInputMode === 'url'" (click)="bannerInputMode = 'url'">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                Inserir Link / URL
-              </button>
+                @for (cat of menuService.categories(); track cat.id) {
+                  <button
+                    type="button"
+                    class="hero-target-chip"
+                    [class.active]="selectedHeroCategory === cat.id"
+                    [attr.aria-pressed]="selectedHeroCategory === cat.id"
+                    (click)="selectHeroCategory(cat.id)">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    <span class="target-chip-label">{{ cat.name }}</span>
+                    <span class="target-chip-count" [class.has-banners]="(designService.getCategoryHeroConfig(cat.id).banners || []).length > 0">
+                      {{ (designService.getCategoryHeroConfig(cat.id).banners || []).length }}/3
+                    </span>
+                  </button>
+                }
+              </div>
             </div>
 
-            @if (bannerInputMode === 'upload') {
-              <input #bannerFileInput type="file" accept="image/png, image/jpeg, image/webp, image/jpg" (change)="onBannerFileSelected($event)" hidden />
-              <button type="button" class="banner-dropzone" (click)="bannerFileInput.click()">
-                <span class="banner-drop-info">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span class="drop-title">Selecionar imagem</span>
-                  <span class="drop-sub">JPG, PNG ou WebP de até 5 MB</span>
-                </span>
-              </button>
-            } @else {
-              <div class="banner-url-row">
-                <input
-                  type="url"
-                  aria-label="Link da imagem do banner"
-                  [(ngModel)]="newBannerUrl"
-                  placeholder="https://images.unsplash.com/photo-... (URL da imagem)"
-                  class="banner-url-input"
-                  (keyup.enter)="addBannerFromUrl()" />
-                <button type="button" class="btn-add-banner" (click)="addBannerFromUrl()" [disabled]="!newBannerUrl.trim()">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  Adicionar
+            <div class="banner-settings-grid">
+              <div class="category-hero-toggle-card">
+                <div class="toggle-info">
+                  <span class="toggle-title" id="hero-visibility-title">Exibir capa em {{ activeHeroCategoryName }}</span>
+                  <span class="block-status-dot" [class.on]="isCurrentHeroEnabled">
+                    <i></i>{{ isCurrentHeroEnabled ? 'Visível para os clientes' : 'Oculta para os clientes' }}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="toggle-switch"
+                  [class.active]="isCurrentHeroEnabled"
+                  role="switch"
+                  aria-labelledby="hero-visibility-title"
+                  [attr.aria-checked]="isCurrentHeroEnabled"
+                  (click)="toggleCurrentHero()">
+                  <div class="toggle-thumb"></div>
                 </button>
               </div>
+
+              @if (selectedHeroCategory === 'home') {
+                <div class="hero-scope-selector-card">
+                  <h3 class="scope-title" id="hero-scope-title">Onde exibir a capa do Início?</h3>
+                  <div class="hero-scope-options" role="group" aria-labelledby="hero-scope-title">
+                    <button
+                      type="button"
+                      class="hero-scope-btn"
+                      [class.active]="designService.heroScope() === 'all'"
+                      [attr.aria-pressed]="designService.heroScope() === 'all'"
+                      (click)="designService.setHeroScope('all'); onToast.emit('Hero Section configurada para todas as categorias')">
+                      <span class="scope-btn-indicator"><span class="radio-dot"></span></span>
+                      <span class="scope-btn-content">
+                        <strong class="scope-btn-title">Em todo o cardápio</strong>
+                        <span class="scope-btn-desc">Capa compartilhada.</span>
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="hero-scope-btn"
+                      [class.active]="designService.heroScope() === 'home_only'"
+                      [attr.aria-pressed]="designService.heroScope() === 'home_only'"
+                      (click)="designService.setHeroScope('home_only'); onToast.emit('Hero Section configurada apenas para o Início')">
+                      <span class="scope-btn-indicator"><span class="radio-dot"></span></span>
+                      <span class="scope-btn-content">
+                        <strong class="scope-btn-title">Só no Início</strong>
+                        <span class="scope-btn-desc">Capas por categoria.</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              } @else if (designService.heroScope() === 'all') {
+                <div class="hero-scope-notice">
+                  <div class="scope-notice-copy">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>Esta categoria usa a capa do Início.</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-enable-individual"
+                    (click)="designService.setHeroScope('home_only'); onToast.emit('Capas individuais ativadas para categorias.')">
+                    Ativar capas individuais
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Galeria de Banners -->
+          <div class="banners-gallery-head">
+            <h3 class="banners-gallery-title">Galeria · {{ activeHeroCategoryName }}</h3>
+            <div class="banner-capacity">
+              <div class="banner-capacity-slots" aria-hidden="true">
+                @for (slot of bannerSlots; track slot) {
+                  <span [class.filled]="slot < currentHeroBanners.length"></span>
+                }
+              </div>
+              <span class="banner-capacity-text">{{ currentHeroBanners.length }} de {{ currentMaxBanners }}</span>
+            </div>
+          </div>
+
+          <div class="banners-current-grid">
+            @for (banner of currentHeroBanners; track banner; let idx = $index) {
+              <div class="banner-thumb-card" [class.is-primary]="idx === 0">
+                <div class="thumb-img-wrap">
+                  <img [src]="banner" [alt]="'Banner ' + (idx + 1)" class="banner-img-thumb" />
+                  <span class="thumb-badge" [class.primary]="idx === 0">
+                    @if (idx === 0) { <i></i>Capa principal } @else { Slide {{ idx + 1 }} }
+                  </span>
+                </div>
+                <div class="thumb-info">
+                  <span class="thumb-index-tag">{{ idx === 0 ? 'Principal' : 'Ordem #' + (idx + 1) }}</span>
+                  <div class="thumb-actions">
+                    @if (idx > 0) {
+                      <button
+                        type="button"
+                        class="btn-promote-banner"
+                        (click)="promoteBanner(idx)"
+                        title="Definir como capa principal">
+                        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <span>Principal</span>
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn-del-banner"
+                      (click)="removeBanner(idx)"
+                      [attr.aria-label]="'Excluir banner ' + (idx + 1)"
+                      title="Remover este banner">
+                      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M9 6V3h6v3m4 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6m5 4v7m4-7v7"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            } @empty {
+              <div class="banner-empty">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <p>Nenhum banner cadastrado para {{ activeHeroCategoryName }}.</p>
+                <span>Adicione uma imagem abaixo para personalizar esta capa.</span>
+              </div>
             }
           </div>
-        } @else {
-          <div class="banner-limit-notice">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <span>Limite máximo de {{ currentMaxBanners }} banners atingido para {{ activeHeroCategoryName }}. Remova um banner existente para adicionar outro.</span>
-          </div>
-        }
 
-        <!-- Miniaturas dos Banners Configurados -->
-        <div class="banners-current-grid">
-          @for (banner of currentHeroBanners; track banner; let idx = $index) {
-            <div class="banner-thumb-card">
-              <div class="thumb-img-wrap">
-                <img [src]="banner" [alt]="'Banner ' + (idx + 1)" class="banner-img-thumb" />
-              </div>
-              <div class="thumb-info">
-                <span class="thumb-index-tag">{{ idx === 0 ? 'Capa principal' : 'Banner ' + (idx + 1) }}</span>
-                <button type="button" class="btn-del-banner" (click)="removeBanner(idx)"
-                  [attr.aria-label]="'Excluir banner ' + (idx + 1)" title="Remover este banner">
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M9 6V3h6v3m4 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6m5 4v7m4-7v7"/></svg>
+          <!-- Adicionar Novo Banner -->
+          @if (currentHeroBanners.length < currentMaxBanners) {
+            <div class="add-banner-box">
+              <div class="banner-mode-selector" role="tablist" aria-label="Modo de envio">
+                <button type="button" class="mode-tab-btn" [class.active]="bannerInputMode === 'upload'" (click)="bannerInputMode = 'upload'">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Upload do dispositivo
+                </button>
+                <button type="button" class="mode-tab-btn" [class.active]="bannerInputMode === 'url'" (click)="bannerInputMode = 'url'">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  Link / URL
                 </button>
               </div>
+
+              @if (bannerInputMode === 'upload') {
+                <input #bannerFileInput type="file" accept="image/png, image/jpeg, image/webp, image/jpg" (change)="onBannerFileSelected($event)" hidden />
+                <button type="button" class="banner-dropzone" (click)="bannerFileInput.click()">
+                  <span class="banner-drop-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </span>
+                  <span class="drop-title">Enviar imagem da capa</span>
+                  <span class="drop-sub">JPG, PNG ou WebP · até 5 MB · recorte automático</span>
+                </button>
+              } @else {
+                <div class="banner-url-row">
+                  <input
+                    type="url"
+                    aria-label="Link da imagem do banner"
+                    [(ngModel)]="newBannerUrl"
+                    placeholder="https://... (URL da imagem)"
+                    class="banner-url-input"
+                    (keyup.enter)="addBannerFromUrl()" />
+                  <button type="button" class="btn-add-banner" (click)="addBannerFromUrl()" [disabled]="!newBannerUrl.trim()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Adicionar
+                  </button>
+                </div>
+              }
             </div>
-          } @empty {
-            <div class="banner-empty">
-              <p>Nenhum banner cadastrado para {{ activeHeroCategoryName }}. O cardápio usará o degradê padrão ou banner geral.</p>
+          } @else {
+            <div class="banner-limit-notice">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>Limite de {{ currentMaxBanners }} banners atingido para {{ activeHeroCategoryName }}. Remova um banner para adicionar outro.</span>
             </div>
           }
-        </div>
         </div>
       </details>
 
@@ -1438,180 +1508,7 @@ import { RouterLink } from '@angular/router';
     /* ══════════════════════════════════════════════════ */
     /* ── 4. BLOCOS ── */
     /* ══════════════════════════════════════════════════ */
-    .blocks-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .block-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #18181D;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      padding: 12px 16px;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: grab;
-      user-select: none;
-    }
-    .block-item:active {
-      cursor: grabbing;
-    }
-    .block-item.dragging {
-      opacity: 0.4;
-      background: #23232A;
-      border: 1px dashed #F47B20;
-      transform: scale(0.98);
-    }
-    .block-item.drag-target {
-      border-color: #F47B20;
-      box-shadow: 0 0 16px rgba(244, 123, 32, 0.35);
-      background: rgba(244, 123, 32, 0.06);
-    }
-    .block-item.disabled {
-      opacity: 0.55;
-      background: #131316;
-    }
-    .block-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .block-drag-grip {
-      color: #52525B;
-      cursor: grab;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      border-radius: 6px;
-      transition: color 0.15s;
-    }
-    .block-item:hover .block-drag-grip {
-      color: #A1A1AA;
-    }
-    .block-icon {
-      font-size: 1.2rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      color: #F47B20;
-    }
-    .block-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .block-label {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: #FFF;
-    }
-    .block-order-pill {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #71717A;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-    .block-right-actions {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .order-arrows {
-      display: flex;
-      gap: 4px;
-    }
-    .btn-arrow {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #A1A1AA;
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.65rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn-arrow:hover:not(:disabled) {
-      background: rgba(244, 123, 32, 0.15);
-      border-color: rgba(244, 123, 32, 0.4);
-      color: #F47B20;
-    }
-    .btn-arrow:disabled {
-      opacity: 0.25;
-      cursor: not-allowed;
-    }
-
-    /* ── Blocos Subgrupos & Badges ── */
-    .blocks-subgroup-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #D4D4D8;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 8px;
-    }
-    .blocks-subgroup-title svg {
-      color: #F47B20;
-    }
-    .blocks-subgroup-hint {
-      font-size: 0.8rem;
-      color: #71717A;
-      margin: 0 0 10px;
-      line-height: 1.4;
-    }
-    .block-item.fixed-item {
-      cursor: default;
-      background: rgba(255, 255, 255, 0.02);
-      border-color: rgba(255, 255, 255, 0.04);
-    }
-    .block-fixed-badge {
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: #71717A;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-    .block-emoji {
-      font-size: 1.1rem;
-      line-height: 1;
-    }
-    .block-icon.combo {
-      background: rgba(139, 92, 246, 0.12);
-      color: #A78BFA;
-    }
-    .block-icon.best_seller {
-      background: rgba(234, 179, 8, 0.12);
-      color: #EAB308;
-    }
-    .block-icon.promotion {
-      background: rgba(249, 115, 22, 0.12);
-      color: #F97316;
-    }
-    .block-icon.featured_product {
-      background: rgba(234, 179, 8, 0.12);
-      color: #FACC15;
-    }
-    .block-icon.most_liked {
-      background: rgba(244, 63, 94, 0.12);
-      color: #F43F5E;
-    }
+    /* Styles for Blocos da Página moved to panel-theme.css for theme parity and CSS budget headroom */
 
     /* ── Features Cards Grid ── */
     .head-icon.features {
@@ -2020,403 +1917,7 @@ import { RouterLink } from '@angular/router';
       }
     }
 
-    .hero-image-count {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--panel-surface-inset);
-      color: var(--panel-text-soft);
-      font-size: .72rem;
-      font-weight: 650;
-    }
-    .hero-target-selector-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .target-selector-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .target-selector-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #E4E4E7;
-      margin: 0;
-    }
-    .hero-targets-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
-    }
-    .hero-target-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #D4D4D8;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      min-height: 44px;
-      flex-shrink: 0;
-      transition: all 0.2s ease;
-    }
-    .hero-target-chip:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(244, 123, 32, 0.4);
-    }
-    .hero-target-chip.active {
-      background: #F47B20;
-      border-color: #F47B20;
-      color: #FFF;
-      box-shadow: 0 4px 14px rgba(244, 123, 32, 0.35);
-    }
-    .target-chip-count {
-      font-size: 0.68rem;
-      padding: 1px 5px;
-      border-radius: 6px;
-      background: rgba(0, 0, 0, 0.3);
-      color: #D4D4D8;
-    }
-    .target-chip-count.has-banners {
-      background: rgba(34, 197, 94, 0.2);
-      color: #4ADE80;
-    }
-    .hero-scope-selector-card {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 20px;
-    }
-    .hero-scope-header {
-      margin-bottom: 10px;
-    }
-    .scope-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #FFF;
-      display: block;
-      margin: 0;
-    }
-    .hero-scope-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 640px) {
-      .hero-scope-options {
-        grid-template-columns: 1fr;
-      }
-    }
-    .hero-scope-btn {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1.5px solid rgba(255, 255, 255, 0.08);
-      color: #D4D4D8;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.2s ease;
-    }
-    .hero-scope-btn:hover {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-    .hero-scope-btn.active {
-      background: rgba(244, 123, 32, 0.1);
-      border-color: #F47B20;
-      color: #FFF;
-      box-shadow: 0 0 16px rgba(244, 123, 32, 0.15);
-    }
-    .scope-btn-indicator {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      margin-top: 2px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-    }
-    .hero-scope-btn.active .scope-btn-indicator {
-      border-color: #F47B20;
-    }
-    .radio-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #F47B20;
-      transform: scale(0);
-      transition: transform 0.2s ease;
-    }
-    .hero-scope-btn.active .radio-dot {
-      transform: scale(1);
-    }
-    .scope-btn-content {
-      flex: 1;
-      min-width: 0;
-    }
-    .scope-btn-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .scope-btn-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .scope-btn-desc {
-      font-size: 0.74rem;
-      color: #A1A1AA;
-      line-height: 1.35;
-      margin: 0;
-    }
-    .hero-scope-notice {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      background: rgba(59, 130, 246, 0.1);
-      border: 1px solid rgba(59, 130, 246, 0.25);
-      border-radius: 10px;
-      color: #93C5FD;
-      font-size: 0.76rem;
-      margin-bottom: 16px;
-      line-height: 1.4;
-    }
-    .category-hero-toggle-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 18px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      margin-bottom: 20px;
-    }
-    .toggle-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #FFF;
-      display: block;
-      margin-bottom: 2px;
-    }
-    .toggle-subtitle {
-      font-size: 0.76rem;
-      color: #A1A1AA;
-      display: block;
-      line-height: 1.35;
-    }
-
-    .add-banner-box {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 24px;
-    }
-    .banner-mode-selector {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .mode-tab-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 7px 14px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #A1A1AA;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .mode-tab-btn.active {
-      background: #F47B20;
-      border-color: #F47B20;
-      color: #FFF;
-      box-shadow: 0 4px 12px rgba(244, 123, 32, 0.3);
-    }
-    .banner-dropzone {
-      width: 100%;
-      font: inherit;
-      border: 2px dashed rgba(255, 255, 255, 0.15);
-      border-radius: 14px;
-      padding: 20px 12px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      background: rgba(255, 255, 255, 0.01);
-    }
-    .banner-dropzone:hover {
-      border-color: #F47B20;
-      background: rgba(244, 123, 32, 0.04);
-    }
-    .banner-drop-info {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .banner-drop-info svg {
-      color: #F47B20;
-    }
-    .drop-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #EDEDED;
-    }
-    .drop-sub {
-      font-size: 0.74rem;
-      color: #71717A;
-    }
-    .banner-url-row {
-      display: flex;
-      gap: 10px;
-    }
-    .banner-url-input {
-      flex: 1;
-      min-width: 0;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 10px 14px;
-      color: #FFF;
-      font-size: 0.86rem;
-    }
-    .banner-url-input:focus {
-      outline: none;
-      border-color: #F47B20;
-    }
-    .btn-add-banner {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 10px 18px;
-      border-radius: 10px;
-      background: #F47B20;
-      border: none;
-      color: #FFF;
-      font-weight: 600;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .btn-add-banner:hover:not(:disabled) {
-      background: #E06010;
-    }
-    .btn-add-banner:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .banner-limit-notice {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 18px;
-      background: rgba(244, 123, 32, 0.1);
-      border: 1px solid rgba(244, 123, 32, 0.25);
-      border-radius: 12px;
-      color: #F47B20;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 24px;
-    }
-    .banners-current-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-      gap: 16px;
-    }
-    .banner-thumb-card {
-      border-radius: 14px;
-      overflow: hidden;
-      background: #1A1A1E;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .banner-thumb-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(244, 123, 32, 0.4);
-    }
-    .thumb-img-wrap {
-      position: relative;
-      width: 100%;
-      height: 120px;
-      background: #111;
-      overflow: hidden;
-    }
-    .banner-img-thumb {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .btn-del-banner {
-      display: inline-grid;
-      place-items: center;
-      flex: 0 0 44px;
-      min-height: 44px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid var(--panel-border);
-      color: var(--panel-text-soft);
-      cursor: pointer;
-    }
-    .btn-del-banner:hover {
-      background: var(--panel-surface-inset);
-      color: var(--panel-text);
-    }
-    .thumb-info {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 5px 8px 5px 12px;
-      background: #16161A;
-    }
-    .thumb-index-tag {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #A1A1AA;
-    }
-    .banner-empty {
-      grid-column: 1 / -1;
-      padding: 24px;
-      text-align: center;
-      color: #71717A;
-      font-size: 0.86rem;
-      background: rgba(255, 255, 255, 0.02);
-      border-radius: 12px;
-      border: 1px dashed rgba(255, 255, 255, 0.08);
-    }
+    /* Styles for Banners do Cardápio moved to panel-theme.css for theme parity and CSS budget headroom */
 
     /* Responsive */
     @media (max-width: 1100px) {
@@ -2624,6 +2125,31 @@ export class DesignEditorComponent {
 
   get showcaseBlocks(): HomeBlock[] {
     return this.designService.draft().homeBlocks.filter(b => b.type !== 'hero' && b.type !== 'categories');
+  }
+
+  get enabledBlocksCount(): number {
+    return this.designService.draft().homeBlocks.filter(b => b.enabled).length;
+  }
+
+  get totalBlocksCount(): number {
+    return this.designService.draft().homeBlocks.length;
+  }
+
+  get bannerSlots(): number[] {
+    return Array.from({ length: this.currentMaxBanners }, (_, i) => i);
+  }
+
+  promoteBanner(index: number): void {
+    const list = [...this.currentHeroBanners];
+    if (index <= 0 || index >= list.length) return;
+    const [picked] = list.splice(index, 1);
+    list.unshift(picked);
+    if (this.selectedHeroCategory === 'home') {
+      this.designService.setHeroBanners(list);
+    } else {
+      this.designService.setCategoryHeroBanners(this.selectedHeroCategory, list);
+    }
+    this.onToast.emit('Banner definido como capa principal.');
   }
 
   moveShowcaseBlockUp(index: number): void {

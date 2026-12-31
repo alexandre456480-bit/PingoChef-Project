@@ -527,6 +527,29 @@ export class DesignService {
     });
   }
 
+  setCategoryHeroBanners(categoryId: string, banners: string[]): void {
+    const next = banners.slice(0, 3);
+    this.draft.update(d => {
+      const current = d.categoryHeroConfigs || {};
+      const catConfig = current[categoryId] || { enabled: true, banners: [] };
+      const updatedConfigs = {
+        ...current,
+        [categoryId]: {
+          ...catConfig,
+          banners: next
+        }
+      };
+      return {
+        ...d,
+        categoryHeroConfigs: updatedConfigs,
+        customConfig: {
+          ...(d.customConfig || {}),
+          category_hero_configs: updatedConfigs
+        }
+      };
+    });
+  }
+
   setCategoryStyle(style: DesignSettings['categoryStyle']): void {
     this.draft.update(d => ({ ...d, categoryStyle: style }));
   }

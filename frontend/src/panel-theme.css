@@ -622,7 +622,7 @@
 
 /* Áreas rebaixadas, campos e controles */
 .dashboard-shell :is(app-menu-editor, app-business-editor, app-design-editor, app-product-video-uploader)
-  :is(input:not([type='color']):not([type='checkbox']):not([type='radio']), textarea, select, .field-input, .field-textarea, .hex-input-group, .url-input-wrap, .search-input-wrap, .catalog-toolbar, .ratio-picker, .ratio-option, .video-locked) {
+  :is(input:not([type='color']):not([type='checkbox']):not([type='radio']):not(.menu-search-input), textarea, select, .field-input, .field-textarea, .hex-input-group, .url-input-wrap, .search-input-wrap, .catalog-toolbar, .ratio-picker, .ratio-option, .video-locked) {
   color: var(--panel-text) !important;
   background: var(--panel-surface-inset) !important;
   border-color: var(--panel-border) !important;
@@ -781,3 +781,1047 @@
 .dashboard-shell .pwa-primary { background:#690a1a; color:#fff; border-color:#690a1a; }
 .dashboard-shell .pwa-action:focus-visible { outline:2px solid var(--panel-accent); outline-offset:2px; }
 .dashboard-shell .pwa-action:disabled { opacity:.55; cursor:default; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Blocos da Página & Banners do Cardápio — UI/UX Studio (Light & Dark)
+   ══════════════════════════════════════════════════════════════════════════ */
+.dashboard-shell app-design-editor .section-count-pill,
+.dashboard-shell app-design-editor .hero-image-count {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--panel-surface-inset);
+  border: 1px solid var(--panel-border);
+  color: var(--panel-text-soft);
+  font: 700 0.7rem/1.2 Inter, sans-serif;
+  white-space: nowrap;
+}
+
+.dashboard-shell app-design-editor :is(.blocks-studio, .banners-studio) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Blocos da Página ───────────────────────────────────────────────────── */
+.dashboard-shell app-design-editor .blocks-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--panel-surface-muted);
+  border: 1px solid var(--panel-border);
+}
+
+.dashboard-shell app-design-editor .blocks-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.dashboard-shell app-design-editor .blocks-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 0.8rem/1.2 Outfit, Inter, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--panel-text);
+}
+
+.dashboard-shell app-design-editor .blocks-panel-title svg {
+  color: var(--panel-accent);
+}
+
+.dashboard-shell app-design-editor .blocks-panel-sub {
+  font-size: 0.72rem;
+  color: var(--panel-text-muted);
+}
+
+.dashboard-shell app-design-editor .blocks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dashboard-shell app-design-editor .blocks-list.fixed-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dashboard-shell app-design-editor .block-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--panel-border) !important;
+  background: var(--panel-surface) !important;
+  box-shadow: 0 3px 10px rgba(45, 27, 46, 0.06) !important;
+  cursor: grab;
+  user-select: none;
+  min-width: 0;
+}
+
+.dashboard-shell app-design-editor .block-item.fixed-item {
+  cursor: default;
+}
+
+.dashboard-shell app-design-editor .block-item.disabled {
+  opacity: 0.62;
+}
+
+.dashboard-shell app-design-editor .block-item.dragging {
+  opacity: 0.45;
+  border: 1.5px dashed var(--panel-accent) !important;
+  transform: scale(0.99);
+}
+
+.dashboard-shell app-design-editor .block-item.drag-target {
+  border-color: var(--panel-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--panel-accent) 32%, transparent) !important;
+}
+
+.dashboard-shell app-design-editor .block-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dashboard-shell app-design-editor .block-drag-grip {
+  color: var(--panel-text-faint);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.dashboard-shell app-design-editor .block-item:hover .block-drag-grip {
+  color: var(--panel-text-soft);
+}
+
+.dashboard-shell app-design-editor .block-pos-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 7px;
+  background: var(--panel-surface-inset);
+  border: 1px solid var(--panel-border);
+  color: var(--panel-text-muted);
+  font: 700 0.68rem/1 Outfit, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-shell app-design-editor .block-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel-accent) 13%, transparent);
+  color: var(--panel-accent);
+}
+
+.dashboard-shell app-design-editor .block-icon.most_liked {
+  background: color-mix(in srgb, #e11d48 13%, transparent);
+  color: #e11d48;
+}
+
+.dashboard-shell app-design-editor .block-icon.featured_product,
+.dashboard-shell app-design-editor .block-icon.best_seller {
+  background: color-mix(in srgb, #d97706 14%, transparent);
+  color: #d97706;
+}
+
+.dashboard-shell app-design-editor .block-icon.combo {
+  background: color-mix(in srgb, #7c3aed 13%, transparent);
+  color: #7c3aed;
+}
+
+.dashboard-shell[data-panel-theme='dark'] app-design-editor .block-icon.most_liked { color: #fb7185; }
+.dashboard-shell[data-panel-theme='dark'] app-design-editor .block-icon.featured_product,
+.dashboard-shell[data-panel-theme='dark'] app-design-editor .block-icon.best_seller { color: #fbbf24; }
+.dashboard-shell[data-panel-theme='dark'] app-design-editor .block-icon.combo { color: #a78bfa; }
+
+.dashboard-shell app-design-editor .block-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dashboard-shell app-design-editor .block-label {
+  font: 700 0.87rem/1.25 Outfit, Inter, sans-serif;
+  color: var(--panel-text);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-shell app-design-editor .block-status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--panel-text-muted);
+}
+
+.dashboard-shell app-design-editor .block-status-dot i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--panel-text-faint);
+}
+
+.dashboard-shell app-design-editor .block-status-dot.on {
+  color: var(--panel-success);
+}
+
+.dashboard-shell app-design-editor .block-status-dot.on i {
+  background: var(--panel-success);
+}
+
+.dashboard-shell app-design-editor .block-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.dashboard-shell app-design-editor .order-arrows {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 9px;
+  background: var(--panel-surface-inset);
+  border: 1px solid var(--panel-border);
+}
+
+.dashboard-shell app-design-editor .btn-arrow {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--panel-text-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.dashboard-shell app-design-editor .btn-arrow:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--panel-accent) 16%, transparent);
+  color: var(--panel-accent);
+}
+
+.dashboard-shell app-design-editor .btn-arrow:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ── Banners do Cardápio ────────────────────────────────────────────────── */
+.dashboard-shell app-design-editor .banners-control-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-shell app-design-editor .hero-target-selector-box {
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--panel-border) !important;
+  background: var(--panel-surface-muted) !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+.dashboard-shell app-design-editor .target-selector-title,
+.dashboard-shell app-design-editor .scope-title,
+.dashboard-shell app-design-editor .banners-gallery-title {
+  margin: 0;
+  font: 700 0.82rem/1.25 Outfit, Inter, sans-serif;
+  color: var(--panel-text);
+}
+
+.dashboard-shell app-design-editor .target-selector-header {
+  margin-bottom: 10px;
+}
+
+.dashboard-shell app-design-editor .hero-targets-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.dashboard-shell app-design-editor .hero-target-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border-strong);
+  background: var(--panel-surface);
+  color: var(--panel-text-soft);
+  font: 650 0.78rem/1 Inter, sans-serif;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.dashboard-shell app-design-editor .hero-target-chip:hover {
+  border-color: var(--panel-accent);
+  color: var(--panel-text);
+}
+
+.dashboard-shell app-design-editor .hero-target-chip.active {
+  background: linear-gradient(135deg, #f47b20, #d96414) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(244, 123, 32, 0.28) !important;
+}
+
+.dashboard-shell app-design-editor .target-chip-count {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--panel-surface-inset);
+  color: var(--panel-text-muted);
+  font: 700 0.67rem/1.1 Inter, sans-serif;
+}
+
+.dashboard-shell app-design-editor .hero-target-chip.active .target-chip-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.dashboard-shell app-design-editor .target-chip-count.has-banners {
+  background: color-mix(in srgb, var(--panel-success) 16%, transparent);
+  color: var(--panel-success);
+}
+
+.dashboard-shell app-design-editor .banner-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.dashboard-shell app-design-editor .category-hero-toggle-card,
+.dashboard-shell app-design-editor .hero-scope-selector-card {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--panel-border) !important;
+  background: var(--panel-surface-muted) !important;
+  box-shadow: none !important;
+}
+
+.dashboard-shell app-design-editor .category-hero-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-shell app-design-editor .toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dashboard-shell app-design-editor .toggle-title {
+  font: 700 0.85rem/1.25 Outfit, Inter, sans-serif;
+  color: var(--panel-text);
+}
+
+.dashboard-shell app-design-editor .hero-scope-selector-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dashboard-shell app-design-editor .hero-scope-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dashboard-shell app-design-editor .hero-scope-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border-strong) !important;
+  background: var(--panel-surface) !important;
+  box-shadow: none !important;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dashboard-shell app-design-editor .hero-scope-btn.active {
+  border-color: var(--panel-accent) !important;
+  background: color-mix(in srgb, var(--panel-accent) 11%, var(--panel-surface)) !important;
+}
+
+.dashboard-shell app-design-editor .scope-btn-indicator {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--panel-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-shell app-design-editor .hero-scope-btn.active .scope-btn-indicator {
+  border-color: var(--panel-accent);
+}
+
+.dashboard-shell app-design-editor .radio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--panel-accent);
+  transform: scale(0);
+  transition: transform 150ms ease;
+}
+
+.dashboard-shell app-design-editor .hero-scope-btn.active .radio-dot {
+  transform: scale(1);
+}
+
+.dashboard-shell app-design-editor .scope-btn-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dashboard-shell app-design-editor .scope-btn-title {
+  font: 700 0.78rem/1.2 Inter, sans-serif;
+  color: var(--panel-text);
+}
+
+.dashboard-shell app-design-editor .scope-btn-desc {
+  font-size: 0.69rem;
+  line-height: 1.25;
+  color: var(--panel-text-muted);
+}
+
+.dashboard-shell app-design-editor .hero-scope-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--panel-accent) 32%, var(--panel-border)) !important;
+  background: color-mix(in srgb, var(--panel-accent) 9%, var(--panel-surface-muted)) !important;
+  color: var(--panel-text-soft) !important;
+  font-size: 0.78rem;
+}
+
+.dashboard-shell app-design-editor .scope-notice-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-shell app-design-editor .scope-notice-copy svg {
+  color: var(--panel-accent);
+  flex-shrink: 0;
+}
+
+.dashboard-shell app-design-editor .btn-enable-individual {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-accent);
+  background: var(--panel-surface);
+  color: var(--panel-accent);
+  font: 700 0.72rem/1 Inter, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dashboard-shell app-design-editor .btn-enable-individual:hover {
+  background: color-mix(in srgb, var(--panel-accent) 12%, var(--panel-surface));
+}
+
+/* Gallery Head & Capacity Slot Bar */
+.dashboard-shell app-design-editor .banners-gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-top: 2px;
+}
+
+.dashboard-shell app-design-editor .banner-capacity {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.dashboard-shell app-design-editor .banner-capacity-slots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.dashboard-shell app-design-editor .banner-capacity-slots span {
+  width: 18px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--panel-border-strong);
+  transition: background 180ms ease;
+}
+
+.dashboard-shell app-design-editor .banner-capacity-slots span.filled {
+  background: var(--panel-accent);
+}
+
+.dashboard-shell app-design-editor .banner-capacity-text {
+  font: 700 0.71rem/1 Inter, sans-serif;
+  color: var(--panel-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thumbnail Cards Grid */
+.dashboard-shell app-design-editor .banners-current-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
+}
+
+.dashboard-shell app-design-editor .banner-thumb-card {
+  border-radius: 15px !important;
+  overflow: hidden;
+  border: 1px solid var(--panel-border) !important;
+  background: var(--panel-surface) !important;
+  box-shadow: 0 5px 14px rgba(45, 27, 46, 0.08) !important;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.dashboard-shell app-design-editor .banner-thumb-card.is-primary {
+  border-color: color-mix(in srgb, var(--panel-accent) 65%, var(--panel-border)) !important;
+}
+
+.dashboard-shell app-design-editor .banner-thumb-card:hover {
+  transform: translateY(-2px);
+}
+
+.dashboard-shell app-design-editor .thumb-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  overflow: hidden;
+}
+
+.dashboard-shell app-design-editor .banner-img-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dashboard-shell app-design-editor .thumb-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(18, 12, 20, 0.72);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font: 700 0.67rem/1 Inter, sans-serif;
+}
+
+.dashboard-shell app-design-editor .thumb-badge.primary i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f47b20;
+}
+
+.dashboard-shell app-design-editor .thumb-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 12px !important;
+  background: var(--panel-surface) !important;
+  box-shadow: none !important;
+  border-top: 1px solid var(--panel-border) !important;
+}
+
+.dashboard-shell app-design-editor .thumb-index-tag {
+  font: 700 0.74rem/1.2 Inter, sans-serif;
+  color: var(--panel-text-soft);
+}
+
+.dashboard-shell app-design-editor .thumb-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dashboard-shell app-design-editor .btn-promote-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border-strong);
+  background: var(--panel-surface-inset);
+  color: var(--panel-text);
+  font: 650 0.7rem/1 Inter, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dashboard-shell app-design-editor .btn-promote-banner:hover {
+  border-color: var(--panel-accent);
+  color: var(--panel-accent);
+}
+
+.dashboard-shell app-design-editor .btn-del-banner {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--panel-text-muted);
+  cursor: pointer;
+}
+
+.dashboard-shell app-design-editor .btn-del-banner:hover {
+  border-color: var(--panel-danger);
+  color: var(--panel-danger);
+  background: color-mix(in srgb, var(--panel-danger) 10%, transparent);
+}
+
+.dashboard-shell app-design-editor .banner-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 26px 18px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--panel-border-strong);
+  background: var(--panel-surface-muted);
+  color: var(--panel-text-muted);
+  text-align: center;
+}
+
+.dashboard-shell app-design-editor .banner-empty p {
+  margin: 4px 0 0;
+  font: 650 0.84rem/1.3 Inter, sans-serif;
+  color: var(--panel-text);
+}
+
+.dashboard-shell app-design-editor .banner-empty span {
+  font-size: 0.74rem;
+}
+
+/* Add Banner Studio */
+.dashboard-shell app-design-editor .add-banner-box {
+  margin: 0 !important;
+  padding: 16px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--panel-border) !important;
+  background: var(--panel-surface-muted) !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-shell app-design-editor .banner-mode-selector {
+  display: inline-flex;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--panel-surface-inset);
+  border: 1px solid var(--panel-border);
+}
+
+.dashboard-shell app-design-editor .mode-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--panel-text-soft);
+  font: 650 0.77rem/1 Inter, sans-serif;
+  cursor: pointer;
+}
+
+.dashboard-shell app-design-editor .mode-tab-btn.active {
+  background: linear-gradient(135deg, #f47b20, #d96414) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(244, 123, 32, 0.28) !important;
+}
+
+.dashboard-shell app-design-editor .banner-dropzone {
+  width: 100%;
+  padding: 22px 16px;
+  border-radius: 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--panel-accent) 48%, var(--panel-border-strong));
+  background: var(--panel-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.dashboard-shell app-design-editor .banner-dropzone:hover {
+  border-color: var(--panel-accent);
+  background: color-mix(in srgb, var(--panel-accent) 6%, var(--panel-surface));
+}
+
+.dashboard-shell app-design-editor .banner-drop-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--panel-accent) 14%, transparent);
+  color: var(--panel-accent);
+  margin-bottom: 2px;
+}
+
+.dashboard-shell app-design-editor .drop-title {
+  font: 700 0.88rem/1.2 Outfit, Inter, sans-serif;
+  color: var(--panel-text);
+}
+
+.dashboard-shell app-design-editor .drop-sub {
+  font-size: 0.72rem;
+  color: var(--panel-text-muted);
+}
+
+.dashboard-shell app-design-editor .banner-url-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dashboard-shell app-design-editor .banner-url-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+.dashboard-shell app-design-editor .btn-add-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: 0;
+  font: 700 0.8rem/1 Inter, sans-serif;
+  cursor: pointer;
+}
+
+.dashboard-shell app-design-editor .banner-limit-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 0 !important;
+}
+
+@media (max-width: 720px) {
+  .dashboard-shell app-design-editor .blocks-list.fixed-list,
+  .dashboard-shell app-design-editor .banner-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-shell app-design-editor .blocks-panel,
+  .dashboard-shell app-design-editor .add-banner-box,
+  .dashboard-shell app-design-editor .hero-target-selector-box,
+  .dashboard-shell app-design-editor .category-hero-toggle-card,
+  .dashboard-shell app-design-editor .hero-scope-selector-card {
+    padding: 12px !important;
+  }
+
+  .dashboard-shell app-design-editor .block-item {
+    padding: 10px 11px;
+    gap: 8px;
+  }
+
+  .dashboard-shell app-design-editor .block-drag-grip,
+  .dashboard-shell app-design-editor .block-pos-num {
+    display: none;
+  }
+
+  .dashboard-shell app-design-editor .block-left {
+    gap: 9px;
+  }
+
+  .dashboard-shell app-design-editor .block-label {
+    font-size: 0.82rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .dashboard-shell app-design-editor .block-right-actions {
+    gap: 7px;
+  }
+
+  .dashboard-shell app-design-editor .btn-arrow {
+    width: 26px;
+    height: 26px;
+  }
+
+  .dashboard-shell app-design-editor .block-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .dashboard-shell app-design-editor .hero-scope-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-shell app-design-editor .banner-mode-selector {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-shell app-design-editor .mode-tab-btn {
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 0.72rem;
+  }
+
+  .dashboard-shell app-design-editor .btn-add-banner {
+    width: 100%;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Menu Editor — Catalog UI/UX Polish (Light & Dark, Desktop & Mobile)
+   ══════════════════════════════════════════════════════════════════════════ */
+.dashboard-shell app-menu-editor .section-block {
+  border-radius: 18px;
+}
+
+.dashboard-shell app-menu-editor .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--panel-border-strong) !important;
+  background: var(--panel-surface-inset) !important;
+  color: var(--panel-text) !important;
+  font: 650 0.8rem/1 Inter, sans-serif;
+  cursor: pointer;
+}
+
+.dashboard-shell app-menu-editor .btn-ghost:hover:not(:disabled) {
+  border-color: var(--panel-accent) !important;
+  background: var(--panel-fill-hover) !important;
+}
+
+.dashboard-shell app-menu-editor .btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dashboard-shell app-menu-editor .cat-chip {
+  padding: 6px 10px !important;
+  gap: 8px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--panel-border) !important;
+  background: var(--panel-surface-muted) !important;
+  box-shadow: none !important;
+  color: var(--panel-text-soft) !important;
+}
+
+.dashboard-shell app-menu-editor .cat-chip.active {
+  background: color-mix(in srgb, var(--panel-accent) 13%, var(--panel-surface)) !important;
+  border-color: var(--panel-accent) !important;
+  color: var(--panel-text) !important;
+}
+
+.dashboard-shell app-menu-editor .cat-chip .chip-count {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--panel-surface-inset);
+  border: 1px solid var(--panel-border);
+  color: var(--panel-text-muted);
+  font: 700 0.68rem/1.1 Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-shell app-menu-editor .cat-chip.active .chip-count {
+  background: color-mix(in srgb, var(--panel-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--panel-accent) 35%, transparent);
+  color: var(--panel-accent);
+}
+
+.dashboard-shell app-menu-editor .chip-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  padding-left: 6px;
+  border-left: 1px solid var(--panel-border);
+}
+
+.dashboard-shell app-menu-editor .chip-action-btn,
+.dashboard-shell app-menu-editor .category-visibility-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--panel-text-muted);
+}
+
+.dashboard-shell app-menu-editor .chip-action-btn:hover {
+  background: var(--panel-fill-hover);
+  color: var(--panel-accent);
+}
+
+.dashboard-shell app-menu-editor .chip-action-btn.danger:hover {
+  background: color-mix(in srgb, var(--panel-danger) 12%, transparent);
+  color: var(--panel-danger);
+}
+
+.dashboard-shell app-menu-editor .subcat-item {
+  border-radius: 12px !important;
+  padding: 9px 12px !important;
+  border: 1px solid var(--panel-border) !important;
+  background: var(--panel-surface-muted) !important;
+  box-shadow: none !important;
+}
+
+.dashboard-shell app-menu-editor .subcat-name {
+  color: var(--panel-text) !important;
+}
+
+.dashboard-shell app-menu-editor .subcat-action-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-surface);
+  color: var(--panel-text-soft);
+}
+
+.dashboard-shell app-menu-editor .product-card {
+  box-shadow: 0 3px 10px rgba(45, 27, 46, 0.06) !important;
+}
+
+.dashboard-shell app-menu-editor .product-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: color-mix(in srgb, var(--panel-accent) 45%, var(--panel-border)) !important;
+}
+
+.dashboard-shell app-menu-editor .product-badge[data-hl='promotion'] {
+  background: color-mix(in srgb, #f97316 14%, transparent);
+  color: #ea580c;
+}
+.dashboard-shell app-menu-editor .product-badge[data-hl='most_liked'] {
+  background: color-mix(in srgb, #e11d48 13%, transparent);
+  color: #e11d48;
+}
+.dashboard-shell app-menu-editor .product-badge[data-hl='chef'] {
+  background: color-mix(in srgb, #d97706 14%, transparent);
+  color: #b45309;
+}
+.dashboard-shell app-menu-editor .product-badge[data-hl='combo'] {
+  background: color-mix(in srgb, #7c3aed 13%, transparent);
+  color: #7c3aed;
+}
+.dashboard-shell app-menu-editor .product-badge[data-hl='best_seller'] {
+  background: color-mix(in srgb, #059669 13%, transparent);
+  color: #059669;
+}
+
+.dashboard-shell[data-panel-theme='dark'] app-menu-editor .product-badge[data-hl='promotion'] { color: #fb923c; }
+.dashboard-shell[data-panel-theme='dark'] app-menu-editor .product-badge[data-hl='most_liked'] { color: #fb7185; }
+.dashboard-shell[data-panel-theme='dark'] app-menu-editor .product-badge[data-hl='chef'] { color: #fbbf24; }
+.dashboard-shell[data-panel-theme='dark'] app-menu-editor .product-badge[data-hl='combo'] { color: #a78bfa; }
+.dashboard-shell[data-panel-theme='dark'] app-menu-editor .product-badge[data-hl='best_seller'] { color: #34d399; }
+
+.dashboard-shell app-menu-editor input.menu-search-input[type='search'] {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 38px !important;
+  padding: 6px 0 !important;
+}
+
+@media (max-width: 640px) {
+  .dashboard-shell app-menu-editor .chip-action-btn,
+  .dashboard-shell app-menu-editor .category-visibility-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
